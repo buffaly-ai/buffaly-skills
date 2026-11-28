@@ -12,3 +12,7 @@
 - Added prompt action `ToDeployBuffalyWebsiteToProductionBuffalyServerSkill` with prompt asset `DeployBuffalyWebsiteToProductionBuffalyServer.prompt.md`.
 - The new prompt action is specific to Buffaly.Web deployment to `buffa.ly` and excludes Creator deployment sequencing.
 
+
+## 2026-11-25 — Preserve optional skill companion during relocation
+- Moved the currently empty PromptActions.pts and complete history from buffaly-development at 20cc97cb503cd3d78068cc2cd84f3b1301ca134e; historical entries above are not a claim of currently declared prompt actions. No prompt, source-body or runtime behavior edit.
+- Validation: SHA-256 parity, owning project Release build and skill package staging passed. Existing import/path regression suite passes; no installed skill activation or full prompt workflow run.

@@ -3032,7 +3032,7 @@
       "SkillName": "VisualStudio",
       "Title": "Visual Studio",
       "Description": "Buffaly skill package for Visual Studio.",
-      "Version": "0.1.7",
+      "Version": "0.1.8",
       "PackageKind": "OpsAgentProtoScriptSkill",
       "Phrases": [
         "Visual Studio",
@@ -3046,7 +3046,7 @@
         },
         {
           "Path": "Actions.pts.md",
-          "Sha256": "fce7f020dc7e5854993704bdd857e322e625526b300928493bf2dee6d5519f6d"
+          "Sha256": "d9d8a15be7aaeab8ae59d6679327aae4db70072e238597051d0dfccca34c57a1"
         },
         {
           "Path": "index.pts",
@@ -3058,7 +3058,15 @@
         },
         {
           "Path": "index.pts.md",
-          "Sha256": "b9bf2afdd4cb20c1ac4fdd31741fdb869bff234ccab76c9b7a6ae776cd0a0001"
+          "Sha256": "a89d0e99ebbc17d30fdb273b63dea842f2dc1b593641beafbad5428d4bec8d0e"
+        },
+        {
+          "Path": "lib/Buffaly.Agent.Tools.VisualStudio.dll",
+          "Sha256": "9cf134e6542244aab2d49946de1f54f2be6406d963b46f1951bb2916e5c13918"
+        },
+        {
+          "Path": "lib/Buffaly.Development.Common.dll",
+          "Sha256": "ce2e97f28f058adb84187b842f78dd32abaf7a115d65595ed2f991d4772f8188"
         },
         {
           "Path": "PromptActions.pts",
@@ -3066,7 +3074,7 @@
         },
         {
           "Path": "PromptActions.pts.md",
-          "Sha256": "17b94d2557f1418608e131f2472bbd51500d5726beca026c5d02b2fa0ff4b81e"
+          "Sha256": "1d57bcf2318a2c4680825a5e929c868c47140f6e33c74d1025387be9ddf07ab6"
         },
         {
           "Path": "VisualStudioOntologyGenerator.pts",
@@ -3074,7 +3082,7 @@
         },
         {
           "Path": "VisualStudioOntologyGenerator.pts.md",
-          "Sha256": "a27d7c19f87ec26d35a100eac746773e5977a4592356987fd0ddad9f20ce03c2"
+          "Sha256": "174f3b2609aa26c4228248e50b140aa7f0a16a65642bc555f860dea20a82bb59"
         }
       ],
       "EntryPoint": "index.pts",

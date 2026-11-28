@@ -19,3 +19,7 @@ Notes
 - Design: keep the Visual Studio skill wrapper thin while using the stable ProtoScript compile path through the core wrapper.
 
 
+
+## 2026-11-25 — Keep generator wrappers with Development.Common owner
+- Relocated byte-identical source/history from buffaly-development at 20cc97cb503cd3d78068cc2cd84f3b1301ca134e. Native generator return contracts, pass-through calls and existing core SmartPatch route remain unchanged; no new duplicate helper or DTO.
+- Validation: original/destination source hashes match, destination Release build and composed skill-import regressions pass; VisualStudio payload stages Development.Common with the facade. Generator write workflows and full skill bodies were not executed; no installed edit/publication.
