@@ -23,9 +23,11 @@ window.EmailDispatchUi = (() => {
  const clearNotice = () => { UserMessages._CurrentMessageCount = 0; document.querySelectorAll("#status,.ed-dialog-message").forEach(hideMessage); };
  UserMessages.OnFulfillMessage = message => { const target = document.querySelector("dialog[open] .ed-dialog-message") ?? $("status"); target.hidden = false; target.className = (target.id === "status" ? "ed-message " : "ed-message ed-dialog-message ") + message.Class; target.textContent = message.Message; };
  // Busy and failure states use the shared owners (UI-STD-01 Rule 8): ControlUtil's spinner on the command, cleared in finally,
- // and Page.HandleUnexpectedError, which shows the server's plain message (for example "The decision changed. Reload before
- // acting."). Inputs are never cleared on failure. The action receives its control so a dialog can return focus to it.
- async function run(control, action) {
+  // and Page.HandleUnexpectedError, which shows the server's plain message (for example "The decision changed. Reload before
+  // acting."). Inputs are never cleared on failure. The action receives its control so a dialog can return focus to it.
+  // Expected local validation refusals use the same plain-message owner, not development stack/error reporting.
+  class UserError extends Error {}
+  async function run(control, action) {
   // $() returns the foundation's SafeElement Proxy. It is never === document.activeElement and never instanceof
   // HTMLButtonElement, so the focus check and the spinner check both use the real element. Before this, commands
   // passed through submit() and click() were disabled but never showed their spinner.
@@ -37,7 +39,7 @@ window.EmailDispatchUi = (() => {
   const focused = element != null && document.activeElement === element;
   if (spinner) ControlUtil.ToggleSpinnerOn(element); else if (element) element.disabled = true;
   try { return await action(control); }
-  catch (error) { console.error("Email Dispatch operation failed", error); Page.HandleUnexpectedError(error); return undefined; }
+   catch (error) { if(error instanceof UserError)notify(error.message,"Error");else {console.error("Email Dispatch operation failed", error);Page.HandleUnexpectedError(error);} return undefined; }
   finally {
    if (spinner) ControlUtil.ToggleSpinnerOff(element); else if (element) element.disabled = false;
    const lost = document.activeElement === null || document.activeElement === document.body;
@@ -261,5 +263,5 @@ window.EmailDispatchUi = (() => {
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,state,status,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,UserError,state,status,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();

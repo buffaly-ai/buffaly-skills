@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-11-28 — Refresh the selected-mailbox review guard assets
+Advance only the changed shared UI helper and Review script cache keys to0.4.1, keeping the account/conversation/generated-client/style identities and existing layout untouched. Ensures a normal reload loads the matching UserError/initial-message guard rather than retained0.4.0 scripts. Source browser1440/390 and focused57/57 pass with mismatched-route refusal and successful same-account inbox/evidence/conversation opening; four JS syntax checks and selected-account archive1/1 pass. UI task and command placement unchanged. Local installed release verification is recorded separately; no production promotion or authenticated live-mail claim.
+
 ## 2026-11-23 — sequential reading navigation
 Add the single shared email-navigation nav host beside Inbox in the existing reader tools, with meaningful Emails in this list label. Native Previous/Next links are owned by shared JS and stylesheet, shown only for the matching originating Review list, without moving business commands, body, dialogs or evidence. Advance custom stylesheet/helper/Review cache keys coherently to0.2.13/0.2.20/0.2.39. UI-STD-01 task: read consecutive emails in the selected list; no duplicate heading, explanatory panel, page font/style or invented disabled command. Source navigation4/4 and final UI24/24 pass including tablet/phone geometry, boundaries and conversations. Normal installed proof follows publication.
 

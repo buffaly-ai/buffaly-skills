@@ -38,13 +38,13 @@
    inboxGrid.extraKey=()=>$('state').value;
    inboxGrid.parameters=()=>({State:$("state").value});
   const inboxSelection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,inboxGrid,document.getElementById("review-commands"),item=>item.ObservationKey,()=>!$("view-inbox").hidden,async item=>{
-   const email=await request(EmailObservations,"GetEmail",{ObservationKey:item.ObservationKey});
+    const email=await readEmail(item.ObservationKey);
    for(const work of email.Works)if(!work.LocalDisposition&&work.State!=="Superseded")await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:"Archived"});
    },()=>EmailConversations.invalidate());
    inboxSelection.addAction("Analyze selected",async(items,control)=>{
     let requested=0,pending=0;const failed=[];
     for(const item of items){try{
-     const email=await request(EmailObservations,"GetEmail",{ObservationKey:item.ObservationKey});
+      const email=await readEmail(item.ObservationKey);
      const works=email.Works.filter(isOpen);
      if(!email.Frame||["Spam","Trash"].includes(email.Email.ReviewState)||!works.length)throw new Error("This email is not available for analysis.");
      let queued=false;
@@ -100,14 +100,25 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    notify("Mailbox check completed.");
   } finally { syncBusy=false; syncControls(); }
  }
- async function load(key) { const email=await request(EmailObservations,"GetEmail",{ObservationKey:key}); if(email.Email.AccountKey!==EmailDispatchAccounts.key)throw new Error("This email belongs to another mailbox. Open that mailbox from Accounts."); selectedEmail=email; }
-    async function openEmail(key,thread=null,conversationVersion=null,presentation=null,action=null) {
-   const expectedHash=location.hash;
-    $("subject").textContent="Loading email…";$("works").replaceChildren();
-   const bodyVersion=++bodyRequest; emailBody.reset(); $("body-loading").hidden=true;
-   const updated=await request(EmailObservations,"GetEmail",{ObservationKey:key});
-   if(location.hash!==expectedHash||bodyVersion!==bodyRequest||(conversationVersion!==null&&!EmailConversations.isCurrent(conversationVersion)))return;
-   selectedEmail=updated;emailHash=expectedHash;conversationThread=thread;
+  // Keyed server reads authorize the workspace, not the selected mailbox. Every review response
+  // passes this one check before becoming state, evidence, rendered body or actionable work.
+  function selectedMailboxEmail(email) {
+   if(email.Email.AccountKey!==EmailDispatchAccounts.key)throw new EmailDispatchUi.UserError("This email belongs to another mailbox. Open that mailbox from Accounts.");
+   return email;
+  }
+  async function readEmail(key) { return selectedMailboxEmail(await request(EmailObservations,"GetEmail",{ObservationKey:key})); }
+  async function load(key) { selectedEmail=await readEmail(key); }
+     async function openEmail(key,thread=null,conversationVersion=null,presentation=null,action=null) {
+    const expectedHash=location.hash;
+    selectedEmail=null;
+     $("subject").textContent="Loading email…";$("works").replaceChildren();
+    $("sender").textContent="";$("received").textContent="";$("body").textContent="";
+    const bodyVersion=++bodyRequest; emailBody.reset(); $("body-loading").hidden=true;
+    const updated=await request(EmailObservations,"GetEmail",{ObservationKey:key});
+    if(location.hash!==expectedHash||bodyVersion!==bodyRequest||(conversationVersion!==null&&!EmailConversations.isCurrent(conversationVersion)))return;
+    try { selectedEmail=selectedMailboxEmail(updated); }
+    catch(error) { $("subject").textContent="Email unavailable";throw error; }
+    emailHash=expectedHash;conversationThread=thread;
     $("email-back").href=thread?"#thread/"+encodeURIComponent(thread):"#inbox";$("email-back").textContent=thread?"Back to conversation":"← Inbox";$("email-back").setAttribute("aria-label",thread?"Back to conversation":"Back to inbox");show("email");
     if(!thread&&reviewPosition?.Keys.includes(key)){
      // Per-history-entry context survives reload/back without changing the email URL or another tab's list.
@@ -136,7 +147,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  // Larger mail scrolls inside the frame; saturation ends the feedback without discarding content.
  // The opaque-origin frame can report its size only, never commands or arbitrary DOM mutations.
   const emailBody=EmailDispatchUi.bindEmailFrame($("body-html"),$("body"));
-  async function reload(focus) { const key=selectedEmail.Email.ObservationKey,hash=emailHash; const updated=await request(EmailObservations,"GetEmail",{ObservationKey:key}); if(emailHash!==hash||!isCurrentEmail(key))return; selectedEmail=updated;works(); schedule(); if(focus) $("works").querySelector(".ed-decision")?.focus({preventScroll:true}); }
+   async function reload(focus) { const key=selectedEmail.Email.ObservationKey,hash=emailHash; const updated=await readEmail(key); if(emailHash!==hash||!isCurrentEmail(key))return; selectedEmail=updated;works(); schedule(); if(focus) $("works").querySelector(".ed-decision")?.focus({preventScroll:true}); }
   // The feed worker and other tabs can change an open decision. While it is actionable or learning is pending the email
  // is re-read every 10 seconds (one bounded GetEmail read), never while a dialog is open, so no Refresh command is needed.
  function schedule() {
@@ -236,7 +247,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     submissions.delete(work.WorkKey);
     // Never let a late command completion reload, focus or overwrite a different email/view.
      if(isCurrentEmail(key)&&!document.querySelector("dialog[open]")) await run(null,async()=>{
-      const updated=await request(EmailObservations,"GetEmail",{ObservationKey:key});
+       const updated=await readEmail(key);
       if(isCurrentEmail(key)&&!document.querySelector("dialog[open]")) { selectedEmail=updated; works(); schedule(); }
     });
      if(method==="DispatchWithGuidance") notify("Dispatch requested. Waiting for a verified destination.");
@@ -257,7 +268,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     failedInstructions.set(method+":"+work.WorkKey,{...values,Selection:selection});
      if(isCurrentEmail(key)&&!document.querySelector("dialog[open]")) {
       // A refused command may have changed durable state. Read it before restoring any command.
-      const updated=await request(EmailObservations,"GetEmail",{ObservationKey:key});
+       const updated=await readEmail(key);
       if(isCurrentEmail(key)&&!document.querySelector("dialog[open]")) {
        selectedEmail=updated;works();schedule();
        const current=updated.Works.find(item=>item.WorkKey===work.WorkKey);
