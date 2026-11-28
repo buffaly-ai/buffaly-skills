@@ -51,3 +51,8 @@
 ## 2026-11-14 — Final compatibility and normal-build validation
 - Restored both additional legacy semantic aliases through typed ProtoScriptPrototypeUpsertTools after final diff review. All three original aliases, exact action name and two-argument Execute body remain; only routine CodingContext membership moves to the separately named five-explicit-parameter page action. New action uses the existing boxed structured-result path. Typed upsert's extra separator/EOF blank lines are retained as mechanical authoring output, not a semantic change.
 - final-normal-v4.trx: 111 passed, 2 skipped, zero failures, including actual old/new compiled callers, required schemas, context membership, alias assertions and exact model-facing ContentParts. Normal nonparallel build without earlier QA exclusion. No installed catalog, live semantic-ranking or deployment claim.
+
+
+## 2026-11-28 — Expose the approved admin image reader
+- Added ToReadFileImage(directoryPath, filePath) as a thin Prototype-returning FileSystemSkillAction over FileSystemTools.ReadFileImage. Both semantic phrases from the approved design are retained; not added to CodingContext or any User workspace include. Existing imports suffice. Owning core source authored through ProtoScriptPrototypeUpsertTools parse/upsert rather than the active-project-only tool or installed Matt-local copy.
+- Validation: parsed/upserted successfully; actual shipped declaration extracted, compiled and exercised through direct and deferred CoreOntologyTools.RunAction gated ToolRegistrar/TooledAgent dispatch. All 69 focused image/User/document cases pass (image-reader-04.trx). No default tool-catalog growth, staging activation, semantic search ranking or Anthropic image support claimed by these tests.

@@ -405,3 +405,13 @@ prototype ToSearchTextInDirectoryPage : FileSystemSkillAction, CodingContext
 }
 
 
+[SemanticProgram.InfinitivePhrase("to read an image file")]
+[SemanticProgram.InfinitivePhrase("to look at an image")]
+prototype ToReadFileImage : FileSystemSkillAction
+{
+	function Execute(string directoryPath, string filePath) : Prototype
+	{
+		return FileSystemTools.ReadFileImage(directoryPath, filePath);
+	}
+	Description = @"Read one PNG, JPEG or WebP file (12 bytes to 20 MiB) so the model can see it. directoryPath is optional for an absolute filePath. Returns the file reference and the image itself. Not for video; extract frames first. Fails when the extension, size or file signature is invalid.";
+}
