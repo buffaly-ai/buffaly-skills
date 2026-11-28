@@ -5,7 +5,7 @@ WHERE o.AccountKey=@AccountKey AND o.Presence=N'Present'
 AND NOT EXISTS(SELECT 1 FROM dbo.EmailSyncAccounts a WHERE a.AccountKey=o.AccountKey
  AND ((JSON_VALUE(a.Data,'$.VisibleFromUtc') IS NOT NULL AND o.InternalDateUnixMs < DATEDIFF_BIG(millisecond,CONVERT(datetime2,'1970-01-01'),CONVERT(datetime2,JSON_VALUE(a.Data,'$.VisibleFromUtc'),127)))
  OR EXISTS(SELECT 1 FROM OPENJSON(a.Data,'$.ArchivedConversations') WITH(ThreadId nvarchar(255),ThroughUnixMs bigint) ar WHERE ar.ThreadId=o.ThreadId AND ar.ThroughUnixMs>=o.InternalDateUnixMs AND @State<>N'Reviewed')))
-AND NOT EXISTS(SELECT 1 FROM OPENJSON(o.Data,'$.Frame.Labels') label WHERE label.[value] IN(N'SPAM',N'TRASH',N'SENT',N'DRAFT'))
+AND NOT EXISTS(SELECT 1 FROM OPENJSON(o.Data,'$.Frame.Labels') label WHERE label.[value] IN(N'SPAM',N'TRASH',N'SENT',N'DRAFT',N'OUTGOING'))
 AND (@Search=N'' OR o.MessageId=@Search OR o.ThreadId=@Search OR JSON_VALUE(o.Data,'$.Frame.Subject') LIKE N'%'+@Search+N'%' OR JSON_VALUE(o.Data,'$.Frame.Sender') LIKE N'%'+@Search+N'%')
 AND (@State=N'' OR (@State=N'NotIgnored'
  AND NOT EXISTS(SELECT 1 FROM dbo.EmailSyncAccounts a CROSS APPLY OPENJSON(a.Data,'$.ExcludedSenders') sender WHERE a.AccountKey=o.AccountKey AND sender.[value]=JSON_VALUE(o.Data,'$.Frame.Sender'))

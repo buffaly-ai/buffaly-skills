@@ -52,3 +52,8 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 #conversation-reader .ed-grid{table-layout:fixed}
 /* After compact base rules so touch devices also get usable filter, search, pager and refresh controls. */
 @media(any-pointer:coarse){.btn,.form-control,.form-select,.btn.ed-icon-button,.ed-message-tools .btn{min-height:48px}.btn.ed-icon-button{min-width:48px}}
+
+/* Accounts reuse the existing responsive header; the labelled selector may wrap, never widen the page. */
+.ed-header-inner{flex-wrap:wrap;gap:.75rem 1.5rem;padding-top:.5rem;padding-bottom:.5rem}
+.ed-account{display:flex;align-items:center;gap:.5rem;flex:1 1 16rem;min-width:0;max-width:100%}
+.ed-account label{margin:0;white-space:nowrap}.ed-account .form-select{min-width:0;width:100%}.ed-header-inner>form{margin:0}

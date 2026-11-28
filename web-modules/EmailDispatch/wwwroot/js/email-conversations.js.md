@@ -39,3 +39,8 @@ Eligible uncaptured incoming reader now displays Choose destination and send and
 
 ## 2026-11-20 — shared render-ready fallback for unobserved messages
 Unobserved/sent reader resets/shows through the same frame controller as Review; the captured text remains readable until a valid current sandbox body-size report. Shared view button mounts in message commands. Existing body request version, exact provider identities, shared observed reader and manual prepare/dispatch controls unchanged.
+
+## 2026-11-28 — Implement corrected single-email account management
+Uses selected AccountKey for thread/list/body/archive and account-scoped filter preferences; preserves existing cached paging, chronology, reader and stale-response protections within one account document.
+
+Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.

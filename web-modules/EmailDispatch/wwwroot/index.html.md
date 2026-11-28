@@ -213,3 +213,8 @@ Shared status script0.2.18 and Review/shared decision script0.2.35 refresh on re
 
 ## 2026-11-21 — saved-filter return lifecycle asset
 Review script cache0.2.36 loads the saved Show filter on every Review entry and removes the old archive-only forced filter. Markup, styles, selectors, generated clients and other script identities unchanged. UI task remains review matching emails with the existing command groups. Source focused7/7 passed for reload/entry/real synthetic archive and polling; installed screenshots follow canonical package installation.
+
+## 2026-11-28 — Implement corrected single-email account management
+Extends existing Accounts and shared dialogs with one-email IF.Mail connect/reconnect, approved Gmail choice, non-destructive disconnect and the header mailbox selector. All changed CSS/JS/generated-client assets use version0.4.0; shared readers/navigation and commands remain. Accounts command strip is selection-aware.
+
+Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.

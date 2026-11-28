@@ -2,6 +2,95 @@
 	"Assembly":"Buffaly.EmailDispatch, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
 	"KebabName":"email-sync-accounts",
 	"Methods":[{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"ConnectGoogle",
+			"UrlName":"",
+			"KebabName":"connect-google",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailAccountView"
+		},
+		{
+			"Parameters":[{
+					"Name":"Email",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Password",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"ConnectIfMail",
+			"UrlName":"",
+			"KebabName":"connect-if-mail",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailAccountView"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"DisconnectAccount",
+			"UrlName":"",
+			"KebabName":"disconnect-account",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailAccountView"
+		},
+		{
+			"Parameters":[{
+					"Name":"Search",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"SkipRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetAccountPage",
+			"UrlName":"",
+			"KebabName":"get-account-page",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailAccountPage"
+		},
+		{
 			"Parameters":[],
 			"Name":"GetAccounts",
 			"UrlName":"",
@@ -9,6 +98,37 @@
 			"DataObject":{
 			},
 			"IsReturnTypeArray":"true",
+			"IsStatic":"true",
+			"ReturnType":"EmailAccountView"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Email",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Password",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"ReconnectIfMail",
+			"UrlName":"",
+			"KebabName":"reconnect-if-mail",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
 			"IsStatic":"true",
 			"ReturnType":"EmailAccountView"
 		},

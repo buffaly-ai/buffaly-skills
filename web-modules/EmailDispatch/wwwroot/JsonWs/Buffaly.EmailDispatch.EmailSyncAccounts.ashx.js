@@ -2,7 +2,12 @@
     	    	
 var EmailSyncAccountsValidatorsFields = {
 	
-		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid Account key. " + ValidatorDescriptions.Length(1, 255) }	
+		Email : {Validators : [Validators.String], InvalidMessage: "Invalid Email. " + ValidatorDescriptions.Length(1, 255) },
+		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
+		Password : {Validators : [Validators.String], InvalidMessage: "Invalid Password. " + ValidatorDescriptions.Length(1, 255) },
+		Search : {Validators : [Validators.String], InvalidMessage: "Invalid Search. " + ValidatorDescriptions.Length(1, 255) },
+		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid Account key. " + ValidatorDescriptions.Length(1, 255) },
+		NumRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid NumRows. " + ValidatorDescriptions.Integer() }	
 }
 		
 class EmailSyncAccountsService {
@@ -24,6 +29,138 @@ class EmailSyncAccountsService {
         }
     }
 
+
+    ConnectGoogle(AccountKey, Callback) {
+        return this.ConnectGoogleObject({ AccountKey:AccountKey }, Callback);
+    }
+
+    ConnectGoogleObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.ConnectGoogle, this.ConnectGoogle.onValidationError);
+
+        var pageUrl = this.Url + "/connect-google";
+        return this._invoke(
+            pageUrl,
+            "ConnectGoogle",
+            { AccountKey: oObject.AccountKey },
+            this.ConnectGoogle,
+            Callback
+        );
+    }
+
+    async ConnectGoogleAsync(AccountKey) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.ConnectGoogle,
+            [ AccountKey ]
+        );
+    }
+
+    async ConnectGoogleObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.ConnectGoogleObject,
+            [ oObject ]
+        );
+    }
+
+    ConnectIfMail(Email, Password, Callback) {
+        return this.ConnectIfMailObject({ Email:Email,Password:Password }, Callback);
+    }
+
+    ConnectIfMailObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.ConnectIfMail, this.ConnectIfMail.onValidationError);
+
+        var pageUrl = this.Url + "/connect-if-mail";
+        return this._invoke(
+            pageUrl,
+            "ConnectIfMail",
+            { Email: oObject.Email,Password: oObject.Password },
+            this.ConnectIfMail,
+            Callback
+        );
+    }
+
+    async ConnectIfMailAsync(Email,Password) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.ConnectIfMail,
+            [ Email,Password ]
+        );
+    }
+
+    async ConnectIfMailObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.ConnectIfMailObject,
+            [ oObject ]
+        );
+    }
+
+    DisconnectAccount(AccountKey, Callback) {
+        return this.DisconnectAccountObject({ AccountKey:AccountKey }, Callback);
+    }
+
+    DisconnectAccountObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.DisconnectAccount, this.DisconnectAccount.onValidationError);
+
+        var pageUrl = this.Url + "/disconnect-account";
+        return this._invoke(
+            pageUrl,
+            "DisconnectAccount",
+            { AccountKey: oObject.AccountKey },
+            this.DisconnectAccount,
+            Callback
+        );
+    }
+
+    async DisconnectAccountAsync(AccountKey) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.DisconnectAccount,
+            [ AccountKey ]
+        );
+    }
+
+    async DisconnectAccountObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.DisconnectAccountObject,
+            [ oObject ]
+        );
+    }
+
+    GetAccountPage(Search, SkipRows, NumRows, Callback) {
+        return this.GetAccountPageObject({ Search:Search,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetAccountPageObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.GetAccountPage, this.GetAccountPage.onValidationError);
+
+        var pageUrl = this.Url + "/get-account-page";
+        return this._invoke(
+            pageUrl,
+            "GetAccountPage",
+            { Search: oObject.Search,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetAccountPage,
+            Callback
+        );
+    }
+
+    async GetAccountPageAsync(Search,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetAccountPage,
+            [ Search,SkipRows,NumRows ]
+        );
+    }
+
+    async GetAccountPageObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetAccountPageObject,
+            [ oObject ]
+        );
+    }
 
     GetAccounts(Callback) {
         return this.GetAccountsObject({  }, Callback);
@@ -54,6 +191,39 @@ class EmailSyncAccountsService {
         return await ObjectUtil.Promisify(
             this,
             this.GetAccountsObject,
+            [ oObject ]
+        );
+    }
+
+    ReconnectIfMail(AccountKey, Email, Password, Callback) {
+        return this.ReconnectIfMailObject({ AccountKey:AccountKey,Email:Email,Password:Password }, Callback);
+    }
+
+    ReconnectIfMailObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.ReconnectIfMail, this.ReconnectIfMail.onValidationError);
+
+        var pageUrl = this.Url + "/reconnect-if-mail";
+        return this._invoke(
+            pageUrl,
+            "ReconnectIfMail",
+            { AccountKey: oObject.AccountKey,Email: oObject.Email,Password: oObject.Password },
+            this.ReconnectIfMail,
+            Callback
+        );
+    }
+
+    async ReconnectIfMailAsync(AccountKey,Email,Password) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.ReconnectIfMail,
+            [ AccountKey,Email,Password ]
+        );
+    }
+
+    async ReconnectIfMailObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.ReconnectIfMailObject,
             [ oObject ]
         );
     }
@@ -117,7 +287,32 @@ class EmailSyncAccountsService {
 var EmailSyncAccountsValidators = {
     
 
+    ConnectGoogle : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} 
+    },
+
+    ConnectIfMail : {
+            Email : {Validators: [Validators.Text], InvalidMessage: "Invalid Email"} ,
+            Password : {Validators: [Validators.Text], InvalidMessage: "Invalid Password"} 
+    },
+
+    DisconnectAccount : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} 
+    },
+
+    GetAccountPage : {
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
     GetAccounts : {
+    },
+
+    ReconnectIfMail : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Email : {Validators: [Validators.Text], InvalidMessage: "Invalid Email"} ,
+            Password : {Validators: [Validators.Text], InvalidMessage: "Invalid Password"} 
     },
 
     Synchronize : {

@@ -2,7 +2,7 @@
 // Conversation navigation shares the application shell and its exact-message dispatch owner.
 window.EmailConversations = (() => {
  const {$,text,escape,request,date,status,PagedGrid,CursorGrid,run,button,notify}=EmailDispatchUi;
- const preferences=new LocalStorage2(), filterKey="EmailDispatch.work-main.Conversations.Show", filter=$("conversation-state");
+ const preferences=new LocalStorage2(), filterKey="EmailDispatch."+EmailDispatchAccounts.key+".Conversations.Show", filter=$("conversation-state");
  const savedFilter=preferences.get(filterKey);
  if([...filter.options].some(option=>option.value===savedFilter))filter.value=savedFilter;
  function conversationStatus(item){const host=text("div","");host.append(status(item.DispatchState,item.DispatchDestination),text("span",EmailDispatchUi.state(item.ReplyState)[0],"ed-cell-secondary"));return host;}
@@ -11,7 +11,7 @@ window.EmailConversations = (() => {
   if(!canArchive)return;
   const id=threadId;
   commands.append(button("Archive",async()=>{
-   await request(EmailObservations,"ArchiveConversation",{AccountKey:"work-main",ThreadId:id});
+   await request(EmailObservations,"ArchiveConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:id});
    conversationGrid.invalidate();document.dispatchEvent(new Event("email-archive"));
    notify("Conversation archived.");
    if(threadId===id&&(location.hash==="#thread/"+encodeURIComponent(id)||location.hash.startsWith("#message/"+encodeURIComponent(id)+"/")))location.hash="#conversations";
@@ -22,16 +22,16 @@ window.EmailConversations = (() => {
  function mountReaders(){readers.forEach(reader=>document.getElementById("conversation-reader").append(reader));}
  function parkReader(){document.getElementById("view-conversation").append(document.getElementById("conversation-reader"));}
  function restoreReaders(){parkReader();readers.forEach((reader,index)=>homes[index].after(reader));}
- const conversationGrid=new CursorGrid("conversations","conversation-pager","conversation-search",args=>request(EmailObservations,"GetConversations",{AccountKey:"work-main",State:filter.value,...args}),items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Conversation</th><th class="ed-time-cell">Latest incoming</th><th class="ed-state-cell">Latest incoming status</th></tr></thead><tbody>${items.map(item=>`<tr data-row-href="#thread/${encodeURIComponent(item.ThreadId)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#thread/${encodeURIComponent(item.ThreadId)}" title="${escape(item.Subject||"No subject")}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary">${item.MessageCount} ${item.MessageCount===1?"message":"messages"}</span><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell">${escape(date(item.ReceivedUtc))}</td><td class="ed-state-cell">${conversationStatus(item).outerHTML}</td></tr>`).join("")}</tbody></table>`,"No conversations match. Change the search or filter.");
- const selection=EmailDispatchUi.archiveSelection(conversationGrid,document.getElementById("conversation-commands"),item=>item.ThreadId,()=>location.hash==="#conversations",async()=>{},()=>document.dispatchEvent(new Event("email-archive")));
+ const conversationGrid=new CursorGrid("conversations","conversation-pager","conversation-search",args=>request(EmailObservations,"GetConversations",{AccountKey:EmailDispatchAccounts.key,State:filter.value,...args}),items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Conversation</th><th class="ed-time-cell">Latest incoming</th><th class="ed-state-cell">Latest incoming status</th></tr></thead><tbody>${items.map(item=>`<tr data-row-href="#thread/${encodeURIComponent(item.ThreadId)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#thread/${encodeURIComponent(item.ThreadId)}" title="${escape(item.Subject||"No subject")}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary">${item.MessageCount} ${item.MessageCount===1?"message":"messages"}</span><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell">${escape(date(item.ReceivedUtc))}</td><td class="ed-state-cell">${conversationStatus(item).outerHTML}</td></tr>`).join("")}</tbody></table>`,"No conversations match. Change the search or filter.");
+ const selection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,conversationGrid,document.getElementById("conversation-commands"),item=>item.ThreadId,()=>location.hash==="#conversations",async()=>{},()=>document.dispatchEvent(new Event("email-archive")));
  conversationGrid.extraKey=()=>filter.value;
  filter.addEventListener("change",()=>run(null,async()=>{preferences.set(filterKey,filter.value);conversationGrid.reset();}));
  const messagesGrid=new PagedGrid("thread-messages","thread-pager","conversation-search",async args=>{
   const id=threadId, current=version;
-  let page=await request(EmailObservations,"GetConversation",{AccountKey:"work-main",ThreadId:id,SkipRows:args.SkipRows,NumRows:args.NumRows});
+  let page=await request(EmailObservations,"GetConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:id,SkipRows:args.SkipRows,NumRows:args.NumRows});
   if(current===version&&messagesGrid.skip===args.SkipRows){
    // Keep immediate newest-message opening while the server pages context oldest-first.
-   if(!selectedMessage&&args.SkipRows===0&&page.HasMore){messagesGrid.skip=Math.floor((page.Conversation.MessageCount-1)/args.NumRows)*args.NumRows;page=await request(EmailObservations,"GetConversation",{AccountKey:"work-main",ThreadId:id,SkipRows:messagesGrid.skip,NumRows:args.NumRows});}
+   if(!selectedMessage&&args.SkipRows===0&&page.HasMore){messagesGrid.skip=Math.floor((page.Conversation.MessageCount-1)/args.NumRows)*args.NumRows;page=await request(EmailObservations,"GetConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:id,SkipRows:messagesGrid.skip,NumRows:args.NumRows});}
    if(current===version){canArchive=page.Conversation.CanArchive;$("thread-subject").textContent=page.Conversation.Subject||"No subject";$("thread-status").replaceChildren(conversationStatus(page.Conversation));$("thread-context").hidden=page.Conversation.MessageCount===1;}
   }
   return page;
@@ -44,13 +44,13 @@ window.EmailConversations = (() => {
  async function openMessage(id,messageId,current){
    show("message");$("back-thread").href="#conversations";$("back-thread").textContent="Back to conversations";$("message-subject").textContent="Message";$("message-facts").replaceChildren();$("message-commands").replaceChildren();
    $("message-loading").textContent="Loading email…";messageBody.reset();$("message-text").textContent="";
-  const result=await request(EmailObservations,"GetConversationBody",{AccountKey:"work-main",ThreadId:id,MessageId:messageId});
+  const result=await request(EmailObservations,"GetConversationBody",{AccountKey:EmailDispatchAccounts.key,ThreadId:id,MessageId:messageId});
   if(current!==version)return;
    if(result.ObservationKey){await openReview(result.ObservationKey,id,current,result);return;}
   const metadata=result.Message;$("message-subject").textContent=metadata.Subject||"No subject";$("message-facts").append(EmailDispatchUi.details([["From",metadata.Sender],["To",metadata.To],["When",date(metadata.ReceivedUtc)],["Message",metadata.Direction==="Sent"?"Sent":metadata.Direction==="Draft"?"Draft":"Received"]]));
   if(result.CanPrepare){
    const prepare=async action=>{
-    const key=await request(EmailObservations,"PrepareConversationMessage",{AccountKey:"work-main",ThreadId:id,MessageId:messageId});
+    const key=await request(EmailObservations,"PrepareConversationMessage",{AccountKey:EmailDispatchAccounts.key,ThreadId:id,MessageId:messageId});
     if(current!==version)return;
     await openReview(key,id,current,result,action);
    };

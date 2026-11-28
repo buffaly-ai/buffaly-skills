@@ -20,10 +20,10 @@
   const testLabels={RouteSelected:"A rule suggests a session",ProcessorSelected:"A processor rule matched",AgentEvaluationRequired:"Agent analysis available",Notice:"Notice only",Disabled:"The matching rule is off",Unclassified:"No rule matched",NeedsReview:"Needs review",Conflict:"Two rules matched",Error:"The rule check failed"};
   const confirmDialog=dialog("confirm-dialog"), noteDialog=dialog("note-dialog"), pickDialog=dialog("pick-dialog"), createDialog=dialog("create-dialog"), clearDialog=dialog("clear-dialog");
   function show(name) { document.querySelectorAll(".ed-view").forEach(view=>view.hidden=view.id!=="view-"+name); const view=document.getElementById("view-"+name);if(view.closest("#conversation-reader"))$("view-conversation").hidden=false; const nav=["conversation","conversations","message"].includes(name)||(name==="email"&&conversationThread)?"conversations":["email","inbox","evidence"].includes(name)?"inbox":name==="rule"?"rules":name; document.querySelectorAll(".ed-nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+nav)); document.querySelectorAll('.ed-nav a[aria-current]').forEach(a=>a.setAttribute("aria-current","page")); window.scrollTo(0,0); const heading=$("view-"+name).querySelector("h1"); heading?.focus({preventScroll:true,focusVisible:false}); }
-  const inboxGrid=new PagedGrid("inbox","inbox-pager","search", args=>request(EmailObservations,"GetInbox",{AccountKey:"work-main",State:$("state").value,...args}), items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Email</th><th class="ed-time-cell">Received</th><th class="ed-state-cell">Status</th></tr></thead><tbody>${items.map(item=>{const [name,kind]=EmailDispatchUi.state(item.ReviewState);return `<tr data-row-href="#email/${encodeURIComponent(item.ObservationKey)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#email/${encodeURIComponent(item.ObservationKey)}" title="${escape(item.Subject)}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell">${escape(date(item.ReceivedUtc))}</td><td class="ed-state-cell"><span class="ed-status ed-status-${kind}">${escape(name)}</span></td></tr>`;}).join("")}</tbody></table>`,"No emails match. Change the search or filter.");
+  const inboxGrid=new PagedGrid("inbox","inbox-pager","search", args=>request(EmailObservations,"GetInbox",{AccountKey:EmailDispatchAccounts.key,State:$("state").value,...args}), items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Email</th><th class="ed-time-cell">Received</th><th class="ed-state-cell">Status</th></tr></thead><tbody>${items.map(item=>{const [name,kind]=EmailDispatchUi.state(item.ReviewState);return `<tr data-row-href="#email/${encodeURIComponent(item.ObservationKey)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#email/${encodeURIComponent(item.ObservationKey)}" title="${escape(item.Subject)}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell">${escape(date(item.ReceivedUtc))}</td><td class="ed-state-cell"><span class="ed-status ed-status-${kind}">${escape(name)}</span></td></tr>`;}).join("")}</tbody></table>`,"No emails match. Change the search or filter.");
    let reviewPosition=null;
    const emailNavigation=new EmailDispatchUi.RecordNavigation("email-navigation",args=>request(EmailObservations,"GetInbox",args),item=>item.ObservationKey,key=>"#email/"+encodeURIComponent(key),position=>{reviewPosition=position;});
-   const reviewPreferences=new LocalStorage2(), reviewFilterKey="EmailDispatch.work-main.Review.Show";
+   const reviewPreferences=new LocalStorage2(), reviewFilterKey="EmailDispatch."+EmailDispatchAccounts.key+".Review.Show";
   function restoreReviewFilter(){
    const saved=reviewPreferences.get(reviewFilterKey);
    if([...$("state").options].some(option=>option.value===saved)&&$("state").value!==saved){$("state").value=saved;inboxGrid.skip=0;}
@@ -37,7 +37,7 @@
  $("pick-dialog").addEventListener("close",()=>pickGrid.cancelSearch());
    inboxGrid.extraKey=()=>$('state').value;
    inboxGrid.parameters=()=>({State:$("state").value});
-  const inboxSelection=EmailDispatchUi.archiveSelection(inboxGrid,document.getElementById("review-commands"),item=>item.ObservationKey,()=>!$("view-inbox").hidden,async item=>{
+  const inboxSelection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,inboxGrid,document.getElementById("review-commands"),item=>item.ObservationKey,()=>!$("view-inbox").hidden,async item=>{
    const email=await request(EmailObservations,"GetEmail",{ObservationKey:item.ObservationKey});
    for(const work of email.Works)if(!work.LocalDisposition&&work.State!=="Superseded")await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:"Archived"});
    },()=>EmailConversations.invalidate());
@@ -68,43 +68,39 @@
    const archiveOlderDialog=dialog("archive-older-dialog");let archiveBefore=0;
    document.getElementById("review-commands").append(button("Archive older emails",control=>{
     const before=new Date();before.setHours(0,0,0,0);archiveBefore=before.getTime();
-    $("archive-older-sentence").textContent="Archive all emails received before today ("+before.toLocaleDateString()+") in the dispatcher only? Gmail and delivery history will not change.";
+    $("archive-older-sentence").textContent="Archive all emails received before today ("+before.toLocaleDateString()+") in the dispatcher only? Remote mail and delivery history will not change.";
     archiveOlderDialog.open(control);
    },false,"fa-archive"));
    $("archive-older-form").addEventListener("submit",event=>{event.preventDefault();run($("archive-older-confirm"),async()=>{
-    await request(EmailObservations,"ArchiveOlderEmails",{AccountKey:"work-main",BeforeUnixMs:archiveBefore});
+    await request(EmailObservations,"ArchiveOlderEmails",{AccountKey:EmailDispatchAccounts.key,BeforeUnixMs:archiveBefore});
     archiveOlderDialog.close();
     inboxSelection.clear();inboxGrid.invalidate();EmailConversations.invalidate();inboxGrid.Refresh(true);
     notify("Older emails archived in the dispatcher. New emails remain visible.","Success");
    });});
    let accountsAt=0;
   async function accounts() {
-  const values=await request(EmailSyncAccounts,"GetAccounts",{}); $("accounts").replaceChildren();
-   accountsAt=Date.now();syncAvailable=values.some(account=>account.Available); syncControls();
-  for(const account of values) {
-    const healthy=account.Available&&!account.Error&&account.Phase==="Current";
-    const status=!account.Available?"Intake unavailable":account.Error?"Intake interrupted — stored mail remains available":healthy?"Stored mailbox synchronized":"Updating stored mailbox";
-    const section=document.createElement("section");
-    section.append(text("h2",account.Email),facts([["Connection",account.Available?"Connected":"Unavailable — reauthorization required"],["Synchronization",status],["Last completed sync",account.LastSuccessUtc?new Date(account.LastSuccessUtc).toLocaleString():"Not completed"],["Error",account.Error||"None"],["Captured emails",account.EnumeratedCount],["Mailbox","Dispatcher stored data — work account only"]]));
-    $("accounts").append(section); $("sync-status").textContent=status;
-    $("sync-status").className="ed-status ed-status-"+(healthy?"success":"warning"); $("synchronize").disabled=!account.Available;
+     const values=await EmailDispatchAccounts.load();
+   const account=EmailDispatchAccounts.current;
+   accountsAt=Date.now();syncAvailable=!!account?.Available;
+   const healthy=account?.Available&&!account.Error&&account.Phase==="Current";
+   $("sync-status").textContent=!account?"Choose a mailbox":!account.Connected?"Account disconnected":account.Error?"Mailbox check interrupted":healthy?"Stored mailbox synchronized":"Updating stored mailbox";
+   $("sync-status").className="ed-status ed-status-"+(healthy?"success":"warning");
+   $("sync-evidence").textContent=JSON.stringify(values,null,2);syncControls();
+   if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts")location.hash="#accounts";
   }
-  $("sync-evidence").textContent=JSON.stringify(values,null,2);
-  syncControls();
- }
- function syncControls() { for(const id of ["check-now","synchronize"]) $(id).disabled=syncBusy||!syncAvailable; }
+function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  async function checkGmail() {
   if(syncBusy||!syncAvailable) return;
   syncBusy=true; syncControls();
   try {
-   notify("Checking Gmail…");
-   await request(EmailSyncAccounts,"Synchronize",{AccountKey:"work-main"});
+   notify("Checking mailbox…");
+   await request(EmailSyncAccounts,"Synchronize",{AccountKey:EmailDispatchAccounts.key});
     await accounts();
     inboxGrid.invalidate();EmailConversations.invalidate();inboxGrid.Refresh(true);
-   notify("Gmail checked.");
+   notify("Mailbox check completed.");
   } finally { syncBusy=false; syncControls(); }
  }
- async function load(key) { selectedEmail=await request(EmailObservations,"GetEmail",{ObservationKey:key}); }
+ async function load(key) { const email=await request(EmailObservations,"GetEmail",{ObservationKey:key}); if(email.Email.AccountKey!==EmailDispatchAccounts.key)throw new Error("This email belongs to another mailbox. Open that mailbox from Accounts."); selectedEmail=email; }
     async function openEmail(key,thread=null,conversationVersion=null,presentation=null,action=null) {
    const expectedHash=location.hash;
     $("subject").textContent="Loading email…";$("works").replaceChildren();
@@ -293,7 +289,7 @@
  function sessionField() { $("rule-session-field").hidden=$("rule-outcome").value!=="Route"; $("rule-session").textContent=ruleSession||"No session chosen"; }
  async function testRules(key,target) { const result=await request(EmailObservations,"TestRules",{ObservationKey:key}); $(target).textContent=`${testLabels[result.Status]||"Rule check completed"}${result.Status==="RouteSelected"&&result.WorkSession?" ("+result.WorkSession+")":""}. Nothing was sent.`; }
  async function evidence() {
-  await accounts(); const summary=await request(EmailWorks,"GetReviewSummary",{}); $("outcomes").replaceChildren();
+  await accounts(); const summary=await request(EmailWorks,"GetReviewSummary",{AccountKey:EmailDispatchAccounts.key}); $("outcomes").replaceChildren();
   const list=document.createElement("dl"); list.className="ed-facts"; for(const outcome of summary.Outcomes) list.append(text("dt",EmailDispatchUi.state(outcome.Outcome)[0]),text("dd",outcome.Count)); $("outcomes").append(list);
   $("receipt-results").replaceChildren(); $("evidence-empty").hidden=!!selectedEmail;
   if(!selectedEmail) return;
@@ -348,6 +344,8 @@
     reviewPosition=null;
    }
    async function route() {
+     if(!accountsAt)await accounts();
+     if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
     EmailDispatchUi.clearNotice(); clearTimeout(pollTimer); clearTimeout(inboxTimer);
     emailNavigation.clear();
    if(!inboxSelection.running)inboxSelection.clear();
@@ -358,8 +356,8 @@
     else if(name==="email"&&id){
      const key=decodeURIComponent(id),saved=history.state?.emailReview;
      if(!$("view-inbox").hidden&&$("inbox").getAttribute("aria-busy")==="false"&&inboxGrid.loadedArgs&&inboxGrid.page.Items.some(item=>item.ObservationKey===key)){
-      reviewPosition=emailNavigation.capture({AccountKey:"work-main",...inboxGrid.loadedArgs},inboxGrid.page);
-     }else if(saved?.Keys.includes(key))reviewPosition=saved;
+      reviewPosition=emailNavigation.capture({AccountKey:EmailDispatchAccounts.key,...inboxGrid.loadedArgs},inboxGrid.page);
+     }else if(saved?.Query.AccountKey===EmailDispatchAccounts.key&&saved.Keys.includes(key))reviewPosition=saved;
      else if(!reviewPosition?.Keys.includes(key))reviewPosition=null;
      await openEmail(key);
     }
@@ -395,7 +393,8 @@
  click("rule-clear",control=>{$("clear-subject").textContent=selectedRule.EntityName;clearDialog.open(control);});
   submit("clear-form","clear-confirm",async()=>{selectedRule=await request(EmailObservations,"ClearRule",{PrototypeName:selectedRule.PrototypeName,ExpectedRulesRevision:selectedRule.RulesRevision});rulesGrid.invalidate();clearDialog.close();renderRule();notify("This node is no longer a rule. It stays in the dispatch tree.");});
  click("test",()=>testRules(selectedEmail.Email.ObservationKey,"test-result"));click("rule-test",()=>{$("rule-test-form").hidden=false;$("rule-email-search").focus();});
- submit("rule-test-form","rule-test",async()=>{const page=await request(EmailObservations,"GetInbox",{AccountKey:"work-main",State:"",Search:$("rule-email-search").value,SkipRows:0,NumRows:10});$("rule-email-results").replaceChildren();for(const email of page.Items)$("rule-email-results").append(button(email.Subject,()=>testRules(email.ObservationKey,"rule-test-result")));if(!page.Items.length)$("rule-email-results").append(text("p","No matching email.","ed-empty"));});
- click("synchronize",checkGmail); click("check-now",checkGmail);
- window.addEventListener("hashchange",()=>run(null,route));run(null,route);
+ submit("rule-test-form","rule-test",async()=>{const page=await request(EmailObservations,"GetInbox",{AccountKey:EmailDispatchAccounts.key,State:"",Search:$("rule-email-search").value,SkipRows:0,NumRows:10});$("rule-email-results").replaceChildren();for(const email of page.Items)$("rule-email-results").append(button(email.Subject,()=>testRules(email.ObservationKey,"rule-test-result")));if(!page.Items.length)$("rule-email-results").append(text("p","No matching email.","ed-empty"));});
+ click("check-now",checkGmail);
+ document.addEventListener("email-accounts",()=>run(null,async()=>{await accounts();inboxGrid.invalidate();EmailConversations.invalidate();}));
+  window.addEventListener("hashchange",()=>run(null,route));run(null,route);
 })();

@@ -80,3 +80,8 @@ Validation: ModalUsabilityTests passes 30 combinations (six tasks at desktop1440
 
 ## 2026-11-20 — pending email frame
 Shared ed-email-frame-pending suppresses the iframe's visible height/margins while preserving layout/ResizeObserver execution; the independent captured text remains visible. Ready and user text-view states use the same shared rule. No per-page sizes, fonts or button styling.
+
+## 2026-11-28 — Implement corrected single-email account management
+Adds shared account-selector, account dialog and bounded form layout rules in the existing stylesheet; no separate UI framework or page font-size overrides.
+
+Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.

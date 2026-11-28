@@ -9,6 +9,7 @@ var EmailWorksValidatorsFields = {
 		Disposition : {Validators : [Validators.String], InvalidMessage: "Invalid Disposition. " + ValidatorDescriptions.Length(1, 255) },
 		Note : {Validators : [Validators.String], InvalidMessage: "Invalid Note. " + ValidatorDescriptions.Length(1, 255) },
 		ExpectedDecisionRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedDecisionRevision. " + ValidatorDescriptions.Length(1, 255) },
+		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid AccountKey. " + ValidatorDescriptions.Length(1, 255) },
 		WorkKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) }	
 }
 		
@@ -197,8 +198,8 @@ class EmailWorksService {
         );
     }
 
-    GetReviewSummary(Callback) {
-        return this.GetReviewSummaryObject({  }, Callback);
+    GetReviewSummary(AccountKey, Callback) {
+        return this.GetReviewSummaryObject({ AccountKey:AccountKey }, Callback);
     }
 
     GetReviewSummaryObject(oObject, Callback) {
@@ -208,17 +209,17 @@ class EmailWorksService {
         return this._invoke(
             pageUrl,
             "GetReviewSummary",
-            {  },
+            { AccountKey: oObject.AccountKey },
             this.GetReviewSummary,
             Callback
         );
     }
 
-    async GetReviewSummaryAsync() {
+    async GetReviewSummaryAsync(AccountKey) {
         return await ObjectUtil.Promisify(
             this,
             this.GetReviewSummary,
-            [  ]
+            [ AccountKey ]
         );
     }
 
@@ -418,6 +419,7 @@ var EmailWorksValidators = {
     },
 
     GetReviewSummary : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} 
     },
 
     PickSession : {

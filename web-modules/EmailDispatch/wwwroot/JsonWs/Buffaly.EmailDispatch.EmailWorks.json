@@ -150,7 +150,13 @@
 			"ReturnType":"EmailDeliveryView"
 		},
 		{
-			"Parameters":[],
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
 			"Name":"GetReviewSummary",
 			"UrlName":"",
 			"KebabName":"get-review-summary",

@@ -226,17 +226,40 @@ window.EmailDispatchUi = (() => {
     async execute(action){if(this.running||this.loading||!this.selected.size)return;this.running=true;this.update();try{await action([...this.selected.values()],this);}finally{this.running=false;this.update();}}
     refresh(){this.retain=true;this.grid.Refresh(true);}
    }
-    function archiveSelection(grid,commands,key,active,afterArchive=async()=>{},invalidate=()=>{}){
+     // Single-record command selection shares the same grid targets and refresh ownership.
+     class SingleGridSelection {
+      constructor(grid,key,label,changed){
+       this.key=key;this.selectedKey=null;this.item=null;
+       const before=grid.OnBeforeRefresh,complete=grid.OnComplete;
+       grid.OnBeforeRefresh=()=>{this.item=null;changed(null);before();};
+       grid.OnComplete=()=>{
+        complete();const host=document.getElementById(grid.ContentControlID),table=host.querySelector("table");
+        this.item=grid.page.Items.find(item=>key(item)===this.selectedKey)??null;
+        if(!this.item)this.selectedKey=null;
+        if(table){
+         const heading=text("th","","ed-pick-cell");heading.setAttribute("aria-label","Select account");table.tHead.rows[0].prepend(heading);
+         [...table.tBodies[0].rows].forEach((row,index)=>{
+          const item=grid.page.Items[index],cell=text("td","","ed-pick-cell"),target=text("label","","ed-select-target"),input=document.createElement("input");
+          input.type="radio";input.name=grid.ContentControlID+"-selection";input.dataset.gridSelect=key(item);input.checked=key(item)===this.selectedKey;input.setAttribute("aria-label","Select "+label(item));
+          input.addEventListener("change",()=>{this.selectedKey=key(item);this.item=item;changed(item);});target.append(input);cell.append(target);row.prepend(cell);
+         });
+        }
+        changed(this.item);
+       };
+      }
+     }
+     function archiveSelection(accountKey,grid,commands,key,active,afterArchive=async()=>{},invalidate=()=>{}){
+     if(typeof accountKey!=="string"||accountKey.length===0)throw new Error("Choose an authorized mailbox before archiving.");
      return new GridSelection(grid,commands,key,item=>item.Subject||"No subject","Archive selected",async(items,control)=>{
       const failed=[],threads=new Set();let archived=0;
       for(const item of items){try{
        if(!item.ThreadId)throw new Error("Missing conversation identity.");
-       if(!threads.has(item.ThreadId)){await request(EmailObservations,"ArchiveConversation",{AccountKey:"work-main",ThreadId:item.ThreadId});threads.add(item.ThreadId);}
+       if(!threads.has(item.ThreadId)){await request(EmailObservations,"ArchiveConversation",{AccountKey:accountKey,ThreadId:item.ThreadId});threads.add(item.ThreadId);}
        await afterArchive(item);control.selected.delete(key(item));archived++;
       }catch(error){failed.push(item.Subject||"No subject");console.error("Email archive failed",error);}}
       invalidate();grid.invalidate();
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-     return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,state,status,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,state,status,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();
