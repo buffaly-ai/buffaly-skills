@@ -2563,7 +2563,7 @@
       "SkillName": "SqlServer",
       "Title": "Sql Server",
       "Description": "Buffaly skill package for Sql Server.",
-      "Version": "0.1.4",
+      "Version": "0.1.5",
       "PackageKind": "OpsAgentProtoScriptSkill",
       "Phrases": [
         "Sql Server",
@@ -2577,7 +2577,7 @@
         },
         {
           "Path": "Actions.pts.md",
-          "Sha256": "8c9a82b47dbddc048c362b905e9a0032661a60f974174b91fe1951982921e67f"
+          "Sha256": "36f6d6767a8c008b5af492f4f4243d35bf3f95f3c615f2c76e357f4762e0a10b"
         },
         {
           "Path": "index.pts",
@@ -2588,8 +2588,20 @@
           "Sha256": "5a2f6a8616e8c518fba9a9028f8d06c912f239dfbfb04514c06f52ece962422e"
         },
         {
+          "Path": "index.pts.md",
+          "Sha256": "e3447eec86f074fdc7f97ad5d4ad3310b756323fe6e8268a29cbed116e06ec46"
+        },
+        {
+          "Path": "lib/Buffaly.Agent.Tools.SqlServer.dll",
+          "Sha256": "bb123e8afb0d6d2c52296892dd8550b47cf99fe14fb7de7e2aa7be47091afbe3"
+        },
+        {
           "Path": "PromptActions.pts",
           "Sha256": "1849e15209a77ce82409d4741670e916fa0f9e80b6884dcedcfddc8a8d219e7c"
+        },
+        {
+          "Path": "PromptActions.pts.md",
+          "Sha256": "7975f38eac0432d83bfadcc99323ff51271e61cbbb5f1ba8cb74bff5d588ce55"
         },
         {
           "Path": "Prompts/AccessLocalSqlServer.prompt.md",
