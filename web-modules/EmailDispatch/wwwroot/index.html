@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Email Dispatch</title>
-<link rel="stylesheet" href="/css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="/css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="/css/email-dispatch.css?v=0.7.3">
+<link rel="stylesheet" href="/css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="/css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="/css/email-dispatch.css?v=0.7.4">
 <script src="/js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="/js/kcs/grid4.js?v=0.2.0"></script>
 <script src="/JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.0"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.4.0"></script>
   <script defer src="/js/email-dispatch-ui.js?v=0.5.3"></script><script defer src="/js/email-accounts.js?v=0.5.0"></script><script defer src="/js/email-conversations.js?v=0.4.1"></script><script defer src="/js/email-mail.js?v=0.3.1"></script><script defer src="/js/email-dispatch.js?v=0.6.4"></script>
@@ -18,7 +18,7 @@
 <div class="ed-workspace-content">
 <section id="view-mail" class="ed-view" hidden aria-labelledby="mail-title">
 <div class="ed-heading"><h1 id="mail-title" tabindex="-1">Inbox</h1></div>
-<form id="mail-search-form" class="ed-mail-search"><div class="ed-search"><label class="visually-hidden" for="mail-search">Search mail</label><input id="mail-search" type="search" class="form-control" maxlength="200" placeholder="Search mail"><button type="submit" class="btn btn-outline-secondary"><i class="fas fa-search" aria-hidden="true"></i>Search</button></div><div class="ed-filter-row"><div class="ed-filter"><label for="mail-label">Label</label><input id="mail-label" class="form-control" maxlength="64"></div><div class="ed-filter"><label for="mail-from">Active from</label><input id="mail-from" type="date" class="form-control"></div><div class="ed-filter"><label for="mail-before">Before</label><input id="mail-before" type="date" class="form-control"></div></div></form>
+<form id="mail-search-form" class="ed-mail-search"><div class="ed-search"><label for="mail-search">Search mail</label><input id="mail-search" type="search" class="form-control" maxlength="200"><button type="submit" class="btn btn-outline-secondary"><i class="fas fa-search" aria-hidden="true"></i>Search</button></div><div class="ed-filter-row"><div class="ed-filter"><label for="mail-label">Label</label><input id="mail-label" class="form-control" maxlength="64"></div><div class="ed-filter"><label for="mail-from">Active from</label><input id="mail-from" type="date" class="form-control"></div><div class="ed-filter"><label for="mail-before">Before</label><input id="mail-before" type="date" class="form-control"></div></div></form>
 <div id="mail-list" class="ed-grid-host"></div><div id="mail-pager" class="ed-pager" aria-label="Mail pages"></div>
 </section>
 <section id="view-mail-thread" class="ed-view" hidden><a href="#mail/Inbox" class="ed-back" id="mail-thread-back">Back to mail</a><h1 id="mail-thread-title" tabindex="-1">Conversation</h1><div id="mail-thread-messages" class="ed-grid-host"></div><div id="mail-thread-pager" class="ed-pager" aria-label="Conversation message pages"></div></section>

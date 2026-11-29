@@ -1,5 +1,10 @@
 # Email Dispatch shared visual owner
 
+## 2026-11-29 — Review P2: visible compose Message label
+The exact reviewed0.1.92 package and current source clipped .ed-compose-body-label to1px and explicitly justified a captionless editor. That violates canonical UI-STD-01 Rule6.3; the Gmail-like request is not an override. Replaced the clipping/absolute-position rule with spacing only, preserving the existing application-wide label typography, display and color. The label aligns with the envelope/body inset without a new visual variant. Search markup now uses the existing visible .ed-search>label owner. No control, command, contract, font-size or behavior change.
+
+Validation: extended actual-controller regression checks Search mail and Message with empty/populated values at1440/390, nontrivial rendered dimensions, clip:auto/clip-path:none and no page overflow. Hidden-label baseline failed; final focused Release22/22 passed,0failed/0skipped. Real managed-browser saved draft39 in the existing isolated58432 fixture has a visible Message label,24px tall with clip:auto, and no mutation request. Source history/index cache key0.7.4 updated together. Normal running5137 remains the restored0.1.91; no runtime package activation or remote backend operation is part of this correction.
+
 ## 2026-11-29 - Correction: remove styles for the replaced reader layout
 This follows the reader and Evidence corrections to the first redesign commit (1fc7cb6). The reader again uses the shared facts table with one command row, and Evidence no longer prints JSON.
 

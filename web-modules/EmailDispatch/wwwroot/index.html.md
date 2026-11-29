@@ -1,5 +1,10 @@
 # Email Dispatch standalone milestone
 
+## 2026-11-29 — Review P2: restore visible native-mail input labels
+Validated package commit1e5092118283e8629ec7c9e528d16eeccbcb5a75 and current authoritative source against the complete canonical UI-STD-01 guide. Rule6.3 requires visible labels; the Gmail-like request did not override it, and the earlier native workspace entry records visible search labeling as intended. Removed visually-hidden from the Search mail label, removed its now-redundant identical placeholder, retained the Message label/association and advanced the shared CSS key0.7.3 to0.7.4. The shared visual owner removes the Message label's clipping. IDs, field types/limits, routes, request contracts and draft/send protections are unchanged.
+
+Validation: the extended real-controller regression failed on the unchanged hidden Search mail label, then final focused Release22/22 passed with0failed/0skipped. It checks both labels with empty/populated fields at1440px and390px, computed dimensions/clipping and no horizontal overflow, retaining Save & close/recipient/body/zero-submission checks. Actual managed-browser verification on the existing isolated worker-free ClientWorkspace58432 shows25Inbox rows with the visible Search mail label and saved draft39 with the visible Message label; no non-get API request occurred. Only fixture static output was refreshed; the restored normal5137 instance remains0.1.91. No backend, SQL, production or provider operation. Canonical Local republishing is a separate package step, not runtime activation.
+
 ## 2026-11-29 - Asset keys for human-facts Evidence (review P1 on 9112576)
 Cache keys advanced so browsers load the shared-vocabulary and Evidence changes: `email-dispatch-ui.js` 0.5.2 to 0.5.3 and `email-dispatch.js` 0.6.3 to 0.6.4. CSS (0.7.3) and `email-mail.js` (0.3.1) are unchanged. No markup, route, dialog or contract change. Validation: focused Release filter 22/22; the managed browser on 127.0.0.1:58432 loaded both new keys and the served files matched the source hashes.
 
