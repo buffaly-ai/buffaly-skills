@@ -10,6 +10,7 @@
         "dependencies": {
           "Buffaly.EmailDispatch": "1.0.0",
           "Buffaly.Agent.DispatchTree.Viewer.Reference": "1.0.0.0",
+          "Buffaly.Agent.Tools.Http": "1.0.0.0",
           "Buffaly.Agent.Web.Common.Reference": "1.0.0.0",
           "Buffaly.EmailDispatch.Data.Reference": "1.0.0.0",
           "Buffaly.EmailDispatch.Reference": "1.0.0.0",
@@ -1459,6 +1460,14 @@
           }
         }
       },
+      "Buffaly.Agent.Tools.Http/1.0.0.0": {
+        "runtime": {
+          "Buffaly.Agent.Tools.Http.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
       "Buffaly.Agent.Web.Common.Reference/1.0.0.0": {
         "runtime": {
           "Buffaly.Agent.Web.Common.dll": {
@@ -2369,6 +2378,11 @@
       "sha512": ""
     },
     "Buffaly.Agent.DispatchTree.Viewer.Reference/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Buffaly.Agent.Tools.Http/1.0.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
