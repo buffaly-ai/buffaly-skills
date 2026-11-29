@@ -1,4 +1,4 @@
-﻿# Narrate an explainer video
+# Narrate an explainer video
 
 Input: a silent render (`out/silent.mp4`) and the beats table from `brief.md`. Output: `out/narrated.mp4` with one voice line per beat, normalised to about -16 LUFS.
 
