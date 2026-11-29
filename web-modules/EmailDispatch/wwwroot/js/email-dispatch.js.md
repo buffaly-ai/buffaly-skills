@@ -1,5 +1,37 @@
 # email-dispatch.js history
 
+## 2026-11-29 - Review P1 on 9112576: Evidence shows human facts only
+The previous correction replaced raw JSON with Inputs tables, but those tables still exposed machine data: HistoryId, AccountKey, observation/work/message/turn keys, decision revision, raw rule node and path, processor codes, prototype names, server tokens and `Type: message` exception text. This violates UI-STD-01 Principle 4 and Principle 13.
+
+- `accountRows` shows Mailbox, Provider, Connection (shared `syncStatus` pill), Phase (shared vocabulary), Messages enumerated, Pages read and Last synchronized. Account key and HistoryId are removed; error text is replaced by the shared status.
+- `evidence()` shows the subject and a shared ProjectionFailed status instead of the projection exception, then Reason, Destination, Local disposition and plain requeue facts. Observation, work and message identities, revision, rule node/path and processor codes are no longer rendered.
+- `decisionRows` describe outcome, routing change, decided-by and learning state through `describe()`; `replayGrid` is DOM-built with plain step names and shared status pills; `deliveryRows` show shared delivery status and timing, never TurnKey/WorkKey/MessageKey or the evidence/exception string.
+- The page-local `deciders`/`learning` maps and `yesNo` were removed in favour of the shared vocabularies.
+- Opaque IDs remain only in routes, requests and data/anchor attributes (`instruction-<WorkKey>`). The exact instruction and source `pre` blocks, Open rule / Make this a rule links, Retry learning and Notes are unchanged.
+
+No payload, command, guard, send or archive behaviour, or authorization changed. Validation: new ungated `EvidenceHumanFactsTests` (realistic keys, raw tokens and backend exception text) plus the focused UI filter passed 22/22 in Release. Read-only managed-browser check loaded `email-dispatch.js?v=0.6.4` from 127.0.0.1:58432; account/sync evidence contained no keys, braces or exception text. Per-email blocks were not shown live because the acceptance mailbox has no processed email; LiveStandalone tests were not run.
+
+## 2026-11-29 - Correction: Evidence shows typed facts instead of raw JSON
+The parent review rejected the first redesign commit (1fc7cb6) because Evidence printed `JSON.stringify` output. UI-STD-01 Rule 1 requires details to use the Inputs table and lists to use a Grid. Evidence now renders human-readable facts through the shared `details()` owner:
+
+- Synchronization evidence uses `details(accountRows(...))`: Mailbox, Provider, Connected, Available, Phase, Messages enumerated, Pages read and Account key.
+- Each `.ed-decision-evidence` block shows "Agent decision" and "Learned decision" as `decisionRows` facts. "Learning steps" renders as an escaped `ed-grid` Grid through `replayGrid`.
+- The `.ed-delivery-evidence` block shows a "Delivery receipt" facts table.
+- Small helpers `filled`, `yesNo`, `when` and `evidenceBlock` format empty values, booleans and dates. All values are escaped.
+- The instruction and source `pre` blocks are kept unchanged.
+
+No change to work selection, payloads, send or archive behaviour, or authorization. This is presentation only.
+
+Validation: the focused Release filter passed 21/21 with 0 skipped. `DecisionLayoutTests` now asserts against the facts table, but it is LiveStandalone and was not run. Genuine managed-browser check of `#evidence` on 127.0.0.1:58432 (`integration=actual`): `#sync-evidence` contains one `table.Inputs`, no `pre` and no JSON-like text. The decision and delivery blocks could not be shown genuinely: the fixture has no processed email, and `GetReviewSummary` fails because the test database lacks `EmailWorks_GetOutcomeSummary_Sp`. Those blocks were covered only synthetically.
+
+## 2026-11-29 - Compact Review time cells and plain stale-decision message
+Part of the Gmail-like redesign. The Review inbox Received cell now shows the compact shared date (`date(value,true)`), with the full date as its title, which matches Gmail's short list times. When the selected email's open work has already changed, the email action handler now throws `EmailDispatchUi.UserError` instead of a plain `Error`. Before this change, the shared error owner could show a technical failure. Now the banner shows only "This email's decision changed. Review its current status before acting." with class `ed-message Error`, and no markup or stack trace. No change to work selection, payloads, send or archive behaviour, or authorization.
+
+Validation: focused Release 21/21 passed with 0 skipped. In the managed CDP browser, the stale-decision path showed the plain banner text (screenshot `redesign-error-state-1440.png`). Review list and email were captured at 1440 and 390 using sample read data, with zero guarded mutation calls.
+
+## 2026-11-29 — Route native IF.Mail workspace without replacing Review
+Added the existing-workspace Mail entry guard for connected IF.Mail accounts, native mail routes through EmailMail, cancellation of obsolete native reads during navigation, and the editor-owned dirty/in-flight navigation guard before route teardown. Review, rules, account selection and conversation dispatch retain their existing owners and payloads. No login, permissions, provider credential or live-send change. Actual Release focused tests pass 5/5: native delayed/stale autosave, desktop/phone selected-mailbox isolation and bridge authorization. JavaScript syntax passes. These fixture checks are not real persisted/API/managed-browser acceptance; the full client remains in progress.
+
 ## 2026-11-28 — Review P2: selected mailbox validation before initial message rendering
 Confirmed initial #email opening independently fetched GetEmail and bypassed load's account check, allowing another workspace-owned mailbox's content/commands under the selected mailbox. selectedMailboxEmail now owns that exact response check; load, initial openEmail, poll/command rereads and selected-item reads all use it. Initial opening clears prior selected state, metadata, text, formatted frame and commands before reading; current hash/body/conversation version checks still reject obsolete responses before validation/assignment. Mismatch leaves no body or actionable work and uses shared UserError feedback. No server authorization, work payload, inbox/search/navigation/poll schedule or successful same-account presentation is weakened. UI-STD-01 task: read and act only on the selected mailbox; existing layout, commands, dialogs and shared message owner remain, with no extra controls/help/styles.
 
@@ -203,3 +235,8 @@ Matt requested explicit local-storage persistence and reuse whenever Review open
 Uses selected AccountKey for inbox/sync/outcomes/archive/navigation/rule mail tests and account-scoped review preferences. Verifies loaded observation belongs to selected account; delegates settings to EmailDispatchAccounts.
 
 Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.
+
+
+## 2026-11-29 — Preserve mailbox shell across native task routes
+The existing show owner now toggles the shared mailbox workspace for native list/reader/draft routes and marks the existing Mail navigation link current across those routes. Review, Conversations, Rules and Accounts remain in the existing routing owner, outside that workspace. Dirty/in-flight draft guard, cancellation tokens, dialogs, account checks and all business calls are unchanged.
+Validation: focused Release8/8 passes including direct conversation-to-reader navigation, save-before-close, delayed/stale draft retention, exact pending-send recovery and existing selected-mailbox isolation at desktop/phone. Managed CDP real Inbox, one-click reader and saved draft37 retain the same persistent folder navigation. No API, permission, worker/core or production changes.

@@ -1,5 +1,10 @@
 # email-conversations.js history
 
+## 2026-11-29 — Compact time cells for the Gmail-like redesign
+The conversation list (Latest incoming) and thread message list (When) cells, and their phone meta lines, now use the compact shared date (`date(value,true)`), with the full date as the cell title. This matches Gmail's short list times and the redesigned grid density. No change to server search, cursor paging, thread membership, reader guards, archive or dispatch behaviour.
+
+Validation: focused Release 21/21 passed with 0 skipped. Conversations and a conversation thread were captured in the managed CDP browser at 1440, 1028 and 390 using sample read data, with zero guarded mutation calls.
+
 ## 2026-11-04 — independent conversation exploration
 Added page glue for generated GetConversations/GetConversation/GetConversationBody, shared CursorGrid/PagedGrid/status/date/Inputs/sandbox owner. Server controls exact thread membership, reply chronology and search. No frontend mailbox grouping/filtering or send/draft mutations. Direct message reload receives authoritative metadata with body. Route version rejects late body results; navigation cancels grid versions; errors use shared run/grid feedback. Browser1440/390 search/cursor/thread/sent/draft/body/reload/Review4/4 combined with pure+denial tests passes. Final live provider/regression/installed results appended after execution.
 

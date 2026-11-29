@@ -1,5 +1,33 @@
 # Email Dispatch shared visual owner
 
+## 2026-11-29 - Correction: remove styles for the replaced reader layout
+This follows the reader and Evidence corrections to the first redesign commit (1fc7cb6). The reader again uses the shared facts table with one command row, and Evidence no longer prints JSON.
+
+- Removed `.ed-recipients`, the custom `#mail-message-facts` grid, `.ed-reply-actions` and the label-editor action rules, because their markup no longer exists.
+- Added `#mail-message-facts .Inputs.table{max-width:48rem;margin:0}` so the restored striped facts table keeps a readable width beside the Gmail-like reader.
+- No page font-size was introduced (Rule 3.7). Font Awesome 5 only. No markup contract, business, authorization or transport change.
+
+Validation: the focused Release filter passed 21/21 with 0 skipped. In the genuine managed-browser walkthrough on 127.0.0.1:58432, the reader, Inbox, draft, Review, Conversations, Rules, Accounts and Evidence were captured at 1440, and the Inbox, reader and draft at 390. Document `scrollWidth` stayed 390 on the phone views.
+
+## 2026-11-29 - Gmail-like redesign of every workspace screen
+Matt asked for every screen to be restyled "until it looks much more like Gmail" because the previous look was poor. This stylesheet remains the only visual owner. It was rewritten to a Gmail-like reading surface: a light shell with a left navigation rail, compact rounded navigation and folder links, quieter grid rows with lighter separators and hover tint, compact time and status cells, a calmer reader header, Gmail-style primary and secondary buttons, and consistent dialog sizing. Gmail is used only as a visual reference: no Google branding, logos or non-functional controls were added.
+
+Specific rules added in this batch:
+- `.ed-envelope-row` uses `font-size:.875rem` so the From, To and label lines share one 14px size.
+- `.ed-compose-attachments` uses `font-size:.875rem` (14px) to match the compose fields.
+- Narrow navigation uses reduced padding. Read-only `td.InputLabel` is 6.5rem wide, or 12rem at 768px and wider.
+- The `#accounts` grid stacks at 700px and narrower so the account table does not overflow on a phone.
+
+Preserved: the UI-STD-01 striped `Inputs table table-condensed` details, Grid lists, shared confirmation dialogs, no collapsed content, and Starred stays removed (baa31d0). No markup contract, business, authorization or transport change was made through CSS.
+
+Validation: the focused Release filter `MailStarRemovalTests|NativeMailWorkspaceTests|SelectedMailboxRouteTests|MailWorkspaceContractTests` passes 21/21 with 0 skipped after the final CSS edits. In the real managed CDP browser on the ClientWorkspace host (port 58432), every dialog was checked at 390x600, 844x390 and 720x500: the submit buttons stay in view and there is no horizontal overflow. Inbox, draft, Review, Evidence, Conversations, Rules, Accounts and dialogs were captured at 1440 and 390 widths. Mail screens were rendered with sample read data from stubbed read methods, and a guard recorded zero mutation calls. `PackageInstallationTests` was not run, because it is gated on an installed package and package installation is out of scope.
+
+## 2026-11-29 — Keep shared search editable and navigation wrapped
+Managed-browser real Spam walkthrough showed the query input collapsed beside label/date filters at1008px. The shared search group now has a24rem flex basis so filters wrap before consuming its width; inline search labels retain normal unbroken text and alignment. Shared navigation also wraps after Mail was added, fixing observed390px overflow. No new font, color, button or page-local style. Final focused browser/API-contract regressions pass7/7,0skipped; search remains at least120px at1008/390 with no page overflow, while earlier mailbox isolation, autosave/stale and uncertain-send protections pass. Real managed-browser screenshot workspace-spam-fixed.png was inspected and shows a usable search field with separate filters. Account/Compose/reader use the same owner; no Rules redesign or production activation.
+
+## 2026-11-29 — Shared tab appearance for native mail folders
+Added the application-wide nav-tabs rule in this sole visual owner, following the actual canonical shared tab source: inactive links are plain, hover is tinted, selected tab is white and joined to the content, and keyboard focus uses the theme outline. Uses Dispatch palette and existing framework geometry; no page-local styles or new font/icon system. New mail folders use this owner. Release fixture tests pass 5/5 after the change; real managed-browser visual/task walkthrough remains pending. No production/package activation.
+
 ## 2026-11-23 — finger-friendly reader Previous/Next
 Shared ed-record-nav groups native navigation links at the end of the existing reader tools row, using the existing text/theme and Font Awesome chevrons, not a second button style or page-local stylesheet. Links have at least96px width and48px height and wrap with the existing toolbar. Adapt the inline conversation reader's empty-tools suppression to the hidden navigation host so it retains the prior compact layout. Source navigation4/4 and combined UI24/24 pass, including1024x768/768x1024/390x844 touch geometry/no horizontal page overflow and three conversation regressions. Installed screenshots follow activation.
 
@@ -85,3 +113,8 @@ Shared ed-email-frame-pending suppresses the iframe's visible height/margins whi
 Adds shared account-selector, account dialog and bounded form layout rules in the existing stylesheet; no separate UI framework or page font-size overrides.
 
 Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.
+
+
+## 2026-11-29 — Shared mailbox workspace and compact compose geometry
+Added one shared workspace/navigation/content layout, folder-link selection state, rounded search group, responsive filter row, compact mail-grid columns, icon-command spacing and compose envelope/body/footer geometry. All styles live in this existing module-wide visual owner; existing font scale, button variants, Font Awesome, striped Grid/Inputs and tab rules remain. Folder links are navigation, not a custom tab strip. Desktop navigation remains beside the task; at narrow widths folders wrap above the content rather than becoming collapsed/hidden. Review's own layout is unchanged.
+Validation: Release focused8/8 passes including existing1008/390 search-field width/no-overflow and selected-account regressions. Managed CDP screenshots of real Inbox, reader and existing draft37 were inspected. Compact dates reduce actual Inbox25-row height from about2116px to1557px at the browser's1013px content width without deleting data; exact timestamps and full participant values remain accessible as titles/read details. No independent stylesheet/font system, production activation or backend change.

@@ -3,7 +3,7 @@
 // Confirm sends the decision, Add a note returns the email to the dispatch agent, and Pick a session sends it to a session
 // he chooses. Every call goes through the generated JsonWs clients; the server owns every guard and state change.
 (() => {
- const {$,text,escape,link,notify,run,request,button,status,date,facts,PagedGrid,dialog}=EmailDispatchUi;
+ const {$,text,escape,link,notify,run,request,button,status,date,facts,details,PagedGrid,dialog}=EmailDispatchUi;
     let selectedEmail=null, selectedRule=null, ruleSession="", actingWork=null, confirmMethod="ConfirmDispatch", confirmSourceRevision="", pickMode="send", picked=null, pollTimer=0, inboxTimer=0, syncBusy=false, syncAvailable=false, bodyRequest=0;
  // Mirrors EmailDispatchActions.OpenStates and Confirm's state check, so a command is shown only where the server accepts it.
  const openStates=["Pending","Suggested","AutomaticReady","NeedsDestination","Notice","NoAction","Unclassified","Conflict","NeedsReview","Error","PreviouslyHandled","Prepared","AgentEvaluationRequired","PreparationFailed","Disabled"];
@@ -13,14 +13,25 @@
  const isOpen=work=>!submissions.has(work.WorkKey)&&!work.MessageKey&&!work.LocalDisposition&&openStates.includes(work.State);
   const isConfirmable=work=>isOpen(work)&&["Suggested","AutomaticReady"].includes(work.State)&&!!work.Destination;
   const analysisNote="Choose the best existing destination session for this email. If it contains multiple issues, select the primary owner and scope the assignment. Do not send.";
- const deciders={Rule:"A rule",Agent:"The dispatch agent",Operator:"You"};
- const learning={Pending:"Waiting to learn from this decision",Learned:"Learned from this decision",Uncertain:"Not learned · the agent was unsure",Failed:"Learning failed"};
   const behaviors={Route:rule=>"Send to "+(rule.WorkSession||"its session"),Processor:()=>"Run its processor",Agent:()=>"Offer agent analysis",Notice:()=>"Record as a notice",Disabled:()=>"Off"};
  const behavior=rule=>(behaviors[rule.Outcome]??behaviors.Agent)(rule);
-  const testLabels={RouteSelected:"A rule suggests a session",ProcessorSelected:"A processor rule matched",AgentEvaluationRequired:"Agent analysis available",Notice:"Notice only",Disabled:"The matching rule is off",Unclassified:"No rule matched",NeedsReview:"Needs review",Conflict:"Two rules matched",Error:"The rule check failed"};
+   const testLabels={RouteSelected:"A rule suggests a session",ProcessorSelected:"A processor rule matched",AgentEvaluationRequired:"Agent analysis available",Notice:"Notice only",Disabled:"The matching rule is off",Unclassified:"No rule matched",NeedsReview:"Needs review",Conflict:"Two rules matched",Error:"The rule check failed"};
+   // Evidence shows the typed records (EmailAccountView, EmailDecisionView, EmailLearningStep, EmailDeliveryView) as human facts in
+   // the shared Inputs table and Grid (UI-STD-01 Principles 4 and 13): shared labels and status elements and local times. Keys,
+   // revisions, prototype names, raw tokens, exception text, raw receipts and serialized delivery results are not shown; opaque
+   // keys stay only in routes and commands. Empty values are left out, as facts() does.
+   const filled=rows=>rows.filter(([,value])=>value!==null&&value!==undefined&&value!=="");
+   const when=value=>value?date(value):null;
+   const {describe,syncStatus}=EmailDispatchUi;
+   function evidenceBlock(title,rows,className){const block=document.createElement("div");block.className=className;block.append(text("p",title,"ed-meta"),details(filled(rows)));return block;}
+   const routingChange=d=>{const change=describe("routingChange",d.NodeChange),moved=d.MovedChildren?.length??0;return change&&moved?change+" · moves "+moved+" existing "+(moved===1?"category":"categories"):change;};
+   const decisionRows=d=>[["Outcome",describe("decisionOutcome",d.Outcome)],["Destination",d.Destination],["Rationale",d.Rationale],["Routing change",routingChange(d)]];
+   const accountRows=a=>[["Mailbox",a.Email],["Provider",a.Provider],["Status",syncStatus(a)],["Progress",describe("syncPhase",a.Phase)],["Window start",when(a.WindowStartUtc)],["Window end",when(a.WindowEndUtc)],["Messages read",a.EnumeratedCount],["Pages read",a.PageCount],["Last success",when(a.LastSuccessUtc)]];
+   const deliveryRows=d=>[["Status",status(d.Status,d.Destination)],["Destination",d.Destination]];
+   function replayGrid(steps){const host=document.createElement("div");host.className="ed-grid-host ed-replay-evidence";const table=text("table","","ed-grid Grid"),head=document.createElement("thead"),heading=document.createElement("tr"),body=document.createElement("tbody");for(const name of ["Step","Status","When"])heading.append(text("th",name));head.append(heading);for(const step of steps){const row=document.createElement("tr"),state=document.createElement("td");state.append(status(step.Status));row.append(text("td",describe("learningStep",step.Action)??""),state,text("td",when(step.Utc)??""));body.append(row);}table.append(head,body);host.append(table);return host;}
   const confirmDialog=dialog("confirm-dialog"), noteDialog=dialog("note-dialog"), pickDialog=dialog("pick-dialog"), createDialog=dialog("create-dialog"), clearDialog=dialog("clear-dialog");
-  function show(name) { document.querySelectorAll(".ed-view").forEach(view=>view.hidden=view.id!=="view-"+name); const view=document.getElementById("view-"+name);if(view.closest("#conversation-reader"))$("view-conversation").hidden=false; const nav=["conversation","conversations","message"].includes(name)||(name==="email"&&conversationThread)?"conversations":["email","inbox","evidence"].includes(name)?"inbox":name==="rule"?"rules":name; document.querySelectorAll(".ed-nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+nav)); document.querySelectorAll('.ed-nav a[aria-current]').forEach(a=>a.setAttribute("aria-current","page")); window.scrollTo(0,0); const heading=$("view-"+name).querySelector("h1"); heading?.focus({preventScroll:true,focusVisible:false}); }
-  const inboxGrid=new PagedGrid("inbox","inbox-pager","search", args=>request(EmailObservations,"GetInbox",{AccountKey:EmailDispatchAccounts.key,State:$("state").value,...args}), items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Email</th><th class="ed-time-cell">Received</th><th class="ed-state-cell">Status</th></tr></thead><tbody>${items.map(item=>{const [name,kind]=EmailDispatchUi.state(item.ReviewState);return `<tr data-row-href="#email/${encodeURIComponent(item.ObservationKey)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#email/${encodeURIComponent(item.ObservationKey)}" title="${escape(item.Subject)}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell">${escape(date(item.ReceivedUtc))}</td><td class="ed-state-cell"><span class="ed-status ed-status-${kind}">${escape(name)}</span></td></tr>`;}).join("")}</tbody></table>`,"No emails match. Change the search or filter.");
+  function show(name) { document.querySelectorAll(".ed-view").forEach(view=>view.hidden=view.id!=="view-"+name); const nativeMail=name==="mail"||name.startsWith("mail-");$("mail-workspace").hidden=!nativeMail; const view=document.getElementById("view-"+name);if(view.closest("#conversation-reader"))$("view-conversation").hidden=false; const nav=nativeMail?"mail/Inbox":["conversation","conversations","message"].includes(name)||(name==="email"&&conversationThread)?"conversations":["email","inbox","evidence"].includes(name)?"inbox":name==="rule"?"rules":name; document.querySelectorAll(".ed-nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+nav)); document.querySelectorAll('.ed-nav a[aria-current]').forEach(a=>a.setAttribute("aria-current","page")); window.scrollTo(0,0); const heading=$("view-"+name).querySelector("h1"); heading?.focus({preventScroll:true,focusVisible:false}); }
+  const inboxGrid=new PagedGrid("inbox","inbox-pager","search", args=>request(EmailObservations,"GetInbox",{AccountKey:EmailDispatchAccounts.key,State:$("state").value,...args}), items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Email</th><th class="ed-time-cell">Received</th><th class="ed-state-cell">Status</th></tr></thead><tbody>${items.map(item=>{const [name,kind]=EmailDispatchUi.state(item.ReviewState);return `<tr data-row-href="#email/${encodeURIComponent(item.ObservationKey)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#email/${encodeURIComponent(item.ObservationKey)}" title="${escape(item.Subject)}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell" title="${escape(date(item.ReceivedUtc))}">${escape(date(item.ReceivedUtc,true))}</td><td class="ed-state-cell"><span class="ed-status ed-status-${kind}">${escape(name)}</span></td></tr>`;}).join("")}</tbody></table>`,"No emails match. Change the search or filter.");
    let reviewPosition=null;
    const emailNavigation=new EmailDispatchUi.RecordNavigation("email-navigation",args=>request(EmailObservations,"GetInbox",args),item=>item.ObservationKey,key=>"#email/"+encodeURIComponent(key),position=>{reviewPosition=position;});
    const reviewPreferences=new LocalStorage2(), reviewFilterKey="EmailDispatch."+EmailDispatchAccounts.key+".Review.Show";
@@ -81,11 +92,11 @@
   async function accounts() {
      const values=await EmailDispatchAccounts.load();
    const account=EmailDispatchAccounts.current;
-   accountsAt=Date.now();syncAvailable=!!account?.Available;
-   const healthy=account?.Available&&!account.Error&&account.Phase==="Current";
-   $("sync-status").textContent=!account?"Choose a mailbox":!account.Connected?"Account disconnected":account.Error?"Mailbox check interrupted":healthy?"Stored mailbox synchronized":"Updating stored mailbox";
-   $("sync-status").className="ed-status ed-status-"+(healthy?"success":"warning");
-   $("sync-evidence").textContent=JSON.stringify(values,null,2);syncControls();
+    accountsAt=Date.now();syncAvailable=!!account?.Available;
+    $("mail-nav").hidden=account?.Provider!=="IF.Mail"||!account?.Connected;
+   const [syncName,syncKind]=EmailDispatchUi.syncState(account);
+   $("sync-status").textContent=syncName; $("sync-status").className="ed-status ed-status-"+syncKind;
+    $("sync-evidence").replaceChildren(...values.map(value=>details(filled(accountRows(value)))));syncControls();
    if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts")location.hash="#accounts";
   }
 function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
@@ -127,7 +138,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     }
   $("subject").textContent=selectedEmail.Email.Subject||"No subject"; $("sender").textContent=selectedEmail.Email.Sender; $("received").textContent=date(selectedEmail.Email.ReceivedUtc); $("body").textContent=selectedEmail.Frame?selectedEmail.Frame.BodyText||"This message has no readable text.":"This email could not be read. View evidence for details."; $("test").hidden=!selectedEmail.Frame||selectedEmail.Email.ReviewState==="Spam"; $("test-result").textContent="";
    works(); schedule(); $("subject").focus({preventScroll:true,focusVisible:false});
-   if(action){const work=selectedEmail.Works.find(isOpen);if(!work)throw new Error("This email's decision changed. Review its current status before acting.");if(action==="pick")openPick("send",work);else if(action==="note")openNote(work);}
+    if(action){const work=selectedEmail.Works.find(isOpen);if(!work)throw new EmailDispatchUi.UserError("This email's decision changed. Review its current status before acting.");if(action==="pick")openPick("send",work);else if(action==="note")openNote(work);}
    if(selectedEmail.Frame){if(presentation)emailBody.show(presentation.Body);else void formattedBody(key,bodyVersion);}
  }
  // Presentation is fetched once per open, not by the decision poll. A late response cannot replace another email.
@@ -304,11 +315,13 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   const list=document.createElement("dl"); list.className="ed-facts"; for(const outcome of summary.Outcomes) list.append(text("dt",EmailDispatchUi.state(outcome.Outcome)[0]),text("dd",outcome.Count)); $("outcomes").append(list);
   $("receipt-results").replaceChildren(); $("evidence-empty").hidden=!!selectedEmail;
   if(!selectedEmail) return;
-  // The one place technical identities, revisions, the agent's raw decision and learning steps are shown (UI-STD-01 Principle 4).
-  $("receipt-results").append(text("h3",selectedEmail.Email.Subject),facts([["Projection error",selectedEmail.ProjectionError],["Observation identity",selectedEmail.Email.ObservationKey]]));
+   // Human facts only (UI-STD-01 Principle 4). ProjectionError holds an exception type and message (EmailSyncPersistence), so
+   // only the shared "Email could not be read" status is shown for it.
+   $("receipt-results").append(text("h3",selectedEmail.Email.Subject));
+   if(selectedEmail.ProjectionError) $("receipt-results").append(status("ProjectionFailed"));
   for(const work of selectedEmail.Works) {
    const region=document.createElement("section"); region.className="ed-region";
-   region.append(facts([["Decided by",deciders[work.Source]],["Why",work.Source==="Agent"?work.Decision?.Rationale:null],["Learning",learning[work.LearningState]]]));
+    region.append(facts([["Decided by",describe("decidedBy",work.Source)],["Why",work.Source==="Agent"?work.Decision?.Rationale:null],["Learning",describe("learningState",work.LearningState)]]));
    const commands=document.createElement("div"); commands.className="ed-secondary-actions";
    const node=work.LearnedDecision?.TerminalPrototypeName||work.Decision?.TerminalPrototypeName;
    if(work.Source==="Rule"&&work.RuleNode) commands.append(link("Open rule","#rule/"+encodeURIComponent(work.RuleNode)));
@@ -316,15 +329,17 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    if(["Failed","Uncertain"].includes(work.LearningState)) commands.append(button("Retry learning",async()=>{await request(EmailWorks,"RetryLearning",{WorkKey:work.WorkKey});await load(selectedEmail.Email.ObservationKey);await evidence();notify("Learning runs again on the next pass.");}));
    region.append(commands);
    if(work.Notes.length) { const list=document.createElement("ul"); list.className="ed-notes"; for(const note of work.Notes) list.append(text("li",note.Text+" · "+date(note.Utc))); region.append(text("p","Your instructions","ed-notes-label"),list); }
-   region.append(status(work.State),facts([["Reason",work.Reason],["Work identity",work.WorkKey],["Message identity",work.MessageKey],["Destination",work.Destination],["Local disposition",work.LocalDisposition||"None"],["Decision revision",work.DecisionRevision],["Decided by",work.Source],["Rule node",work.RuleNode],["Rule path",work.RulePath?.join(" › ")],["Learning",work.LearningState],["Learning detail",work.LearningDetail],
-    // What the legacy requeue replaced (EmailLegacyRequeue): the row's earlier state, processor, destination and reason.
-    ["Requeued",work.Requeue&&date(work.Requeue.AtUtc)],["Before the requeue",work.Requeue&&EmailDispatchUi.state(work.Requeue.State)[0]],["Processor before the requeue",work.Requeue?.ProcessorKey],["Destination before the requeue",work.Requeue?.Destination],["Reason before the requeue",work.Requeue?.Reason]]));
+   // Decided by and Learning are shown above in user words; rule nodes and paths are reached through Open rule.
+   region.append(status(work.State),facts([["Reason",work.Reason],["Destination",work.Destination],["Local disposition",work.LocalDisposition&&EmailDispatchUi.state(work.LocalDisposition)[0]],
+    // What the legacy requeue replaced (EmailLegacyRequeue): the row's earlier state, destination and reason.
+    ["Requeued",work.Requeue&&date(work.Requeue.AtUtc)],["Before the requeue",work.Requeue&&EmailDispatchUi.state(work.Requeue.State)[0]],["Destination before the requeue",work.Requeue?.Destination],["Reason before the requeue",work.Requeue?.Reason]]));
    if(work.Requeue?.Instruction) region.append(text("p","Instruction before the requeue","ed-meta"),text("pre",work.Requeue.Instruction,"ed-evidence"));
-   if(work.Decision||work.LearnedDecision) region.append(text("pre",JSON.stringify({Decision:work.Decision,LearnedDecision:work.LearnedDecision},null,2),"ed-evidence"));
-   if(work.Replay?.length) region.append(text("pre",JSON.stringify(work.Replay,null,2),"ed-evidence"));
+    if(work.Decision) region.append(evidenceBlock("Agent decision",decisionRows(work.Decision),"ed-decision-evidence"));
+    if(work.LearnedDecision) region.append(evidenceBlock("Learned decision",decisionRows(work.LearnedDecision),"ed-decision-evidence"));
+    if(work.Replay?.length) region.append(text("p","Learning steps","ed-meta"),replayGrid(work.Replay));
    // The exact instruction (what Confirm sends), labelled; the decision's "See exactly" link lands on this label.
    if(work.Instruction) { const label=text("p","What "+(work.Destination||"the destination")+(work.MessageKey?" received":work.State==="Superseded"?" would have received":" receives"),"ed-meta"); label.id="instruction-"+work.WorkKey; label.tabIndex=-1; region.append(label,text("pre",work.Instruction,"ed-evidence")); }
-   if(work.Delivery) region.append(text("pre",JSON.stringify(work.Delivery,null,2),"ed-evidence")); else region.append(text("p","No delivery receipt.","ed-meta"));
+    if(work.Delivery) region.append(evidenceBlock("Delivery receipt",deliveryRows(work.Delivery),"ed-delivery-evidence")); else region.append(text("p","No delivery receipt.","ed-meta"));
    $("receipt-results").append(region);
   }
  }
@@ -357,13 +372,15 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    async function route() {
      if(!accountsAt)await accounts();
      if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
-    EmailDispatchUi.clearNotice(); clearTimeout(pollTimer); clearTimeout(inboxTimer);
+     if(!EmailMail.canLeave())return;
+     EmailDispatchUi.clearNotice(); clearTimeout(pollTimer); clearTimeout(inboxTimer);
     emailNavigation.clear();
    if(!inboxSelection.running)inboxSelection.clear();
-   emailHash=null;conversationThread=null;EmailConversations.cancel();++bodyRequest;
+    emailHash=null;conversationThread=null;EmailConversations.cancel();EmailMail.cancel();++bodyRequest;
   for(const open of document.querySelectorAll("dialog[open]")) open.close();
   const [name,id,part]=location.hash.slice(1).split("/");
-   if(["conversations","thread","message"].includes(name)) await EmailConversations.route(show,openEmail);
+    if(["mail","mail-thread","mail-message","mail-draft","mail-file"].includes(name)) await EmailMail.route(show);
+    else if(["conversations","thread","message"].includes(name)) await EmailConversations.route(show,openEmail);
     else if(name==="email"&&id){
      const key=decodeURIComponent(id),saved=history.state?.emailReview;
      if(!$("view-inbox").hidden&&$("inbox").getAttribute("aria-busy")==="false"&&inboxGrid.loadedArgs&&inboxGrid.page.Items.some(item=>item.ObservationKey===key)){

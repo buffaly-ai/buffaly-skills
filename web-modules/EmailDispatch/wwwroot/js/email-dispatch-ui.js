@@ -58,7 +58,7 @@ window.EmailDispatchUi = (() => {
   return ObjectUtil.Promisify(client, invoke, [values]);
  }
  // icon is a Font Awesome 5 Free class from the UI-STD-01 Rule 3 list (for example fa-check for Confirm).
- function button(label, action, primary = false, icon = "", busy = true) { const element = text("button", label, "btn " + (primary ? "btn-primary" : "btn-outline-secondary")); element.type = "button"; if (icon) { const glyph = text("i", "", "fas " + icon); glyph.setAttribute("aria-hidden", "true"); element.prepend(glyph); } element.addEventListener("click", () => busy ? run(element, action) : action(element)); return element; }
+ function button(label, action, primary = false, icon = "", busy = true, compact = false) { const element = text("button", compact && icon ? "" : label, "btn " + (primary ? "btn-primary" : "btn-outline-secondary")); element.type = "button"; if (icon) { const glyph = text("i", "", "fas " + icon); glyph.setAttribute("aria-hidden", "true"); element.prepend(glyph); } if(compact && icon){element.classList.add("ed-icon-button");element.title=label;element.setAttribute("aria-label",label);} element.addEventListener("click", () => busy ? run(element, action) : action(element)); return element; }
  // One owner for every dialog (UI-STD-01 Rules 1 and 7). MasterPage's ModalControl needs MasterPage, jQuery and Bootstrap's
  // JavaScript, which the standalone foundation deliberately excludes, so the native <dialog> is used. showModal() makes the
  // page inert and Escape closes it; Tab is kept inside explicitly. Focus moves to the dialog's [autofocus] field, or its first
@@ -77,7 +77,24 @@ window.EmailDispatchUi = (() => {
   });
  return {
    open(from) { trigger = from ?? document.activeElement; const message = element.querySelector(".ed-dialog-message"); if (message) hideMessage(message); element.showModal(); (element.querySelector("[autofocus]") ?? element.querySelector(".ed-dialog-footer button"))?.focus(); },
-   close() { if (element.open) element.close(); }
+    close() { if (element.open) element.close(); }
+   };
+  }
+ // Awaitable confirmation uses the same dialog lifecycle, focus trap and shell markup as sibling commands.
+ // Only form submission accepts. Cancel, Escape and route teardown all resolve false on close.
+ function confirmation(id) {
+  const modal=dialog(id),element=document.getElementById(id),form=element.querySelector("form");
+  let finish=null,accepted=false;
+  form.addEventListener("submit",event=>{event.preventDefault();if(!finish)return;accepted=true;modal.close();});
+  element.addEventListener("close",()=>{const resolve=finish;finish=null;const result=accepted;accepted=false;resolve?.(result);});
+  return (title,subject,message,label,from)=>{
+   if(finish)throw new UserError("Finish the open confirmation first.");
+   element.querySelector(".ed-dialog-title").textContent=title;
+   element.querySelector("[data-confirm-subject]").textContent=subject;
+   element.querySelector("[data-confirm-message]").textContent=message;
+   element.querySelector("[data-confirm-label]").textContent=label;
+   accepted=false;
+   return new Promise((resolve,reject)=>{finish=resolve;try{modal.open(from);}catch(error){finish=null;reject(error);}});
   };
  }
   // One sandbox sizing/identity owner for Review and Conversations.
@@ -105,7 +122,9 @@ window.EmailDispatchUi = (() => {
      show(body){if(!body?.HtmlDocument)return;token=body.ResizeToken;ready=false;textOnly=false;display();frame.style.height="600px";frame.srcdoc=body.HtmlDocument;frame.hidden=false;}
     };
    }
-  const stateNames = {
+ const stateNames = {
+   // Delivery receipt and learning-step states shown on the evidence view (EmailDeliveryOwner, EmailDispatchLearning.Step).
+   Sending:["Sending","info"], WakeAlreadyRunning:["Already running · not woken again","neutral"], WakeFailed:["Wake failed","danger"], Done:["Done","success"], Started:["Not confirmed · checked again on retry","warning"],
    GuidedDispatchReady:["Dispatch requested — sending","info"],
    Dispatched:["Dispatched","success"], NotDispatched:["Not dispatched","warning"], DispatchReady:["Ready to dispatch","warning"], DispatchUncertain:["Dispatch uncertain · check delivery","danger"], DispatchRejected:["Dispatch rejected","danger"], DispatchNeedsReview:["Needs dispatch review","warning"], DispatchPriorEvidence:["Prior email found · held","neutral"], DispatchReviewed:["Reviewed · not dispatched","neutral"], DispatchNoAction:["No dispatch needed","neutral"],
    Replied:["You replied","success"], AwaitingReply:["No reply yet","neutral"], Draft:["Draft reply","warning"],
@@ -120,13 +139,29 @@ window.EmailDispatchUi = (() => {
     if(destination&&value==="DispatchReady") return ["Ready to dispatch to "+destination,result[1]];
    return result;
   };
-  const status = (value,destination) => { const [name, kind] = state(value,destination); return text("span", name, "ed-status ed-status-" + kind); };
+ const status = (value,destination) => { const [name, kind] = state(value,destination); return text("span", name, "ed-status ed-status-" + kind); };
+  // Mailbox sync answer used by the page header and the evidence table (UI-STD-01 Principle 13). EmailAccountView.Error can
+  // hold an exception type and message (EmailDispatchApplication.Synchronize), so only its presence is used, never its text.
+  const syncState = account => !account?["Choose a mailbox","warning"]:!account.Connected?["Account disconnected","warning"]:!account.Available?["Needs reauthorization","warning"]:account.Error?["Mailbox check interrupted","warning"]:account.Phase==="Current"?["Stored mailbox synchronized","success"]:["Updating stored mailbox","warning"];
+  const syncStatus = account => { const [name, kind] = syncState(account); return text("span", name, "ed-status ed-status-" + kind); };
+  // Evidence vocabularies (UI-STD-01 Principle 4): the page shows these labels, never the sync phase, decision outcome,
+  // tree-change kind or learning action tokens. An unmapped token reads as the shared "Needs inspection".
+  const vocabularies = {
+   syncPhase:{NotStarted:"Not started",Baseline:"Reading recent mail",CatchUp:"Catching up on new mail",Current:"Up to date"},
+   decisionOutcome:{Route:"Send to a session",NeedsDestination:"No suitable session",Notice:"Notice only",NoAction:"No action needed"},
+   routingChange:{None:"Uses an existing category",AddChild:"Adds a new category",AddCommonParent:"Groups existing categories under a new one"},
+   learningStep:{ToAddDispatchChild:"Add the new category",ToAddDispatchCommonParent:"Group categories under the new one",ToSetDispatchAttachment:"Route the category to the destination",ToRecordHistoricalDispatch:"Record this email as an example"}
+    ,decidedBy:{Rule:"A rule",Agent:"The dispatch agent",Operator:"You"}
+    ,learningState:{Pending:"Waiting to learn from this decision",Learned:"Learned from this decision",Uncertain:"Not learned · the agent was unsure",Failed:"Learning failed"}
+   };
+  const describe = (vocabulary, value) => value ? vocabularies[vocabulary][value] ?? "Needs inspection" : null;
  // Local time with relative age (UI-STD-01 Principle 4). DateUtil owns the UTC-to-local conversion.
  function age(local) { const minutes = Math.round((Date.now() - local.getTime()) / 60000); if (minutes < 1) return "just now"; if (minutes < 60) return minutes + " min ago"; const hours = Math.round(minutes / 60); if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago"); const days = Math.round(hours / 24); return days + (days === 1 ? " day ago" : " days ago"); }
- const date = value => { const local = DateUtil.UTCToLocal(value); return DateUtil.ToShortDateTime(local) + " · " + age(local); };
+ const date = (value, compact = false) => { const local = DateUtil.UTCToLocal(value); if(compact){const now=new Date();return local.toDateString()===now.toDateString()?local.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):local.toLocaleDateString(undefined,{month:"short",day:"numeric",...(local.getFullYear()===now.getFullYear()?{}:{year:"numeric"})});} return DateUtil.ToShortDateTime(local) + " · " + age(local); };
   function facts(values) { const list = document.createElement("dl"); list.className = "ed-facts"; for (const [label,value] of values) if (value !== null && value !== undefined && value !== "") list.append(text("dt", label),text("dd", value)); return list; }
   // Shared read-only record details use the standard Inputs table, not a page-specific facts layout.
-  function details(values) { const table = text("table", "", "Inputs table table-condensed"); const body = document.createElement("tbody"); for (const [label,value] of values) { const row = document.createElement("tr"); if (body.childElementCount % 2 === 0) row.className = "table-light"; row.append(text("td",label,"InputLabel"),text("td",value)); body.append(row); } table.append(body); return table; }
+  // A value may be a DOM node, such as the shared status element, which is appended as-is; any other value is written as text.
+  function details(values) { const table = text("table", "", "Inputs table table-condensed"); const body = document.createElement("tbody"); for (const [label,value] of values) { const row = document.createElement("tr"); if (body.childElementCount % 2 === 0) row.className = "table-light"; const cell = document.createElement("td"); if (value instanceof Node) cell.append(value); else cell.textContent = value; row.append(text("td",label,"InputLabel"),cell); body.append(row); } table.append(body); return table; }
  // JsonWsGrid3 owns search/request ordering/row rendering. Its exact-total span pager is not
  // applicable to the existing HasMore DTO; this single shared adapter uses honest ranges
  // and native keyboard buttons, without fabricating counts or downloading all records.
@@ -263,5 +298,5 @@ window.EmailDispatchUi = (() => {
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,UserError,state,status,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();

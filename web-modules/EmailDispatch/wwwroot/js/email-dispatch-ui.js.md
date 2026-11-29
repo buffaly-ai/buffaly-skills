@@ -1,6 +1,17 @@
-# email-dispatch-ui.js — shared controls
+# email-dispatch-ui.js - shared controls
 
-## 2026-11-28 — Plain shared feedback for expected local validation refusals
+## 2026-11-29 - Shared human vocabulary for Evidence (review P1 on 9112576)
+The code review found that Evidence still printed server tokens (sync phase, decision outcome, replay action, delivery status, decided-by and learning state), account keys and exception text. UI-STD-01 Principle 4 requires human data only, Principle 13 requires one status vocabulary and Rule 1 makes this module the shared formatter owner, so the wording lives here rather than in the page.
+
+- `stateNames` gained Sending, WakeAlreadyRunning, WakeFailed, Done and Started, so delivery and learning-step states use the same status pills as the rest of the client.
+- New `syncState(account)` / `syncStatus(account)` derive connection wording from the presence of `Error` / `ProjectionError` only; the error text itself is never rendered.
+- New `vocabularies` map (syncPhase, decisionOutcome, routingChange, learningStep, decidedBy, learningState) and `describe(vocabulary, value)`, which returns null for empty values and "Needs inspection" for an unmapped token instead of echoing it.
+- `details()` now accepts DOM Node values so callers can place shared status pills in Inputs rows.
+- Exports add `syncState`, `syncStatus` and `describe`.
+
+No transport, command, guard or authorization change. Validation: ungated `EvidenceHumanFactsTests` plus Star removal, native mail workspace, selected mailbox route and workspace contract filters passed 22/22 in Release (TRX `evidence-human-facts.trx` in the session artifacts). Read-only managed-browser check of 127.0.0.1:58432 loaded `email-dispatch-ui.js?v=0.5.3`; the account and synchronization evidence showed no keys, braces or exception text. The acceptance mailbox has no processed email, so per-email blocks are covered by the controlled regression only.
+
+## 2026-11-28 - Plain shared feedback for expected local validation refusals
 Added UserError as the module's typed expected client-validation failure, handled by run through existing notify/UserMessages rather than generic development stack display and error-report HTTP. Review's selected-mailbox response check uses it; unexpected exceptions retain Page.HandleUnexpectedError unchanged, and busy/focus/finally behavior is unchanged. This prevents the reviewed cross-mailbox route from exposing technical stack/source paths in its normal refusal (UI-STD-01 Principles2/4, Rule8); no new feedback layout or page-local error renderer.
 
 Validation: final Release focused57/57 including real page/generated-client desktop1440/phone390 mismatch, empty content/commands and successful sibling inbox/evidence/conversation routes, no unexpected assets/error-report writes. Earlier post-fix browser trial exposed generic stack formatting and failed exact human-message checks; that failure is preserved in after-fix.trx, not called a pass. Shared selected-account archive regression1/1 and four JS syntax checks pass. Browser HTTP responses are synthetic; no live dispatch/mail mutation.
@@ -89,3 +100,12 @@ Matt reported Analysis available with no findings/destination/reason. Unclassifi
 Adds shared SingleGridSelection for Accounts and makes archiveSelection require explicit AccountKey. Both callers pass selected key; deduplication, partial-failure retry and dispatcher-only archive remain.
 
 Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.
+
+
+## 2026-11-29 — Shared compact command and local-date options
+Extended the existing button owner with an opt-in compact flag: icon-only common toolbar commands retain their original accessible name, title, busy guard and action; default callers are unchanged. Extended the existing DateUtil-based date formatter with an opt-in compact local date/time mode; full date/relative-age behavior remains the default for Review/Conversations/readers. Mail list cells retain full timestamps in titles. No page-local formatter/button implementation or changed transport/authorization semantics.
+Validation: focused Release8/8 passes across native mail and retained desktop/phone selected-mailbox/contract fixtures. Actual managed-browser Inbox shows compact2:00PM cells and reader toolbar has named Archive/Trash/Spam/Star commands. Date and command defaults for existing sibling screens remain covered by selected-mailbox regressions; wider historical UI suite was not rerun. No real send/production change.
+
+## 2026-11-29 — Awaitable shared confirmations
+Added confirmation(id) as an adapter over the existing dialog(id), not a parallel lifecycle or browser-native prompt. It fills shared shell title/subject/effect/accept-label slots and resolves true only on explicit form submission. Cancel/Escape/close resolve false; simultaneous requests are rejected and failed opening releases the pending resolver. Existing dialog owner still owns focus return, focus trap, Cancel, native modal behavior and appearance; sibling dialog callers are unchanged.
+Validation: focused Release 9/9 including native cancel/confirm and retained selected-mailbox desktop/phone tests. New checks exercise Cancel initial focus, Shift+Tab/Tab wrapping and Escape; no native confirm auto-accept handler. Two changed controller syntax checks pass. Managed CDP verifies the real shared small Send dialog and mutation-free Cancel. No shared stylesheet, existing dialog contract, API or backend change; wider historical UI suite not rerun.
