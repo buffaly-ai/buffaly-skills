@@ -1,0 +1,49 @@
+{
+  "Version": 2,
+  "ModulePath": "Skills/ExplainerVideo/index.pts",
+  "Prototypes": {
+    "ExplainerVideoSkill": "Skills/ExplainerVideo/index.pts",
+    "ExplainerVideoSkillAction": "Skills/ExplainerVideo/index.pts",
+    "ToCreateExplainerVideoSkill": "Skills/ExplainerVideo/index.pts",
+    "ToDefineExplainerVideoLookSkill": "Skills/ExplainerVideo/index.pts",
+    "ToNarrateExplainerVideoSkill": "Skills/ExplainerVideo/index.pts",
+    "ToQualityCheckExplainerVideoSkill": "Skills/ExplainerVideo/index.pts"
+  },
+  "ActionInfinitivePhrases": {
+    "ToCreateExplainerVideoSkill": [
+      "to build a promo video from html pages",
+      "to create an explainer video",
+      "to make a narrated motion graphics video",
+      "to produce a short animated product video"
+    ],
+    "ToDefineExplainerVideoLookSkill": [
+      "to choose a visual style for a motion graphics video",
+      "to define the look of an explainer video",
+      "to restyle an explainer video",
+      "to write a look guide for a video"
+    ],
+    "ToNarrateExplainerVideoSkill": [
+      "to add a voice over to a video",
+      "to narrate an explainer video",
+      "to time narration lines to video beats",
+      "to write and mix video narration"
+    ],
+    "ToQualityCheckExplainerVideoSkill": [
+      "to check video transitions frame by frame",
+      "to quality check an explainer video",
+      "to verify a rendered motion graphics video"
+    ]
+  },
+  "ActionSignatures": {
+    "ToCreateExplainerVideoSkill": "ToCreateExplainerVideoSkill.Execute() : String",
+    "ToDefineExplainerVideoLookSkill": "ToDefineExplainerVideoLookSkill.Execute() : String",
+    "ToNarrateExplainerVideoSkill": "ToNarrateExplainerVideoSkill.Execute() : String",
+    "ToQualityCheckExplainerVideoSkill": "ToQualityCheckExplainerVideoSkill.Execute() : String"
+  },
+  "ActionDescriptions": {
+    "ToCreateExplainerVideoSkill": "End-to-end workflow for a short narrated motion-graphics explainer video: brief and beats, a look chosen for this video, one approved HTML still per beat, timeline animation, silent render, text-to-speech narration and mix, frame-accurate QA and delivery. Starts from the runnable starter in Skills/ExplainerVideo/starter.",
+    "ToDefineExplainerVideoLookSkill": "Choose a look for one explainer video from its audience, brand and message instead of copying a house style: colour, type, layouts, motion vocabulary and voice, written to look/LOOK.md and stills/theme.css, then proven with one approved style frame.",
+    "ToNarrateExplainerVideoSkill": "Write the narration script for an explainer video, choose and generate the text-to-speech voice, place each line on its beat in narration/plan.json, and mix it onto the silent render with a timing check and loudness normalisation.",
+    "ToQualityCheckExplainerVideoSkill": "Release checks for a rendered explainer video: file format, layout warnings, beat-to-still match by PSNR, transition and hold checks from contact sheets, narration timing, loudness and a listening pass, with measured thresholds."
+  }
+}

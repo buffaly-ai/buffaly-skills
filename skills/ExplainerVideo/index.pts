@@ -1,0 +1,58 @@
+prototype ExplainerVideoSkillAction : OpsAction
+{
+	Description = @"Base action type for the ExplainerVideo skill: planning, styling, animating, narrating, checking and delivering short narrated motion-graphics videos rendered from HTML.";
+}
+[SemanticEntity("explainer video skill")]
+prototype ExplainerVideoSkill : SkillEntity
+{
+	Description = "Create short narrated motion-graphics explainer videos from HTML pages: brief and beats, a project-specific look, approved stills, timeline animation, text-to-speech narration, frame-accurate QA and delivery. Includes a runnable starter project; the look is chosen per video, not fixed.";
+	ActionRoot = ExplainerVideoSkillAction;
+}
+
+[SemanticProgram.InfinitivePhrase("to create an explainer video")]
+[SemanticProgram.InfinitivePhrase("to make a narrated motion graphics video")]
+[SemanticProgram.InfinitivePhrase("to produce a short animated product video")]
+[SemanticProgram.InfinitivePhrase("to build a promo video from html pages")]
+prototype ToCreateExplainerVideoSkill : PromptAction, ExplainerVideoSkillAction
+{
+	IsPromptAction = true;
+	SkillKind = "prompt";
+	SkillVersion = "1.0.0";
+	PromptPath = @"Skills/ExplainerVideo/Prompts/CreateExplainerVideo.prompt.md";
+	Description = "End-to-end workflow for a short narrated motion-graphics explainer video: brief and beats, a look chosen for this video, one approved HTML still per beat, timeline animation, silent render, text-to-speech narration and mix, frame-accurate QA and delivery. Starts from the runnable starter in Skills/ExplainerVideo/starter.";
+}
+[SemanticProgram.InfinitivePhrase("to define the look of an explainer video")]
+[SemanticProgram.InfinitivePhrase("to choose a visual style for a motion graphics video")]
+[SemanticProgram.InfinitivePhrase("to write a look guide for a video")]
+[SemanticProgram.InfinitivePhrase("to restyle an explainer video")]
+prototype ToDefineExplainerVideoLookSkill : PromptAction, ExplainerVideoSkillAction
+{
+	IsPromptAction = true;
+	SkillKind = "prompt";
+	SkillVersion = "1.0.0";
+	PromptPath = @"Skills/ExplainerVideo/Prompts/DefineExplainerVideoLook.prompt.md";
+	Description = "Choose a look for one explainer video from its audience, brand and message instead of copying a house style: colour, type, layouts, motion vocabulary and voice, written to look/LOOK.md and stills/theme.css, then proven with one approved style frame.";
+}
+[SemanticProgram.InfinitivePhrase("to narrate an explainer video")]
+[SemanticProgram.InfinitivePhrase("to add a voice over to a video")]
+[SemanticProgram.InfinitivePhrase("to write and mix video narration")]
+[SemanticProgram.InfinitivePhrase("to time narration lines to video beats")]
+prototype ToNarrateExplainerVideoSkill : PromptAction, ExplainerVideoSkillAction
+{
+	IsPromptAction = true;
+	SkillKind = "prompt";
+	SkillVersion = "1.0.0";
+	PromptPath = @"Skills/ExplainerVideo/Prompts/NarrateExplainerVideo.prompt.md";
+	Description = "Write the narration script for an explainer video, choose and generate the text-to-speech voice, place each line on its beat in narration/plan.json, and mix it onto the silent render with a timing check and loudness normalisation.";
+}
+[SemanticProgram.InfinitivePhrase("to quality check an explainer video")]
+[SemanticProgram.InfinitivePhrase("to verify a rendered motion graphics video")]
+[SemanticProgram.InfinitivePhrase("to check video transitions frame by frame")]
+prototype ToQualityCheckExplainerVideoSkill : PromptAction, ExplainerVideoSkillAction
+{
+	IsPromptAction = true;
+	SkillKind = "prompt";
+	SkillVersion = "1.0.0";
+	PromptPath = @"Skills/ExplainerVideo/Prompts/QualityCheckExplainerVideo.prompt.md";
+	Description = "Release checks for a rendered explainer video: file format, layout warnings, beat-to-still match by PSNR, transition and hold checks from contact sheets, narration timing, loudness and a listening pass, with measured thresholds.";
+}

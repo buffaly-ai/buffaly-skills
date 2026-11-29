@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Explainer film</title>
+<style>
+/* Each beat is an approved still page shown unchanged in a full-frame iframe; film.js adds the motion.
+   Open with ?play to watch in real time, or ?t=12.5 to see one moment (Chrome needs
+   --allow-file-access-from-files for file:// pages; tools/capture.mjs passes it for you). */
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#stage { position: absolute; inset: 0; }
+.frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; visibility: hidden; }
+</style></head>
+<body>
+<div id="stage"></div>
+<script src="film.js"></script>
+</body></html>

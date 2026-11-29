@@ -1,0 +1,36 @@
+# Skills/ExplainerVideo/index.pts - history
+
+## 2026-11-29 - Created
+
+**What changed.** New skill package `ExplainerVideo`. `index.pts` declares:
+
+- `ExplainerVideoSkillAction : OpsAction`, the skill's action root.
+- `ExplainerVideoSkill : SkillEntity` with `ActionRoot = ExplainerVideoSkillAction`. The first draft also inherited `CoreEntity`; lazy sidecar validation failed with "Type Of is not found: CoreEntity" because `CoreEntity` is not visible in a lazily loaded module, so it was removed, matching most other lazy skills.
+- Four prompt actions (`PromptAction, ExplainerVideoSkillAction`, `SkillKind = "prompt"`, version 1.0.0), each bound to a prompt under `Prompts/`:
+  - `ToCreateExplainerVideoSkill` -> `CreateExplainerVideo.prompt.md` (end-to-end workflow)
+  - `ToDefineExplainerVideoLookSkill` -> `DefineExplainerVideoLook.prompt.md` (look guide)
+  - `ToNarrateExplainerVideoSkill` -> `NarrateExplainerVideo.prompt.md` (script, TTS, timing, mix)
+  - `ToQualityCheckExplainerVideoSkill` -> `QualityCheckExplainerVideo.prompt.md` (release checks)
+
+The package also contains `SKILL.md` and the runnable `starter/` project (HTML stills, `film.js` timeline, puppeteer-core capture, narration mix script, sample voice lines).
+
+**Why.** A teammate wanted to make short narrated explainer videos like an earlier internal product film without being locked into that film's style. The workflow generalises that production method (approved HTML stills, a time-pure timeline, frame-accurate QA, TTS narration) and makes the look a per-video decision.
+
+**How it was authored.** Prototypes were written with `ToInsertOrUpdatePrototypeDefinition` (action root, skill entity) and `ToUpsertPromptActionArtifacts` (prompt actions with their prompt files). It was first authored as a local skill and registered through a personal lazy include.
+
+**Validation.**
+
+- Starter run end to end in a clean copy: `npm install` (exit 0), `shoot.mjs` (3 stills, no warnings), contact sheets, silent render (1920x1080, 30/1 fps, 600 frames, 20.000 s), three OpenAI `tts-1-hd`/`nova` lines, `mix-narration.ps1` (all lines `ok`, -17.4 LUFS, true peak -4.5 dBFS).
+- Beat-to-still PSNR 53.3 / 62.2 / 54.4 dB.
+- Visual review via `ToAskModelViaBuffalyRuntime` (provider `openai`) found a ~0.2 s empty-stage gap at both changes of beat and a 3.6 s hook hold. `film.js` was fixed (exit and stage fade in the first half of the overlap, entrances from 0.35 s, new `emphasize` helper); re-review showed at most one empty cell per transition.
+- Lazy sidecar `index.pts.lazy.json` generated with all six prototypes and no diagnostics. After a runtime reload, semantic search for "to create an explainer video" returned the four actions as the top four results.
+
+**Limitations.** Not yet tested on a second machine, or with a vertical (1080x1920) format. `ToTranscribeAudioArtifact` returned HTTP 404 during authoring, so the narration prompt gives a silencedetect-plus-listening fallback.
+
+## 2026-11-29 - Moved to buffaly-skills as a shared package
+
+**What changed.** The source of truth moved to `buffaly-skills/skills/ExplainerVideo`, published through the extension catalog entry `ExplainerVideo` (Type Skill, auto-patch, not a default-publish package). Removed the infinitive phrase that named the internal example film, and replaced references to that film in `SKILL.md`, `CreateExplainerVideo.prompt.md`, `DefineExplainerVideoLook.prompt.md`, `QualityCheckExplainerVideo.prompt.md` and `starter/look/LOOK.md` with neutral descriptions. Prototype names, signatures and prompt paths are unchanged.
+
+**Why.** So other Buffaly installations can install the skill from the skill directory. The internal film is not available to outside readers, so naming it gave no useful guidance.
+
+**Validation.** `ToGenerateLazySkillIndex` regenerated the sidecar: six prototypes, no diagnostics. Copy hashes matched the previous source exactly before this history update. Canonical one-package Local dry run `20261129132842-515111a2` succeeded: WouldReconcile PackageChanged, proposed version 0.1.0, no warnings.

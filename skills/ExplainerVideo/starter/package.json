@@ -1,0 +1,14 @@
+{
+  "name": "explainer-video",
+  "private": true,
+  "type": "module",
+  "description": "Narrated motion-graphics video rendered from HTML pages through headless Chrome",
+  "scripts": {
+    "stills": "node tools/shoot.mjs stills out/stills",
+    "sheet": "node tools/capture.mjs film/film.html --stills-dir out/review --every 0.5 --sheet out/review-sheet.png --cols 8",
+    "render": "node tools/capture.mjs film/film.html --out out/silent.mp4 --fps 30"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.19.0"
+  }
+}

@@ -1,0 +1,51 @@
+/* theme.css - the look of this video. Change the variables and the page layouts to restyle it.
+   The starter uses a light, warm theme on purpose: it is a starting point, not a house style.
+   Record the choices you make here in look/LOOK.md so every frame follows them. */
+:root {
+  --bg: #F6F3EE;
+  --ink: #1D2330;
+  --muted: #5B6474;
+  --accent: #0F8A7E;
+  --accent-soft: rgba(15, 138, 126, .12);
+  --warn: #B4570B;
+  --warn-soft: #FCEBD9;
+  --card: #FFFFFF;
+  --row: #F4F1EB;
+  --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.glow { position: absolute; width: 1200px; height: 1200px; right: -300px; top: -420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 138, 126, .20), rgba(15, 138, 126, 0) 65%); }
+.brand { position: absolute; left: 96px; top: 64px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; }
+.brand i { display: block; width: 26px; height: 26px; border-radius: 8px; background: var(--accent); }
+.kicker { margin: 0 0 28px; font-size: 28px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+h1 .line { display: block; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { margin: 44px 0 0; font-size: 40px; line-height: 1.35; color: var(--muted); }
+
+/* 1 - hook: one big statement */
+.hook { position: absolute; left: 96px; right: 200px; top: 300px; }
+.hook h1 { font-size: 112px; }
+
+/* 2 - point: headline on the left, one focal card on the right */
+.point-copy { position: absolute; left: 96px; top: 280px; width: 800px; }
+.point-copy h1 { font-size: 96px; }
+.card { position: absolute; left: 960px; top: 210px; width: 860px; padding: 44px; border-radius: 32px; background: var(--card);
+  box-shadow: 0 40px 90px rgba(29, 35, 48, .14); transform: perspective(2400px) rotateY(-9deg) rotateX(4deg); }
+.card h2 { margin: 0 0 28px; font-size: 30px; font-weight: 700; color: var(--muted); }
+.row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 26px 30px; border-radius: 18px; background: var(--row); font-size: 36px; font-weight: 600; }
+.chip { padding: 10px 22px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 26px; font-weight: 700; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.stat { margin-top: 30px; font-size: 34px; color: var(--muted); }
+.stat b { margin-right: 12px; font-size: 64px; color: var(--ink); }
+
+/* 3 - close: the ask */
+.close { position: absolute; left: 96px; right: 96px; top: 290px; }
+.close h1 { font-size: 116px; }
+.cta { display: inline-flex; align-items: center; gap: 22px; margin-top: 64px; padding: 28px 44px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 42px; font-weight: 700; }
+.cta svg { width: 44px; height: 44px; }
+.cta path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.url { margin-top: 30px; font-size: 36px; color: var(--muted); }
