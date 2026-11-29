@@ -3780,6 +3780,40 @@
       "RelatedWikiSlugs": [],
       "Prerequisites": [],
       "PreservedFiles": []
+    },
+    {
+      "SkillName": "EmailDispatchReply",
+      "Title": "Email Dispatch Source-Bound Replies",
+      "Description": "Buffaly skill package for Email Dispatch Source-Bound Replies.",
+      "Version": "0.1.0",
+      "PackageKind": "OpsAgentProtoScriptSkill",
+      "Phrases": [
+        "Email Dispatch Source-Bound Replies",
+        "EmailDispatchReply"
+      ],
+      "Path": "skills/EmailDispatchReply",
+      "Files": [
+        {
+          "Path": "index.pts",
+          "Sha256": "437159a9124ecf4a0e57275348a1fded8538f62eb6d5d7668cfef4bd0dd308ba"
+        },
+        {
+          "Path": "index.pts.md",
+          "Sha256": "cba1921e2117400e3b7cdca10a335daceddbe924eaa18197123b24edb0bf5db9"
+        },
+        {
+          "Path": "lib/Buffaly.EmailDispatch.ReplyTools.dll",
+          "Sha256": "d867197d6cb77700da3119723f241e006ba76b891d805c38d0974a0694a5af93"
+        },
+        {
+          "Path": "SKILL.md",
+          "Sha256": "c1cf4cb059c0586dc727485c764d3a309d3dfa5edebf35d5abe4dbbd27a6d0b1"
+        }
+      ],
+      "EntryPoint": "index.pts",
+      "RelatedWikiSlugs": [],
+      "Prerequisites": [],
+      "PreservedFiles": []
     }
   ]
 }
