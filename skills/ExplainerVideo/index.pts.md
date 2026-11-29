@@ -38,3 +38,23 @@ The package also contains `SKILL.md` and the runnable `starter/` project (HTML s
 - Code review of 91667f7 (P2) found that `starter/tools/shoot.mjs` skipped elements without direct text and compared only each element's own border box with the frame. Text clipped by a containing card (for example a text-only span inside a fixed-height `overflow:hidden` box) and unbroken strings overflowing a visible-overflow block were reported as ok, so `npm run stills` passed exactly the copy it is meant to reject.
 - The check now walks every visible text node, measures each word with Range client rects, and tests those rects against the frame and every clipping ancestor, including the text's own element. The ancestor walk follows the containing-block chain, so absolutely positioned text skips non-positioned ancestors and fixed text skips ancestors without transform, filter or contain. Exit code 2 on any warning is unchanged.
 - Validation: in a copied starter after `npm install`, fixtures for a clipped span, an off-frame unbroken string, an absolute child inside a positioned clipping box and a self-clipping paragraph each produce a warning and exit 2; an ordinary card, an absolute child escaping a non-positioned box and tight wrapped text pass. The previous checker reported all of those fixtures ok. The three starter stills still pass (exit 0).
+## 2026-11-29 - Layout check compares text and clipping boxes in one coordinate space
+
+- Code review P2 on 2cb9796 and a08ac37 found that `starter/tools/shoot.mjs` built each clipping edge by adding untransformed `clientWidth`, `clientHeight`, `clientLeft` and `clientTop` to the transformed viewport `getBoundingClientRect()` origin. A scaled or rotated card or camera wrapper therefore produced the wrong edges:
+  - Scaling up raised false warnings (exit 2) on valid stills.
+  - Scaling down let genuinely clipped words pass.
+- **How the check works now:**
+  - `measureLayout` runs in the page. It temporarily sets every transformed element to the identity matrix and the individual `translate`, `rotate`, `scale` and `offset-path` properties to `none`. Transforms do not affect layout, and the identity matrix keeps each element's containing block and stacking context.
+  - In that state it records each word's Range rects relative to its nearest non-inline host box, plus each host's and clipper's border-box size and padding box (taken from computed borders). It then restores the original inline styles and scroll position.
+  - `findLayoutIssues` reads each measured element's on-screen border quad through DevTools (`ElementHandle.boxModel()`) and builds a projective map from local box to screen (`boxToQuad`). This is exact for 2D transforms and planar perspective.
+  - Each word's corners are mapped to the screen for the frame test, and into each clipper's local space (`invert3`) for the padding-box test. The one-pixel slack is applied in screen pixels.
+- **Unchanged:** the containing-block ancestor walk, the message text and exit code 2.
+- **Validation** (temporary harness in `data/temp/shoot-review2` with puppeteer-core 25.19, Chrome headless). Both the new checker and the previous HEAD version were run over 18 fixtures:
+  - Scale-up clipper: new ok; old falsely warned.
+  - Scale-down clipped text: new warns; old passed it.
+  - Camera-scaled wrapper with text at the clipper edge: new ok; old falsely warned.
+  - Same result from both: rotated ok and rotated clipped, perspective ok and perspective clipped, scaled text off the frame, unscaled in-frame control, and scaled text inside a clipper.
+  - Regression cases all unchanged: clip-span, long-string, abs-inside and self-clip warn; ok, abs-escape and wrap-tight pass.
+  - The starter stills pass with exit 0.
+  - New and old screenshots of all 18 fixtures are byte-identical, so the temporary neutralization does not change the rendered PNGs.
+- **Limitations:** clipping by `clip-path`, masks or `contain: paint` without overflow is still not checked. A page scrolled away from its origin is outside the supported still format.
