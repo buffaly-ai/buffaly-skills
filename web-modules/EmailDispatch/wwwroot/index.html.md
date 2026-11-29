@@ -221,3 +221,9 @@ Review script cache0.2.36 loads the saved Show filter on every Review entry and 
 Extends existing Accounts and shared dialogs with one-email IF.Mail connect/reconnect, approved Gmail choice, non-destructive disconnect and the header mailbox selector. All changed CSS/JS/generated-client assets use version0.4.0; shared readers/navigation and commands remain. Accounts command strip is selection-aware.
 
 Actual validation: Release graph compiles using the existing Host SDK binding; 46 focused tests pass, zero failures/skips, including real guarded SQL save/reload and connection-to-stored-body fixture flow. Four source JavaScript syntax checks pass. Live hosted .com login/body is not claimed: users/get-user-by-email returns null for matt@intelligencefactory.com. Full unconfigured suite was not a pass (configuration/opt-in requirements); no remote users/grants/schema/mail writes or production deployment. Local package/deployed-browser verification is recorded separately in the delivery receipt.
+
+
+## 2026-11-29 — Remove app-wide Sign out; provider login stays in Accounts
+Remove the obsolete global Sign out form from the existing shared header without changing its navigation, mailbox selector, styles or Accounts controls. Matt requires direct use of the connected Gmail workspace; IF.Mail Email/Password belongs only in Add/Reconnect. UI-STD-01 task walkthrough: Review reads existing mail; header navigation opens sibling tasks and mailbox selector changes the active connection. Accounts keeps its single selection-aware command row and existing dialogs. No new UI owner, duplicate action, help notice or styling.
+
+Validation: Release focused65/65 plus selected-mailbox browser2/2 pass, no failures/skips. Cookie-free deployed walkthrough and actual providers follow canonical package installation, not claimed from fixtures.
