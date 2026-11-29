@@ -2,23 +2,36 @@
     	    	
 var EmailObservationsValidatorsFields = {
 	
-		BeforeUnixMs : {Validators : [Validators.Integer], InvalidMessage: "Invalid BeforeUnixMs. " + ValidatorDescriptions.Integer() },
-		ThreadId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
-		WorkSession : {Validators : [Validators.String], InvalidMessage: "Invalid WorkSession. " + ValidatorDescriptions.Length(1, 255) },
-		Anchor : {Validators : [Validators.String], InvalidMessage: "Invalid Anchor. " + ValidatorDescriptions.Length(1, 255) },
-		State : {Validators : [Validators.String], InvalidMessage: "Invalid State. " + ValidatorDescriptions.Length(1, 255) },
-		Rule : {Validators : [Validators.String], InvalidMessage: "Invalid Rule. " + ValidatorDescriptions.Length(1, 255) },
-		ObservationKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
 		PrototypeName : {Validators : [Validators.String], InvalidMessage: "Invalid PrototypeName. " + ValidatorDescriptions.Length(1, 255) },
-		ExpectedRulesRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedRulesRevision. " + ValidatorDescriptions.Length(1, 255) },
-		MessageId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
-		PageToken : {Validators : [Validators.String], InvalidMessage: "Invalid PageToken. " + ValidatorDescriptions.Length(1, 255) },
-		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
-		Search : {Validators : [Validators.String], InvalidMessage: "Invalid Search. " + ValidatorDescriptions.Length(1, 255) },
+		DraftVersion : {Validators : [Validators.String], InvalidMessage: "Invalid DraftVersion. " + ValidatorDescriptions.Length(1, 255) },
+		ThreadId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
 		Outcome : {Validators : [Validators.String], InvalidMessage: "Invalid Outcome. " + ValidatorDescriptions.Length(1, 255) },
-		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
+		ExpectedSourceRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedSourceRevision. " + ValidatorDescriptions.Length(1, 255) },
+		ConversationID : {Validators : [Validators.Integer], InvalidMessage: "Invalid ConversationID. " + ValidatorDescriptions.Integer() },
+		FromUtc : {Validators : [Validators.Date], InvalidMessage: "Invalid FromUtc. " + ValidatorDescriptions.Date() },
+		ExpectedRulesRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedRulesRevision. " + ValidatorDescriptions.Length(1, 255) },
 		Processor : {Validators : [Validators.String], InvalidMessage: "Invalid Processor. " + ValidatorDescriptions.Length(1, 255) },
-		NumRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid NumRows. " + ValidatorDescriptions.Integer() }	
+		ObservationKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
+		SubmissionID : {Validators : [Validators.Integer], InvalidMessage: "Invalid SubmissionID. " + ValidatorDescriptions.Integer() },
+		Rule : {Validators : [Validators.String], InvalidMessage: "Invalid Rule. " + ValidatorDescriptions.Length(1, 255) },
+		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
+		WorkSession : {Validators : [Validators.String], InvalidMessage: "Invalid WorkSession. " + ValidatorDescriptions.Length(1, 255) },
+		PreparedReplyReference : {Validators : [Validators.String], InvalidMessage: "Invalid PreparedReplyReference. " + ValidatorDescriptions.Length(1, 255) },
+		Request : {Validators : [Validators.Object], InvalidMessage: "Invalid Request. " + ValidatorDescriptions.Object() },
+		AttachmentID : {Validators : [Validators.Integer], InvalidMessage: "Invalid AttachmentID. " + ValidatorDescriptions.Integer() },
+		DraftID : {Validators : [Validators.Integer], InvalidMessage: "Invalid DraftID. " + ValidatorDescriptions.Integer() },
+		Search : {Validators : [Validators.String], InvalidMessage: "Invalid Search. " + ValidatorDescriptions.Length(1, 255) },
+		State : {Validators : [Validators.String], InvalidMessage: "Invalid State. " + ValidatorDescriptions.Length(1, 255) },
+		ReplySourceReference : {Validators : [Validators.String], InvalidMessage: "Invalid ReplySourceReference. " + ValidatorDescriptions.Length(1, 255) },
+		BeforeUtc : {Validators : [Validators.Date], InvalidMessage: "Invalid BeforeUtc. " + ValidatorDescriptions.Date() },
+		Anchor : {Validators : [Validators.String], InvalidMessage: "Invalid Anchor. " + ValidatorDescriptions.Length(1, 255) },
+		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
+		PageToken : {Validators : [Validators.String], InvalidMessage: "Invalid PageToken. " + ValidatorDescriptions.Length(1, 255) },
+		MessageID : {Validators : [Validators.Integer], InvalidMessage: "Invalid MessageID. " + ValidatorDescriptions.Integer() },
+		NumRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid NumRows. " + ValidatorDescriptions.Integer() },
+		MessageId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
+		BeforeUnixMs : {Validators : [Validators.Integer], InvalidMessage: "Invalid BeforeUnixMs. " + ValidatorDescriptions.Integer() },
+		ReplyText : {Validators : [Validators.String], InvalidMessage: "Invalid ReplyText. " + ValidatorDescriptions.Length(1, 255) }	
 }
 		
 class EmailObservationsService {
@@ -136,6 +149,72 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.ClearRuleObject,
+            [ oObject ]
+        );
+    }
+
+    CreateMailDraft(AccountKey, Request, Callback) {
+        return this.CreateMailDraftObject({ AccountKey:AccountKey,Request:Request }, Callback);
+    }
+
+    CreateMailDraftObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.CreateMailDraft, this.CreateMailDraft.onValidationError);
+
+        var pageUrl = this.Url + "/create-mail-draft";
+        return this._invoke(
+            pageUrl,
+            "CreateMailDraft",
+            { AccountKey: oObject.AccountKey,Request: oObject.Request },
+            this.CreateMailDraft,
+            Callback
+        );
+    }
+
+    async CreateMailDraftAsync(AccountKey,Request) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.CreateMailDraft,
+            [ AccountKey,Request ]
+        );
+    }
+
+    async CreateMailDraftObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.CreateMailDraftObject,
+            [ oObject ]
+        );
+    }
+
+    DiscardMailDraft(AccountKey, DraftID, DraftVersion, Callback) {
+        return this.DiscardMailDraftObject({ AccountKey:AccountKey,DraftID:DraftID,DraftVersion:DraftVersion }, Callback);
+    }
+
+    DiscardMailDraftObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.DiscardMailDraft, this.DiscardMailDraft.onValidationError);
+
+        var pageUrl = this.Url + "/discard-mail-draft";
+        return this._invoke(
+            pageUrl,
+            "DiscardMailDraft",
+            { AccountKey: oObject.AccountKey,DraftID: oObject.DraftID,DraftVersion: oObject.DraftVersion },
+            this.DiscardMailDraft,
+            Callback
+        );
+    }
+
+    async DiscardMailDraftAsync(AccountKey,DraftID,DraftVersion) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.DiscardMailDraft,
+            [ AccountKey,DraftID,DraftVersion ]
+        );
+    }
+
+    async DiscardMailDraftObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.DiscardMailDraftObject,
             [ oObject ]
         );
     }
@@ -272,6 +351,72 @@ class EmailObservationsService {
         );
     }
 
+    GetEmailReplySource(ObservationKey, ExpectedSourceRevision, Callback) {
+        return this.GetEmailReplySourceObject({ ObservationKey:ObservationKey,ExpectedSourceRevision:ExpectedSourceRevision }, Callback);
+    }
+
+    GetEmailReplySourceObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetEmailReplySource, this.GetEmailReplySource.onValidationError);
+
+        var pageUrl = this.Url + "/get-email-reply-source";
+        return this._invoke(
+            pageUrl,
+            "GetEmailReplySource",
+            { ObservationKey: oObject.ObservationKey,ExpectedSourceRevision: oObject.ExpectedSourceRevision },
+            this.GetEmailReplySource,
+            Callback
+        );
+    }
+
+    async GetEmailReplySourceAsync(ObservationKey,ExpectedSourceRevision) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetEmailReplySource,
+            [ ObservationKey,ExpectedSourceRevision ]
+        );
+    }
+
+    async GetEmailReplySourceObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetEmailReplySourceObject,
+            [ oObject ]
+        );
+    }
+
+    GetEmailReplyStatus(PreparedReplyReference, Callback) {
+        return this.GetEmailReplyStatusObject({ PreparedReplyReference:PreparedReplyReference }, Callback);
+    }
+
+    GetEmailReplyStatusObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetEmailReplyStatus, this.GetEmailReplyStatus.onValidationError);
+
+        var pageUrl = this.Url + "/get-email-reply-status";
+        return this._invoke(
+            pageUrl,
+            "GetEmailReplyStatus",
+            { PreparedReplyReference: oObject.PreparedReplyReference },
+            this.GetEmailReplyStatus,
+            Callback
+        );
+    }
+
+    async GetEmailReplyStatusAsync(PreparedReplyReference) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetEmailReplyStatus,
+            [ PreparedReplyReference ]
+        );
+    }
+
+    async GetEmailReplyStatusObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetEmailReplyStatusObject,
+            [ oObject ]
+        );
+    }
+
     GetFormattedBody(ObservationKey, Callback) {
         return this.GetFormattedBodyObject({ ObservationKey:ObservationKey }, Callback);
     }
@@ -334,6 +479,303 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.GetInboxObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailAccount(AccountKey, Callback) {
+        return this.GetMailAccountObject({ AccountKey:AccountKey }, Callback);
+    }
+
+    GetMailAccountObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailAccount, this.GetMailAccount.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-account";
+        return this._invoke(
+            pageUrl,
+            "GetMailAccount",
+            { AccountKey: oObject.AccountKey },
+            this.GetMailAccount,
+            Callback
+        );
+    }
+
+    async GetMailAccountAsync(AccountKey) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailAccount,
+            [ AccountKey ]
+        );
+    }
+
+    async GetMailAccountObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailAccountObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailAttachment(AccountKey, MessageID, AttachmentID, Callback) {
+        return this.GetMailAttachmentObject({ AccountKey:AccountKey,MessageID:MessageID,AttachmentID:AttachmentID }, Callback);
+    }
+
+    GetMailAttachmentObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailAttachment, this.GetMailAttachment.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-attachment";
+        return this._invoke(
+            pageUrl,
+            "GetMailAttachment",
+            { AccountKey: oObject.AccountKey,MessageID: oObject.MessageID,AttachmentID: oObject.AttachmentID },
+            this.GetMailAttachment,
+            Callback
+        );
+    }
+
+    async GetMailAttachmentAsync(AccountKey,MessageID,AttachmentID) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailAttachment,
+            [ AccountKey,MessageID,AttachmentID ]
+        );
+    }
+
+    async GetMailAttachmentObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailAttachmentObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailConversation(AccountKey, ConversationID, SkipRows, NumRows, Callback) {
+        return this.GetMailConversationObject({ AccountKey:AccountKey,ConversationID:ConversationID,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetMailConversationObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailConversation, this.GetMailConversation.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-conversation";
+        return this._invoke(
+            pageUrl,
+            "GetMailConversation",
+            { AccountKey: oObject.AccountKey,ConversationID: oObject.ConversationID,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetMailConversation,
+            Callback
+        );
+    }
+
+    async GetMailConversationAsync(AccountKey,ConversationID,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailConversation,
+            [ AccountKey,ConversationID,SkipRows,NumRows ]
+        );
+    }
+
+    async GetMailConversationObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailConversationObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailConversations(AccountKey, Search, FromUtc, BeforeUtc, SkipRows, NumRows, Callback) {
+        return this.GetMailConversationsObject({ AccountKey:AccountKey,Search:Search,FromUtc:FromUtc,BeforeUtc:BeforeUtc,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetMailConversationsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailConversations, this.GetMailConversations.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-conversations";
+        return this._invoke(
+            pageUrl,
+            "GetMailConversations",
+            { AccountKey: oObject.AccountKey,Search: oObject.Search,FromUtc: oObject.FromUtc,BeforeUtc: oObject.BeforeUtc,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetMailConversations,
+            Callback
+        );
+    }
+
+    async GetMailConversationsAsync(AccountKey,Search,FromUtc,BeforeUtc,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailConversations,
+            [ AccountKey,Search,FromUtc,BeforeUtc,SkipRows,NumRows ]
+        );
+    }
+
+    async GetMailConversationsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailConversationsObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailDraft(AccountKey, DraftID, Callback) {
+        return this.GetMailDraftObject({ AccountKey:AccountKey,DraftID:DraftID }, Callback);
+    }
+
+    GetMailDraftObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailDraft, this.GetMailDraft.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-draft";
+        return this._invoke(
+            pageUrl,
+            "GetMailDraft",
+            { AccountKey: oObject.AccountKey,DraftID: oObject.DraftID },
+            this.GetMailDraft,
+            Callback
+        );
+    }
+
+    async GetMailDraftAsync(AccountKey,DraftID) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailDraft,
+            [ AccountKey,DraftID ]
+        );
+    }
+
+    async GetMailDraftObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailDraftObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailDrafts(AccountKey, SkipRows, NumRows, Callback) {
+        return this.GetMailDraftsObject({ AccountKey:AccountKey,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetMailDraftsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailDrafts, this.GetMailDrafts.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-drafts";
+        return this._invoke(
+            pageUrl,
+            "GetMailDrafts",
+            { AccountKey: oObject.AccountKey,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetMailDrafts,
+            Callback
+        );
+    }
+
+    async GetMailDraftsAsync(AccountKey,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailDrafts,
+            [ AccountKey,SkipRows,NumRows ]
+        );
+    }
+
+    async GetMailDraftsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailDraftsObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailMessage(AccountKey, MessageID, Callback) {
+        return this.GetMailMessageObject({ AccountKey:AccountKey,MessageID:MessageID }, Callback);
+    }
+
+    GetMailMessageObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailMessage, this.GetMailMessage.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-message";
+        return this._invoke(
+            pageUrl,
+            "GetMailMessage",
+            { AccountKey: oObject.AccountKey,MessageID: oObject.MessageID },
+            this.GetMailMessage,
+            Callback
+        );
+    }
+
+    async GetMailMessageAsync(AccountKey,MessageID) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailMessage,
+            [ AccountKey,MessageID ]
+        );
+    }
+
+    async GetMailMessageObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailMessageObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailSubmission(AccountKey, SubmissionID, Callback) {
+        return this.GetMailSubmissionObject({ AccountKey:AccountKey,SubmissionID:SubmissionID }, Callback);
+    }
+
+    GetMailSubmissionObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailSubmission, this.GetMailSubmission.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-submission";
+        return this._invoke(
+            pageUrl,
+            "GetMailSubmission",
+            { AccountKey: oObject.AccountKey,SubmissionID: oObject.SubmissionID },
+            this.GetMailSubmission,
+            Callback
+        );
+    }
+
+    async GetMailSubmissionAsync(AccountKey,SubmissionID) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailSubmission,
+            [ AccountKey,SubmissionID ]
+        );
+    }
+
+    async GetMailSubmissionObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailSubmissionObject,
+            [ oObject ]
+        );
+    }
+
+    GetPreparedEmailReply(PreparedReplyReference, Callback) {
+        return this.GetPreparedEmailReplyObject({ PreparedReplyReference:PreparedReplyReference }, Callback);
+    }
+
+    GetPreparedEmailReplyObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetPreparedEmailReply, this.GetPreparedEmailReply.onValidationError);
+
+        var pageUrl = this.Url + "/get-prepared-email-reply";
+        return this._invoke(
+            pageUrl,
+            "GetPreparedEmailReply",
+            { PreparedReplyReference: oObject.PreparedReplyReference },
+            this.GetPreparedEmailReply,
+            Callback
+        );
+    }
+
+    async GetPreparedEmailReplyAsync(PreparedReplyReference) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetPreparedEmailReply,
+            [ PreparedReplyReference ]
+        );
+    }
+
+    async GetPreparedEmailReplyObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetPreparedEmailReplyObject,
             [ oObject ]
         );
     }
@@ -470,6 +912,105 @@ class EmailObservationsService {
         );
     }
 
+    PrepareEmailReply(ReplySourceReference, ReplyText, Callback) {
+        return this.PrepareEmailReplyObject({ ReplySourceReference:ReplySourceReference,ReplyText:ReplyText }, Callback);
+    }
+
+    PrepareEmailReplyObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.PrepareEmailReply, this.PrepareEmailReply.onValidationError);
+
+        var pageUrl = this.Url + "/prepare-email-reply";
+        return this._invoke(
+            pageUrl,
+            "PrepareEmailReply",
+            { ReplySourceReference: oObject.ReplySourceReference,ReplyText: oObject.ReplyText },
+            this.PrepareEmailReply,
+            Callback
+        );
+    }
+
+    async PrepareEmailReplyAsync(ReplySourceReference,ReplyText) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.PrepareEmailReply,
+            [ ReplySourceReference,ReplyText ]
+        );
+    }
+
+    async PrepareEmailReplyObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.PrepareEmailReplyObject,
+            [ oObject ]
+        );
+    }
+
+    SaveMailDraft(AccountKey, Request, Callback) {
+        return this.SaveMailDraftObject({ AccountKey:AccountKey,Request:Request }, Callback);
+    }
+
+    SaveMailDraftObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.SaveMailDraft, this.SaveMailDraft.onValidationError);
+
+        var pageUrl = this.Url + "/save-mail-draft";
+        return this._invoke(
+            pageUrl,
+            "SaveMailDraft",
+            { AccountKey: oObject.AccountKey,Request: oObject.Request },
+            this.SaveMailDraft,
+            Callback
+        );
+    }
+
+    async SaveMailDraftAsync(AccountKey,Request) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveMailDraft,
+            [ AccountKey,Request ]
+        );
+    }
+
+    async SaveMailDraftObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveMailDraftObject,
+            [ oObject ]
+        );
+    }
+
+    SaveMailState(AccountKey, Request, Callback) {
+        return this.SaveMailStateObject({ AccountKey:AccountKey,Request:Request }, Callback);
+    }
+
+    SaveMailStateObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.SaveMailState, this.SaveMailState.onValidationError);
+
+        var pageUrl = this.Url + "/save-mail-state";
+        return this._invoke(
+            pageUrl,
+            "SaveMailState",
+            { AccountKey: oObject.AccountKey,Request: oObject.Request },
+            this.SaveMailState,
+            Callback
+        );
+    }
+
+    async SaveMailStateAsync(AccountKey,Request) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveMailState,
+            [ AccountKey,Request ]
+        );
+    }
+
+    async SaveMailStateObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveMailStateObject,
+            [ oObject ]
+        );
+    }
+
     SaveRuleNode(PrototypeName, ExpectedRulesRevision, Rule, Outcome, Processor, WorkSession, Anchor, Callback) {
         return this.SaveRuleNodeObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,Rule:Rule,Outcome:Outcome,Processor:Processor,WorkSession:WorkSession,Anchor:Anchor }, Callback);
     }
@@ -503,6 +1044,72 @@ class EmailObservationsService {
         );
     }
 
+    SendPreparedEmailReply(PreparedReplyReference, Callback) {
+        return this.SendPreparedEmailReplyObject({ PreparedReplyReference:PreparedReplyReference }, Callback);
+    }
+
+    SendPreparedEmailReplyObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.SendPreparedEmailReply, this.SendPreparedEmailReply.onValidationError);
+
+        var pageUrl = this.Url + "/send-prepared-email-reply";
+        return this._invoke(
+            pageUrl,
+            "SendPreparedEmailReply",
+            { PreparedReplyReference: oObject.PreparedReplyReference },
+            this.SendPreparedEmailReply,
+            Callback
+        );
+    }
+
+    async SendPreparedEmailReplyAsync(PreparedReplyReference) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SendPreparedEmailReply,
+            [ PreparedReplyReference ]
+        );
+    }
+
+    async SendPreparedEmailReplyObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SendPreparedEmailReplyObject,
+            [ oObject ]
+        );
+    }
+
+    SubmitMailDraft(AccountKey, Request, Callback) {
+        return this.SubmitMailDraftObject({ AccountKey:AccountKey,Request:Request }, Callback);
+    }
+
+    SubmitMailDraftObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.SubmitMailDraft, this.SubmitMailDraft.onValidationError);
+
+        var pageUrl = this.Url + "/submit-mail-draft";
+        return this._invoke(
+            pageUrl,
+            "SubmitMailDraft",
+            { AccountKey: oObject.AccountKey,Request: oObject.Request },
+            this.SubmitMailDraft,
+            Callback
+        );
+    }
+
+    async SubmitMailDraftAsync(AccountKey,Request) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SubmitMailDraft,
+            [ AccountKey,Request ]
+        );
+    }
+
+    async SubmitMailDraftObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SubmitMailDraftObject,
+            [ oObject ]
+        );
+    }
+
     TestRules(ObservationKey, Callback) {
         return this.TestRulesObject({ ObservationKey:ObservationKey }, Callback);
     }
@@ -532,6 +1139,39 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.TestRulesObject,
+            [ oObject ]
+        );
+    }
+
+    UploadMailAttachment(AccountKey, Request, Callback) {
+        return this.UploadMailAttachmentObject({ AccountKey:AccountKey,Request:Request }, Callback);
+    }
+
+    UploadMailAttachmentObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.UploadMailAttachment, this.UploadMailAttachment.onValidationError);
+
+        var pageUrl = this.Url + "/upload-mail-attachment";
+        return this._invoke(
+            pageUrl,
+            "UploadMailAttachment",
+            { AccountKey: oObject.AccountKey,Request: oObject.Request },
+            this.UploadMailAttachment,
+            Callback
+        );
+    }
+
+    async UploadMailAttachmentAsync(AccountKey,Request) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.UploadMailAttachment,
+            [ AccountKey,Request ]
+        );
+    }
+
+    async UploadMailAttachmentObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.UploadMailAttachmentObject,
             [ oObject ]
         );
     }
@@ -577,6 +1217,17 @@ var EmailObservationsValidators = {
             ExpectedRulesRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedRulesRevision"} 
     },
 
+    CreateMailDraft : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Request : {Validators: [Validators.MakeRequired(Validators.Object)], InvalidMessage: "Invalid Request"} 
+    },
+
+    DiscardMailDraft : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            DraftID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid DraftID"} ,
+            DraftVersion : {Validators: [Validators.Text], InvalidMessage: "Invalid DraftVersion"} 
+    },
+
     GetConversation : {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             ThreadId : {Validators: [Validators.Text], InvalidMessage: "Invalid ThreadId"} ,
@@ -602,6 +1253,15 @@ var EmailObservationsValidators = {
             ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} 
     },
 
+    GetEmailReplySource : {
+            ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} ,
+            ExpectedSourceRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedSourceRevision"} 
+    },
+
+    GetEmailReplyStatus : {
+            PreparedReplyReference : {Validators: [Validators.Text], InvalidMessage: "Invalid PreparedReplyReference"} 
+    },
+
     GetFormattedBody : {
             ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} 
     },
@@ -612,6 +1272,57 @@ var EmailObservationsValidators = {
             Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
             SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
             NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetMailAccount : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} 
+    },
+
+    GetMailAttachment : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            MessageID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid MessageID"} ,
+            AttachmentID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid AttachmentID"} 
+    },
+
+    GetMailConversation : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            ConversationID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid ConversationID"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetMailConversations : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            FromUtc : {Validators: [Validators.Date], InvalidMessage: "Invalid FromUtc"} ,
+            BeforeUtc : {Validators: [Validators.Date], InvalidMessage: "Invalid BeforeUtc"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetMailDraft : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            DraftID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid DraftID"} 
+    },
+
+    GetMailDrafts : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetMailMessage : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            MessageID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid MessageID"} 
+    },
+
+    GetMailSubmission : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            SubmissionID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SubmissionID"} 
+    },
+
+    GetPreparedEmailReply : {
+            PreparedReplyReference : {Validators: [Validators.Text], InvalidMessage: "Invalid PreparedReplyReference"} 
     },
 
     GetRecentSessions : {
@@ -636,6 +1347,21 @@ var EmailObservationsValidators = {
             MessageId : {Validators: [Validators.Text], InvalidMessage: "Invalid MessageId"} 
     },
 
+    PrepareEmailReply : {
+            ReplySourceReference : {Validators: [Validators.Text], InvalidMessage: "Invalid ReplySourceReference"} ,
+            ReplyText : {Validators: [Validators.Text], InvalidMessage: "Invalid ReplyText"} 
+    },
+
+    SaveMailDraft : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Request : {Validators: [Validators.MakeRequired(Validators.Object)], InvalidMessage: "Invalid Request"} 
+    },
+
+    SaveMailState : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Request : {Validators: [Validators.MakeRequired(Validators.Object)], InvalidMessage: "Invalid Request"} 
+    },
+
     SaveRuleNode : {
             PrototypeName : {Validators: [Validators.Text], InvalidMessage: "Invalid PrototypeName"} ,
             ExpectedRulesRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedRulesRevision"} ,
@@ -646,8 +1372,22 @@ var EmailObservationsValidators = {
             Anchor : {Validators: [Validators.Text], InvalidMessage: "Invalid Anchor"} 
     },
 
+    SendPreparedEmailReply : {
+            PreparedReplyReference : {Validators: [Validators.Text], InvalidMessage: "Invalid PreparedReplyReference"} 
+    },
+
+    SubmitMailDraft : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Request : {Validators: [Validators.MakeRequired(Validators.Object)], InvalidMessage: "Invalid Request"} 
+    },
+
     TestRules : {
             ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} 
+    },
+
+    UploadMailAttachment : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Request : {Validators: [Validators.MakeRequired(Validators.Object)], InvalidMessage: "Invalid Request"} 
     }
 };
 
