@@ -13,8 +13,10 @@ var EmailObservationsValidatorsFields = {
 		Processor : {Validators : [Validators.String], InvalidMessage: "Invalid Processor. " + ValidatorDescriptions.Length(1, 255) },
 		ObservationKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
 		SubmissionID : {Validators : [Validators.Integer], InvalidMessage: "Invalid SubmissionID. " + ValidatorDescriptions.Integer() },
+		Folder : {Validators : [Validators.String], InvalidMessage: "Invalid Folder. " + ValidatorDescriptions.Length(1, 255) },
 		Rule : {Validators : [Validators.String], InvalidMessage: "Invalid Rule. " + ValidatorDescriptions.Length(1, 255) },
 		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
+		Label : {Validators : [Validators.String], InvalidMessage: "Invalid Label. " + ValidatorDescriptions.Length(1, 255) },
 		WorkSession : {Validators : [Validators.String], InvalidMessage: "Invalid WorkSession. " + ValidatorDescriptions.Length(1, 255) },
 		PreparedReplyReference : {Validators : [Validators.String], InvalidMessage: "Invalid PreparedReplyReference. " + ValidatorDescriptions.Length(1, 255) },
 		Request : {Validators : [Validators.Object], InvalidMessage: "Invalid Request. " + ValidatorDescriptions.Object() },
@@ -549,6 +551,39 @@ class EmailObservationsService {
         );
     }
 
+    GetMailAttachments(AccountKey, MessageID, SkipRows, NumRows, Callback) {
+        return this.GetMailAttachmentsObject({ AccountKey:AccountKey,MessageID:MessageID,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetMailAttachmentsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailAttachments, this.GetMailAttachments.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-attachments";
+        return this._invoke(
+            pageUrl,
+            "GetMailAttachments",
+            { AccountKey: oObject.AccountKey,MessageID: oObject.MessageID,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetMailAttachments,
+            Callback
+        );
+    }
+
+    async GetMailAttachmentsAsync(AccountKey,MessageID,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailAttachments,
+            [ AccountKey,MessageID,SkipRows,NumRows ]
+        );
+    }
+
+    async GetMailAttachmentsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailAttachmentsObject,
+            [ oObject ]
+        );
+    }
+
     GetMailConversation(AccountKey, ConversationID, SkipRows, NumRows, Callback) {
         return this.GetMailConversationObject({ AccountKey:AccountKey,ConversationID:ConversationID,SkipRows:SkipRows,NumRows:NumRows }, Callback);
     }
@@ -677,6 +712,72 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.GetMailDraftsObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailFolderConversations(AccountKey, Folder, Label, Search, FromUtc, BeforeUtc, SkipRows, NumRows, Callback) {
+        return this.GetMailFolderConversationsObject({ AccountKey:AccountKey,Folder:Folder,Label:Label,Search:Search,FromUtc:FromUtc,BeforeUtc:BeforeUtc,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetMailFolderConversationsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailFolderConversations, this.GetMailFolderConversations.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-folder-conversations";
+        return this._invoke(
+            pageUrl,
+            "GetMailFolderConversations",
+            { AccountKey: oObject.AccountKey,Folder: oObject.Folder,Label: oObject.Label,Search: oObject.Search,FromUtc: oObject.FromUtc,BeforeUtc: oObject.BeforeUtc,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetMailFolderConversations,
+            Callback
+        );
+    }
+
+    async GetMailFolderConversationsAsync(AccountKey,Folder,Label,Search,FromUtc,BeforeUtc,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFolderConversations,
+            [ AccountKey,Folder,Label,Search,FromUtc,BeforeUtc,SkipRows,NumRows ]
+        );
+    }
+
+    async GetMailFolderConversationsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFolderConversationsObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailFormattedBody(AccountKey, MessageID, Callback) {
+        return this.GetMailFormattedBodyObject({ AccountKey:AccountKey,MessageID:MessageID }, Callback);
+    }
+
+    GetMailFormattedBodyObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailFormattedBody, this.GetMailFormattedBody.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-formatted-body";
+        return this._invoke(
+            pageUrl,
+            "GetMailFormattedBody",
+            { AccountKey: oObject.AccountKey,MessageID: oObject.MessageID },
+            this.GetMailFormattedBody,
+            Callback
+        );
+    }
+
+    async GetMailFormattedBodyAsync(AccountKey,MessageID) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFormattedBody,
+            [ AccountKey,MessageID ]
+        );
+    }
+
+    async GetMailFormattedBodyObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFormattedBodyObject,
             [ oObject ]
         );
     }
@@ -1284,6 +1385,13 @@ var EmailObservationsValidators = {
             AttachmentID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid AttachmentID"} 
     },
 
+    GetMailAttachments : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            MessageID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid MessageID"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
     GetMailConversation : {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             ConversationID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid ConversationID"} ,
@@ -1309,6 +1417,22 @@ var EmailObservationsValidators = {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
             NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetMailFolderConversations : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Folder : {Validators: [Validators.Text], InvalidMessage: "Invalid Folder"} ,
+            Label : {Validators: [Validators.Text], InvalidMessage: "Invalid Label"} ,
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            FromUtc : {Validators: [Validators.Date], InvalidMessage: "Invalid FromUtc"} ,
+            BeforeUtc : {Validators: [Validators.Date], InvalidMessage: "Invalid BeforeUtc"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetMailFormattedBody : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            MessageID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid MessageID"} 
     },
 
     GetMailMessage : {

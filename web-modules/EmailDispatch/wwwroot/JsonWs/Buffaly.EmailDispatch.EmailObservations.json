@@ -419,6 +419,44 @@
 					"IsEnum":"false"
 				},
 				{
+					"Name":"MessageID",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"SkipRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetMailAttachments",
+			"UrlName":"",
+			"KebabName":"get-mail-attachments",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"AttachmentPage"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
 					"Name":"ConversationID",
 					"IsNullable":"false",
 					"Type":"Int32",
@@ -554,6 +592,96 @@
 			"IsReturnTypeArray":"false",
 			"IsStatic":"true",
 			"ReturnType":"DraftPage"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Folder",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Label",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Search",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"FromUtc",
+					"IsNullable":"true",
+					"Type":"DateTime",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"BeforeUtc",
+					"IsNullable":"true",
+					"Type":"DateTime",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"SkipRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetMailFolderConversations",
+			"UrlName":"",
+			"KebabName":"get-mail-folder-conversations",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"ConversationPage"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"MessageID",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetMailFormattedBody",
+			"UrlName":"",
+			"KebabName":"get-mail-formatted-body",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailBodyView"
 		},
 		{
 			"Parameters":[{
