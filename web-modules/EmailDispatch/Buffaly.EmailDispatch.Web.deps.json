@@ -1402,7 +1402,8 @@
       "IF.Mail.Client/1.0.0": {
         "dependencies": {
           "BasicUtilities": "1.0.0",
-          "IF.Mail.Contracts": "1.0.0"
+          "IF.Mail.Contracts": "1.0.0",
+          "Newtonsoft.Json": "13.0.4"
         },
         "runtime": {
           "IF.Mail.Client.dll": {
