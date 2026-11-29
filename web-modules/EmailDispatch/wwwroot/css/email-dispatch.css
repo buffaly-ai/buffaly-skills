@@ -235,6 +235,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-filter-row .form-control{min-width:0;width:100%;min-height:2.25rem;padding:.25rem .75rem;border-radius:var(--ed-pill)}
 .ed-mail-list .ed-mail-people{width:14rem}
 .ed-mail-list .ed-mail-time{width:7rem;text-align:right}
+.ed-mail-list .ed-mail-state{width:7rem}
 .ed-mail-list td{padding:.625rem .75rem}
 .ed-mail-people>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .ed-mail-list a{font-weight:400}
@@ -319,7 +320,8 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-mail-list td{display:block;width:auto;padding:0;border:0}
  .ed-mail-list td.ed-mail-people{grid-column:1;grid-row:1}
  .ed-mail-list td.ed-mail-time{grid-column:2;grid-row:1;width:auto}
-  .ed-mail-list td:not(.ed-mail-people):not(.ed-mail-time){grid-column:1/-1;grid-row:2}
+ .ed-mail-list td.ed-mail-state{grid-column:2;grid-row:1;width:auto}
+  .ed-mail-list td:not(.ed-mail-people):not(.ed-mail-time):not(.ed-mail-state){grid-column:1/-1;grid-row:2}
   /* Conversation messages stack like mail rows: sender and time over the subject link. */
   #mail-thread-messages table,#mail-thread-messages tbody{display:block}
   #mail-thread-messages thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

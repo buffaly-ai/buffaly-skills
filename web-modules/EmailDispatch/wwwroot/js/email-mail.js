@@ -1,7 +1,7 @@
 "use strict";
 // Native mail stays in IF.Mail. This workspace owns navigation and unsaved editor fields only.
 window.EmailMail=(()=>{
- const {$,text,escape,link,request,date,details,PagedGrid,run,notify,UserError}=EmailDispatchUi;
+  const {$,text,escape,link,request,date,details,status,PagedGrid,run,notify,UserError}=EmailDispatchUi;
  let commandBusy=false;
  async function command(action,control){if(commandBusy)return;commandBusy=true;try{return await action(control);}finally{commandBusy=false;}}
   function button(label,action,primary=false,icon="",busy=true,compact=false){return EmailDispatchUi.button(label,control=>command(action,control),primary,icon,busy,compact);}
@@ -40,7 +40,7 @@ window.EmailMail=(()=>{
   const page=await call("GetMailFolderConversations",{Folder:folder,Label:$("mail-label").value||null,Search:args.Search||"",FromUtc:dateBound("mail-from"),BeforeUtc:dateBound("mail-before"),SkipRows:args.SkipRows,NumRows:args.NumRows});
   return {...page,HasMore:args.SkipRows+page.Items.length<page.Total};
   },items=>folder==="Drafts"?mailRows(items,true):mailRows(items,false),"No messages match. Compose an email or change the search.");
-  function mailRows(items,isDraft){return `<table class="ed-grid Grid ed-mail-list"><thead><tr><th class="ed-mail-people">${isDraft?"To":"People"}</th><th>Subject</th>${isDraft?"":'<th class="ed-mail-time">Last active</th>'}</tr></thead><tbody>${items.map(item=>{const href=isDraft?`#mail-draft/${item.DraftID}`:`#mail-thread/${item.ConversationID}`,people=isDraft?item.Content.To.join(", "):item.Participants,subject=isDraft?item.Content.Subject:item.Subject;return `<tr data-row-href="${href}"><td class="ed-mail-people"><span title="${escape(people)}">${escape(people|| (isDraft?"Draft":""))}</span></td><td><a href="${href}">${escape(subject||"No subject")}</a></td>${isDraft?"":`<td class="ed-mail-time" title="${escape(date(item.LatestMessageUtc))}">${escape(date(item.LatestMessageUtc,true))}</td>`}</tr>`;}).join("")}</tbody></table>`;}
+   function mailRows(items,isDraft){return `<table class="ed-grid Grid ed-mail-list"><thead><tr><th class="ed-mail-people">${isDraft?"To":"People"}</th><th>Subject</th>${isDraft?'<th class="ed-mail-state">Status</th>':'<th class="ed-mail-time">Last active</th>'}</tr></thead><tbody>${items.map(item=>{const href=isDraft?`#mail-draft/${item.DraftID}`:`#mail-thread/${item.ConversationID}`,people=isDraft?item.Content.To.join(", "):item.Participants,subject=isDraft?item.Content.Subject:item.Subject;return `<tr data-row-href="${href}"><td class="ed-mail-people"><span title="${escape(people)}">${escape(people|| (isDraft?"Draft":""))}</span></td><td><a href="${href}">${escape(subject||"No subject")}</a></td>${isDraft?`<td class="ed-mail-state">${status(item.State).outerHTML}</td>`:`<td class="ed-mail-time" title="${escape(date(item.LatestMessageUtc))}">${escape(date(item.LatestMessageUtc,true))}</td>`}</tr>`;}).join("")}</tbody></table>`;}
  list.extraKey=()=>[folder,$("mail-label").value,$("mail-from").value,$("mail-before").value];
  function table(head,rows){return `<table class="ed-grid Grid"><thead><tr>${head.map(value=>`<th>${escape(value)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;}
  function dateBound(id){const value=$(id).value;return value?new Date(value+"T00:00:00").toISOString():null;}
@@ -100,7 +100,7 @@ window.EmailMail=(()=>{
   $("mail-draft-subject").value=value.Content.Subject;$("mail-draft-text").value=value.Content.Text??"";baseline=$("mail-draft-text").value;
   $("mail-draft-from").textContent=account.Addresses.find(address=>address.MailboxAddressID===value.Content.MailboxAddressID)?.Address??account.Address;
   $("mail-draft-text").readOnly=value.Content.Html!==null;
-   $("mail-draft-title").textContent="New message";
+    $("mail-draft-title").textContent=value.State==="Editable"?"Edit draft":value.State+" draft";
   $("mail-draft-status").textContent=value.SubmissionID?"This draft has been submitted.":value.State==="Editable"?"Draft saved":"Draft closed";
   document.querySelectorAll("#mail-draft-form input,#mail-draft-form textarea").forEach(input=>input.disabled=value.State!=="Editable"||!!pending);
   renderDraftFiles();draftCommands();

@@ -122,8 +122,9 @@ window.EmailDispatchUi = (() => {
      show(body){if(!body?.HtmlDocument)return;token=body.ResizeToken;ready=false;textOnly=false;display();frame.style.height="600px";frame.srcdoc=body.HtmlDocument;frame.hidden=false;}
     };
    }
- const stateNames = {
-   // Delivery receipt and learning-step states shown on the evidence view (EmailDeliveryOwner, EmailDispatchLearning.Step).
+  const stateNames = {
+    Editable:["Editable","info"], Submitted:["Submitted","neutral"], Discarded:["Discarded","neutral"],
+    // Delivery receipt and learning-step states shown on the evidence view (EmailDeliveryOwner, EmailDispatchLearning.Step).
    Sending:["Sending","info"], WakeAlreadyRunning:["Already running · not woken again","neutral"], WakeFailed:["Wake failed","danger"], Done:["Done","success"], Started:["Not confirmed · checked again on retry","warning"],
    GuidedDispatchReady:["Dispatch requested — sending","info"],
    Dispatched:["Dispatched","success"], NotDispatched:["Not dispatched","warning"], DispatchReady:["Ready to dispatch","warning"], DispatchUncertain:["Dispatch uncertain · check delivery","danger"], DispatchRejected:["Dispatch rejected","danger"], DispatchNeedsReview:["Needs dispatch review","warning"], DispatchPriorEvidence:["Prior email found · held","neutral"], DispatchReviewed:["Reviewed · not dispatched","neutral"], DispatchNoAction:["No dispatch needed","neutral"],
