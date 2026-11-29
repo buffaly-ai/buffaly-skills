@@ -3658,6 +3658,128 @@
       "RelatedWikiSlugs": [],
       "Prerequisites": [],
       "PreservedFiles": []
+    },
+    {
+      "SkillName": "ExplainerVideo",
+      "Title": "Explainer Video",
+      "Description": "Buffaly skill package for Explainer Video.",
+      "Version": "0.1.0",
+      "PackageKind": "OpsAgentProtoScriptSkill",
+      "Phrases": [
+        "Explainer Video",
+        "ExplainerVideo"
+      ],
+      "Path": "skills/ExplainerVideo",
+      "Files": [
+        {
+          "Path": "index.pts",
+          "Sha256": "9471b7624860ff6f44e773dc163eecea3320c5be9869be732d78d302ffb72903"
+        },
+        {
+          "Path": "index.pts.lazy.json",
+          "Sha256": "0810699e60596e5377b12edec0881bf5dbeddac9206df586fbdf80e9fa8bf8b6"
+        },
+        {
+          "Path": "index.pts.md",
+          "Sha256": "e470b5508f174ba43918d0efbf486aa57acb9baf966f1a4d96174a60c131887a"
+        },
+        {
+          "Path": "Prompts/CreateExplainerVideo.prompt.md",
+          "Sha256": "276be6c77f3f8532c5d7a21ac327cdb87b2f8818d4fadbe0a5bbea75471f63d5"
+        },
+        {
+          "Path": "Prompts/DefineExplainerVideoLook.prompt.md",
+          "Sha256": "ef7acda3befd09b8793032185da6ab31a089494aba90226e57a11f8b236b621c"
+        },
+        {
+          "Path": "Prompts/NarrateExplainerVideo.prompt.md",
+          "Sha256": "a29b6d49e3e0fb60e7c9db288ed6767168594233a16d43a61c9f22e5f977ed4b"
+        },
+        {
+          "Path": "Prompts/QualityCheckExplainerVideo.prompt.md",
+          "Sha256": "5aa019ad1aff84b5287d20c777637cebdcf6c0d9ff64baccbcc686a1c96e9d50"
+        },
+        {
+          "Path": "SKILL.md",
+          "Sha256": "9064109daa4cbf3afbeb83eddb75b7e777482b767e78cbe2836cc2caba36ffe7"
+        },
+        {
+          "Path": "starter/.gitignore",
+          "Sha256": "9ae8e02462ff393bb40e787f0a65e79d241ed4f74b32cc57c64acb4ac18fa3fc"
+        },
+        {
+          "Path": "starter/film/film.html",
+          "Sha256": "71733265c46e8a6da4a8557bce9a18955d08e7f33e7e0404b709bde9d6a862b5"
+        },
+        {
+          "Path": "starter/film/film.js",
+          "Sha256": "4ef18662a9e1d7050fdd89021acdd696a5f6f14dc2628b5337d8f5ae09944cbd"
+        },
+        {
+          "Path": "starter/look/LOOK.md",
+          "Sha256": "0a1f20d9d6489a5ce6f5f055a1dcf73880cbb5647cbbeb7e6c650ce5bec36f5b"
+        },
+        {
+          "Path": "starter/narration/plan.json",
+          "Sha256": "5b3c8e3f5185889151990985c7f7cfede20e0a758c5dc4fd8d1b689e56e5114f"
+        },
+        {
+          "Path": "starter/narration/voice/b1.mp3",
+          "Sha256": "cca89c5ea8a03084dd79aa9e2317aec80c86f4e5e8f32b07949456845cdc9358"
+        },
+        {
+          "Path": "starter/narration/voice/b2.mp3",
+          "Sha256": "b56d07f2c380b84a9722b26cbd441f445e398cb647d9055e1464e878a63bfabf"
+        },
+        {
+          "Path": "starter/narration/voice/b3.mp3",
+          "Sha256": "92cdba675ef9d0c1ea534620e384c194312b2b6a37377939845841fd4cecc58d"
+        },
+        {
+          "Path": "starter/package.json",
+          "Sha256": "0b546ad9c4c8fa00d00d282c6036dce446f35b2b6b832cebeedb336e899a4127"
+        },
+        {
+          "Path": "starter/README.md",
+          "Sha256": "5aebcd99cc5d6d458e101c9487846bb58ba41e42aef319dc9dfdb426963a2aa9"
+        },
+        {
+          "Path": "starter/stills/1-hook.html",
+          "Sha256": "641b9984eeecb30318a9235bc3c038f1557d4fcc2401ea25b7405b3cb02d5dbe"
+        },
+        {
+          "Path": "starter/stills/2-point.html",
+          "Sha256": "8eef07988b57d81293cb1cc5b1f6a5d97d7f40bfe58421f59d17787fc4691199"
+        },
+        {
+          "Path": "starter/stills/3-close.html",
+          "Sha256": "b2493df67faeb20c8449efb6a1c60924ff22388e9d38994178d84db72f119b66"
+        },
+        {
+          "Path": "starter/stills/theme.css",
+          "Sha256": "cf508989ac9e52bbb1faa701744e799674d309158ce7c6f1c33965e28e61b284"
+        },
+        {
+          "Path": "starter/tools/capture.mjs",
+          "Sha256": "667e864d20a7bc1ad52c3df663600246c5cd671ff364a262aeed7ccbab2b3b97"
+        },
+        {
+          "Path": "starter/tools/env.mjs",
+          "Sha256": "fbd2869dd5878ce3aa1ff625ba5a2efb1e7fcd33999c5183df1e10e7571317f5"
+        },
+        {
+          "Path": "starter/tools/mix-narration.ps1",
+          "Sha256": "657eca8643d8753b23d17f73226d0369928ca0eca237f6220c6efde8038395e0"
+        },
+        {
+          "Path": "starter/tools/shoot.mjs",
+          "Sha256": "b31749bfd86e4a8255069b98993e4487b80297fd9ffff7c4292103a39cd56992"
+        }
+      ],
+      "EntryPoint": "index.pts",
+      "RelatedWikiSlugs": [],
+      "Prerequisites": [],
+      "PreservedFiles": []
     }
   ]
 }
