@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-11-29 — Route the same draft editor as an inline native reply
+Added mail-reply to the existing native-route allowlist so EmailMail.route can mount its ordinary versioned draft below the permanent reader. No second composer, endpoint, auth evaluator, Review behavior or send/recovery path. The initial new quick-reply regression timed out because this allowlist omitted the new route; the correction is covered by final focused Release 27/27, zero skipped, plus four JS syntax checks. Real managed CDP on the worker-free disposable fixture opens #mail-reply/247/43 and reads the actual persisted draft with SourceMessageID247, correct recipient, saved text and SubmissionID null. No real send or installed/production activation.
+
 ## 2026-11-29 - Review P1 on 9112576: Evidence shows human facts only
 The previous correction replaced raw JSON with Inputs tables, but those tables still exposed machine data: HistoryId, AccountKey, observation/work/message/turn keys, decision revision, raw rule node and path, processor codes, prototype names, server tokens and `Type: message` exception text. This violates UI-STD-01 Principle 4 and Principle 13.
 

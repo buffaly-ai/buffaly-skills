@@ -668,6 +668,96 @@
 					"IsEnum":"false"
 				},
 				{
+					"Name":"Folder",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Label",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Search",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"FromUtc",
+					"IsNullable":"true",
+					"Type":"DateTime",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"BeforeUtc",
+					"IsNullable":"true",
+					"Type":"DateTime",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"SkipRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"UnreadOnly",
+					"IsNullable":"false",
+					"Type":"Boolean",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetMailFolderOverview",
+			"UrlName":"",
+			"KebabName":"get-mail-folder-overview",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"ConversationPage"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetMailFolderUnreadCounts",
+			"UrlName":"",
+			"KebabName":"get-mail-folder-unread-counts",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"true",
+			"IsStatic":"true",
+			"ReturnType":"FolderUnreadView"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
 					"Name":"MessageID",
 					"IsNullable":"false",
 					"Type":"Int32",
@@ -706,6 +796,37 @@
 			"IsReturnTypeArray":"false",
 			"IsStatic":"true",
 			"ReturnType":"MessageView"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Search",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetMailRecipientSuggestions",
+			"UrlName":"",
+			"KebabName":"get-mail-recipient-suggestions",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"true",
+			"IsStatic":"true",
+			"ReturnType":"String"
 		},
 		{
 			"Parameters":[{

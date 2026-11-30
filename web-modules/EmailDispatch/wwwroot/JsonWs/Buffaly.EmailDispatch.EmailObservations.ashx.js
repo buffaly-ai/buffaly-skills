@@ -3,6 +3,7 @@
 var EmailObservationsValidatorsFields = {
 	
 		PrototypeName : {Validators : [Validators.String], InvalidMessage: "Invalid PrototypeName. " + ValidatorDescriptions.Length(1, 255) },
+		UnreadOnly : {Validators : [Validators.Boolean], InvalidMessage: "Invalid UnreadOnly. " + ValidatorDescriptions.Boolean() },
 		DraftVersion : {Validators : [Validators.String], InvalidMessage: "Invalid DraftVersion. " + ValidatorDescriptions.Length(1, 255) },
 		ThreadId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
 		Outcome : {Validators : [Validators.String], InvalidMessage: "Invalid Outcome. " + ValidatorDescriptions.Length(1, 255) },
@@ -749,6 +750,72 @@ class EmailObservationsService {
         );
     }
 
+    GetMailFolderOverview(AccountKey, Folder, Label, Search, FromUtc, BeforeUtc, SkipRows, NumRows, UnreadOnly, Callback) {
+        return this.GetMailFolderOverviewObject({ AccountKey:AccountKey,Folder:Folder,Label:Label,Search:Search,FromUtc:FromUtc,BeforeUtc:BeforeUtc,SkipRows:SkipRows,NumRows:NumRows,UnreadOnly:UnreadOnly }, Callback);
+    }
+
+    GetMailFolderOverviewObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailFolderOverview, this.GetMailFolderOverview.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-folder-overview";
+        return this._invoke(
+            pageUrl,
+            "GetMailFolderOverview",
+            { AccountKey: oObject.AccountKey,Folder: oObject.Folder,Label: oObject.Label,Search: oObject.Search,FromUtc: oObject.FromUtc,BeforeUtc: oObject.BeforeUtc,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows,UnreadOnly: oObject.UnreadOnly },
+            this.GetMailFolderOverview,
+            Callback
+        );
+    }
+
+    async GetMailFolderOverviewAsync(AccountKey,Folder,Label,Search,FromUtc,BeforeUtc,SkipRows,NumRows,UnreadOnly) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFolderOverview,
+            [ AccountKey,Folder,Label,Search,FromUtc,BeforeUtc,SkipRows,NumRows,UnreadOnly ]
+        );
+    }
+
+    async GetMailFolderOverviewObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFolderOverviewObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailFolderUnreadCounts(AccountKey, Callback) {
+        return this.GetMailFolderUnreadCountsObject({ AccountKey:AccountKey }, Callback);
+    }
+
+    GetMailFolderUnreadCountsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailFolderUnreadCounts, this.GetMailFolderUnreadCounts.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-folder-unread-counts";
+        return this._invoke(
+            pageUrl,
+            "GetMailFolderUnreadCounts",
+            { AccountKey: oObject.AccountKey },
+            this.GetMailFolderUnreadCounts,
+            Callback
+        );
+    }
+
+    async GetMailFolderUnreadCountsAsync(AccountKey) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFolderUnreadCounts,
+            [ AccountKey ]
+        );
+    }
+
+    async GetMailFolderUnreadCountsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailFolderUnreadCountsObject,
+            [ oObject ]
+        );
+    }
+
     GetMailFormattedBody(AccountKey, MessageID, Callback) {
         return this.GetMailFormattedBodyObject({ AccountKey:AccountKey,MessageID:MessageID }, Callback);
     }
@@ -811,6 +878,39 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.GetMailMessageObject,
+            [ oObject ]
+        );
+    }
+
+    GetMailRecipientSuggestions(AccountKey, Search, NumRows, Callback) {
+        return this.GetMailRecipientSuggestionsObject({ AccountKey:AccountKey,Search:Search,NumRows:NumRows }, Callback);
+    }
+
+    GetMailRecipientSuggestionsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetMailRecipientSuggestions, this.GetMailRecipientSuggestions.onValidationError);
+
+        var pageUrl = this.Url + "/get-mail-recipient-suggestions";
+        return this._invoke(
+            pageUrl,
+            "GetMailRecipientSuggestions",
+            { AccountKey: oObject.AccountKey,Search: oObject.Search,NumRows: oObject.NumRows },
+            this.GetMailRecipientSuggestions,
+            Callback
+        );
+    }
+
+    async GetMailRecipientSuggestionsAsync(AccountKey,Search,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailRecipientSuggestions,
+            [ AccountKey,Search,NumRows ]
+        );
+    }
+
+    async GetMailRecipientSuggestionsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailRecipientSuggestionsObject,
             [ oObject ]
         );
     }
@@ -1430,6 +1530,22 @@ var EmailObservationsValidators = {
             NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
     },
 
+    GetMailFolderOverview : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Folder : {Validators: [Validators.Text], InvalidMessage: "Invalid Folder"} ,
+            Label : {Validators: [Validators.Text], InvalidMessage: "Invalid Label"} ,
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            FromUtc : {Validators: [Validators.Date], InvalidMessage: "Invalid FromUtc"} ,
+            BeforeUtc : {Validators: [Validators.Date], InvalidMessage: "Invalid BeforeUtc"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} ,
+            UnreadOnly : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid UnreadOnly"} 
+    },
+
+    GetMailFolderUnreadCounts : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} 
+    },
+
     GetMailFormattedBody : {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             MessageID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid MessageID"} 
@@ -1438,6 +1554,12 @@ var EmailObservationsValidators = {
     GetMailMessage : {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             MessageID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid MessageID"} 
+    },
+
+    GetMailRecipientSuggestions : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
     },
 
     GetMailSubmission : {

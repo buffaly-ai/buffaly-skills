@@ -379,7 +379,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     emailHash=null;conversationThread=null;EmailConversations.cancel();EmailMail.cancel();++bodyRequest;
   for(const open of document.querySelectorAll("dialog[open]")) open.close();
   const [name,id,part]=location.hash.slice(1).split("/");
-    if(["mail","mail-thread","mail-message","mail-draft","mail-file"].includes(name)) await EmailMail.route(show);
+    if(["mail","mail-thread","mail-message","mail-draft","mail-reply","mail-file"].includes(name)) await EmailMail.route(show);
     else if(["conversations","thread","message"].includes(name)) await EmailConversations.route(show,openEmail);
     else if(name==="email"&&id){
      const key=decodeURIComponent(id),saved=history.state?.emailReview;

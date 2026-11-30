@@ -226,11 +226,12 @@ window.EmailDispatchUi = (() => {
    // Opt-in page selection, owned beside paging so no view copies checkbox or lifecycle handling.
     class GridSelection {
      constructor(grid,commands,key,label,actionLabel,action,icon=""){
-      this.grid=grid;this.key=key;this.label=label;this.selected=new Map();this.running=false;this.loading=true;this.retain=false;
+      this.grid=grid;this.key=key;this.label=label;this.selected=new Map();this.running=false;this.loading=true;this.retain=false;this.retained=new Set();
       this.commands=commands;this.actions=[];this.count=text("span","","ed-page-range");commands.append(this.count);this.command=this.addAction(actionLabel,action,icon,true);
+      this.clearCommand=button("Clear selection",()=>this.clear(),false,"fa-times");commands.append(this.clearCommand);
      const before=grid.OnBeforeRefresh,complete=grid.OnComplete,busy=grid.busy.bind(grid);
      grid.busy=value=>{busy(value);this.loading=value;this.update();};
-     grid.OnBeforeRefresh=()=>{if(!this.retain)this.selected.clear();this.retain=false;before();this.update();};
+      grid.OnBeforeRefresh=()=>{if(!this.retain){this.selected.clear();this.retained.clear();}this.retain=false;before();this.update();};
      grid.OnComplete=()=>{complete();this.render();};
       this.update();
      }
@@ -238,10 +239,11 @@ window.EmailDispatchUi = (() => {
       if(primary)for(const command of this.actions){command.classList.remove("btn-primary");command.classList.add("btn-outline-secondary");}
       const command=button(label,()=>this.execute(action),primary,icon);this.actions.push(command);this.commands.append(command);this.update();return command;
      }
-      clear(){this.selected.clear();document.getElementById(this.grid.ContentControlID).querySelectorAll("input[data-grid-select]").forEach(input=>input.checked=false);this.update();}
+      clear(){this.selected.clear();this.retained.clear();document.getElementById(this.grid.ContentControlID).querySelectorAll("input[data-grid-select]").forEach(input=>input.checked=false);this.update();}
      update(){
       this.count.textContent=this.selected.size?`${this.selected.size} selected`:"";
-      for(const command of this.actions){command.hidden=!this.selected.size;command.disabled=this.running||this.loading;}
+       for(const command of this.actions){command.hidden=!this.selected.size||!!this.isAvailable&&!this.isAvailable(command);command.disabled=this.running||this.loading;}
+       if(this.clearCommand){this.clearCommand.hidden=!this.selected.size;this.clearCommand.disabled=this.running||this.loading;}
      const host=document.getElementById(this.grid.ContentControlID);
      host.inert=this.running||this.loading;document.getElementById(this.grid.PagingControlID).inert=this.running||this.loading;
      const search=document.getElementById(this.grid.SearchControlID)?.closest("form");if(search)search.inert=this.running;
@@ -250,7 +252,9 @@ window.EmailDispatchUi = (() => {
      if(all){const count=this.grid.page.Items.filter(item=>this.selected.has(this.key(item))).length;all.checked=count>0&&count===this.grid.page.Items.length;all.indeterminate=count>0&&!all.checked;all.disabled=this.running||this.loading;}
     }
     render(){
-     const ids=new Set(this.grid.page.Items.map(item=>this.key(item)));for(const id of this.selected.keys())if(!ids.has(id))this.selected.delete(id);
+     // A failed owning command may move a row outside this page. Only explicitly retained failures survive.
+     const ids=new Set(this.grid.page.Items.map(item=>this.key(item)));for(const id of this.selected.keys())if(!ids.has(id)&&!this.retained.has(id))this.selected.delete(id);
+     for(const item of this.grid.page.Items)if(this.selected.has(this.key(item)))this.selected.set(this.key(item),item);
       const host=document.getElementById(this.grid.ContentControlID),table=host.querySelector("table");if(!table){this.update();return;}
       host.querySelectorAll(".ed-pick-cell[data-selection-cell]").forEach(cell=>cell.remove());
       const checkbox=(name)=>{const input=document.createElement("input");input.type="checkbox";input.setAttribute("aria-label",name);return input;};
@@ -262,7 +266,7 @@ window.EmailDispatchUi = (() => {
      this.update();
     }
     async execute(action){if(this.running||this.loading||!this.selected.size)return;this.running=true;this.update();try{await action([...this.selected.values()],this);}finally{this.running=false;this.update();}}
-    refresh(){this.retain=true;this.grid.Refresh(true);}
+    refresh(failedKeys=[]){this.retained=new Set(failedKeys.filter(id=>this.selected.has(id)));this.retain=true;this.grid.Refresh(true);}
    }
      // Single-record command selection shares the same grid targets and refresh ownership.
      class SingleGridSelection {

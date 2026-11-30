@@ -3,6 +3,20 @@
    or button styles. The look is a mail client: a light application canvas, one white rounded task surface, pill search,
    dense borderless list rows, pill commands and round icon commands. No product branding. */
 
+/* Shared compose controls: safe rich editor, recipient chips and attachment preview. */
+.ed-rich-editor{min-width:0}
+.ed-format-commands{margin:.5rem 1.25rem;align-items:center}
+.ed-format-commands>.ed-actions{margin:0;width:100%}
+.ed-format-commands .form-control{max-width:18rem}
+.ed-format-commands label{margin:0}
+.ed-rich-editor [contenteditable]{white-space:pre-wrap;overflow-wrap:anywhere}
+.ed-rich-editor img,.ed-attachment-preview{max-width:100%;height:auto;display:block}
+.ed-recipient-control{min-width:0;flex:1}
+.ed-recipient-chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.ed-recipient-chip{display:inline-flex;align-items:center;gap:.25rem;max-width:100%;border-radius:var(--ed-pill);background:var(--ed-field);padding:.1rem .5rem;overflow-wrap:anywhere}
+.ed-recipient-chip .btn{flex-shrink:0}
+.ed-view.ed-compose.ed-inline-compose{box-shadow:none;border:0;border-radius:0;margin-top:1rem}
+
 /* 1. Tokens: one palette and one text scale. */
 :root{
  --ed-text:#1f1f1f;--ed-text-2:#444746;--ed-muted:#5f6368;
@@ -239,6 +253,9 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-mail-list td{padding:.625rem .75rem}
 .ed-mail-people>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .ed-mail-list a{font-weight:400}
+.ed-mail-list .ed-mail-unread a,.ed-mail-list .ed-mail-unread .ed-mail-people>span{font-weight:700}
+.ed-mail-snippet{color:var(--ed-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40rem}
+.ed-unread-count{margin-left:auto;font-weight:700}
 .ed-mail-list td.ed-mail-time{color:var(--ed-text-2);font-size:var(--ed-text-sm);white-space:nowrap}
 /* Compose owns its one raised sheet, not a second card inside the workspace surface. */
 .ed-workspace-content:has(>.ed-compose:not([hidden])){padding:0;background:transparent}
