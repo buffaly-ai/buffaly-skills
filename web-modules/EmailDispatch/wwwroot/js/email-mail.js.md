@@ -1,5 +1,10 @@
 # email-mail.js history
 
+## 2026-11-30 — Reject unread-query changes while bulk work or refresh is pending
+The ebde38d review P2 is valid: unreadButton was outside GridSelection.actions, while its button wrapper checked commandBusy rather than selection.running. list.reset could clear selected/retained before the failed-key refresh. Register the visible unread toggle with GridSelection.addBusyControl and guard its handler against running/loading, including dispatched clicks. No new bulk flag, query shape, backend/state writer, filter semantics or selection-retention policy. After the command and refresh, the existing unread toggle works normally.
+
+Source-session F1 requires failed conversations to remain selected; full UI-STD-01 and UseCases guidance were checked rather than treating review coverage gaps as findings. Two new cases (initial UnreadOnly false/true) reproduce the original loss, then prove disabled pointer input, guarded dispatched input, unchanged applied filter and exactly one post-bulk refresh; only the partially failed thread remains selected and retry touches only that thread. Final isolated Release42/42, zero failures/skips,55seconds; both changed JS syntax checks and whitespace validation pass. Actual-source headless screenshots with controlled transport show the pending lock and checked failed thread. Current tests/compiled dependencies are isolated from the parallel Google/startup owner; no real mailbox mutation, package publication or installed activation.
+
 ## 2026-11-29 — Review P2: preserve the submitted query and failed bulk identities
 Confirmed the review against commits 08bbc0c/3b4826e, task-six-mail-client-features.md F1 and UI-STD-01 Rule 7.4. The original bulk regression kept returning both rows regardless of saved labels and therefore missed the defect. The label field was reread on bulk refresh, and shared rendering then pruned failures outside that new query. Historical selection was page-bound; F1 specifically requires failed native conversations to remain retryable, so this correction adds explicit failure retention rather than silently making every selection cross-page.
 

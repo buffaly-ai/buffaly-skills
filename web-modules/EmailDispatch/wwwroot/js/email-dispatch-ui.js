@@ -227,7 +227,7 @@ window.EmailDispatchUi = (() => {
     class GridSelection {
      constructor(grid,commands,key,label,actionLabel,action,icon=""){
       this.grid=grid;this.key=key;this.label=label;this.selected=new Map();this.running=false;this.loading=true;this.retain=false;this.retained=new Set();
-      this.commands=commands;this.actions=[];this.count=text("span","","ed-page-range");commands.append(this.count);this.command=this.addAction(actionLabel,action,icon,true);
+      this.commands=commands;this.actions=[];this.busyControls=[];this.count=text("span","","ed-page-range");commands.append(this.count);this.command=this.addAction(actionLabel,action,icon,true);
       this.clearCommand=button("Clear selection",()=>this.clear(),false,"fa-times");commands.append(this.clearCommand);
      const before=grid.OnBeforeRefresh,complete=grid.OnComplete,busy=grid.busy.bind(grid);
      grid.busy=value=>{busy(value);this.loading=value;this.update();};
@@ -239,10 +239,13 @@ window.EmailDispatchUi = (() => {
       if(primary)for(const command of this.actions){command.classList.remove("btn-primary");command.classList.add("btn-outline-secondary");}
       const command=button(label,()=>this.execute(action),primary,icon);this.actions.push(command);this.commands.append(command);this.update();return command;
      }
+      // Query controls stay visible without a selection but share the owning grid/action busy lock.
+      addBusyControl(control){this.busyControls.push(control);this.update();return control;}
       clear(){this.selected.clear();this.retained.clear();document.getElementById(this.grid.ContentControlID).querySelectorAll("input[data-grid-select]").forEach(input=>input.checked=false);this.update();}
      update(){
       this.count.textContent=this.selected.size?`${this.selected.size} selected`:"";
        for(const command of this.actions){command.hidden=!this.selected.size||!!this.isAvailable&&!this.isAvailable(command);command.disabled=this.running||this.loading;}
+       for(const control of this.busyControls)control.disabled=this.running||this.loading;
        if(this.clearCommand){this.clearCommand.hidden=!this.selected.size;this.clearCommand.disabled=this.running||this.loading;}
      const host=document.getElementById(this.grid.ContentControlID);
      host.inert=this.running||this.loading;document.getElementById(this.grid.PagingControlID).inert=this.running||this.loading;

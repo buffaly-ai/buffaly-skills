@@ -73,7 +73,8 @@ window.EmailMail=(()=>{
   async function ensureAccount(){if(EmailDispatchAccounts.current?.Provider!=="IF.Mail"||!EmailDispatchAccounts.current?.Connected)throw new UserError("Choose a connected IF.Mail account in Accounts.");if(!account)account=await call("GetMailAccount");return account;}
   function listCommands(){const host=$("mail-commands");host.replaceChildren();if(account.CanDraft)host.append(button("Compose",()=>create("New"),true,"fa-plus"));}
    const bulkHost=document.createElement("div");bulkHost.className="ed-actions";bulkHost.id="mail-bulk-commands";document.getElementById("view-mail").querySelector(".ed-heading").append(bulkHost);
-    const unreadButton=button("Unread only",()=>{appliedFilters={...appliedFilters,UnreadOnly:!appliedFilters.UnreadOnly};unreadButton.setAttribute("aria-pressed",String(appliedFilters.UnreadOnly));unreadButton.classList.toggle("active",appliedFilters.UnreadOnly);list.reset();},false,"fa-envelope");
+    // GridSelection owns this query control's lock through both bulk work and the asynchronous list refresh.
+    const unreadButton=button("Unread only",()=>{if(selection.running||selection.loading)return;appliedFilters={...appliedFilters,UnreadOnly:!appliedFilters.UnreadOnly};unreadButton.setAttribute("aria-pressed",String(appliedFilters.UnreadOnly));unreadButton.classList.toggle("active",appliedFilters.UnreadOnly);list.reset();},false,"fa-envelope",false);
    unreadButton.setAttribute("aria-pressed","false");bulkHost.append(unreadButton);
    let countsGeneration=0;
    async function refreshCounts(){const generation=++countsGeneration;const counts=await call("GetMailFolderUnreadCounts");if(generation!==countsGeneration)return;for(const count of counts){const anchor=document.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;}}
@@ -98,6 +99,7 @@ window.EmailMail=(()=>{
      await refreshCounts();
   }
   const selection=new EmailDispatchUi.GridSelection(list,bulkHost,item=>item.ConversationID,item=>item.Subject||"No subject","Archive",(items,control)=>bulk(items,control,{IsArchived:true}),"fa-archive");
+    selection.addBusyControl(unreadButton);
   const bulkFolders=new Map([[selection.command,["Inbox","Sent","All"]]]);
   [["Mark read",{IsRead:true},"fa-envelope-open",null],["Mark unread",{IsRead:false},"fa-envelope",null],["Move to trash",{IsTrashed:true},"fa-trash",["Inbox","Sent","Spam","Archive","All"]],["Restore",{IsTrashed:false},"fa-undo",["Trash"]],["Mark spam",{IsSpam:true},"fa-ban",["Inbox","Sent","Archive","All"]],["Not spam",{IsSpam:false},"fa-inbox",["Spam"]],["Move to inbox",{IsArchived:false},"fa-inbox",["Archive"]]].forEach(([label,changes,icon,folders])=>bulkFolders.set(selection.addAction(label,(items,control)=>bulk(items,control,changes),icon),folders));
   selection.isAvailable=control=>folder!=="Drafts"&&(!bulkFolders.get(control)||bulkFolders.get(control).includes(folder));

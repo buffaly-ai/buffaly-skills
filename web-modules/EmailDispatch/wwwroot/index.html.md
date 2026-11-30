@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-11-30 — Matching cache identities for unread/bulk busy locking
+Advance only shared email-dispatch-ui.js0.5.6 to0.5.7 and native email-mail.js0.4.3 to0.4.4. Future publication must load the shared addBusyControl owner and native caller together; other scripts, layout, generated clients and account/backend configuration remain unchanged. Final isolated Release42/42,zero failures/skips,55seconds loads this current shell and exact changed source scripts over the pinned canonical static foundation. Both source JS syntax checks and git diff --check pass. Two delayed-write regressions fail before the source fix and pass afterward with failed-only retry retained. No package publication, installation or service activation is part of this review correction.
+
 ## 2026-11-30 — Cache keys for the bulk selection review correction
 Advances shared email-dispatch-ui.js0.5.5 to0.5.6 and native email-mail.js0.4.1 to0.4.2 together, so future source publication does not pair the failed-key retention caller with stale shared selection code. No markup, generated client, styling, account, backend or installed-package change. The actual source correction and eight new filtered/shifted/shared regression cases are documented in their own companions. Focused Release38/38 passes with zero failures/skips; screenshots demonstrate partial label and genuinely off-page retained failure using controlled transport. Browser activation in the ordinary installed application is not part of this review fix.
 
