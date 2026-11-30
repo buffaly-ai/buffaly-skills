@@ -1,5 +1,8 @@
 # Email Dispatch shared visual owner
 
+## 2026-11-30 — compact state-and-action row groups
+Adds shared ed-row-state wrapping alignment and ed-row-actions geometry so applicable inline controls sit beside the status without adding a column. Existing compact icon buttons supply targets/icons; the primary variant uses the existing accent palette. Navigation remains a link and only its alignment/target is specified. No page stylesheet, font size, new icon library, status vocabulary or backend behavior. Desktop/tablet/390 source screenshots inspected; three actual fixture inline cases and existing shared-control/selection/mailbox/reader checks pass within final33/33, zero skips. The initial expanded run's obsolete accelerated account mock timed out separately and is not counted green. Source JS checks and Release build pass. Installed visuals are verified after normal package activation, not claimed by these source screenshots.
+
 ## 2026-11-29 — Inline reply cascade correction
 Real managed-browser readback found the earlier two-class inline rule lost to the later .ed-view.ed-compose rule, retaining a nested compose sheet. Give the existing inline variant the full three-class selector; no new visual language or layout. Focused EverydayMailTests now asserts no shadow and zero corner radius for the mounted reply and passes 5/5, zero failures/skips. The earlier 27/27 whole focused result remains valid for behavior but did not catch this computed-style defect. Refreshing only client-owned fixture static assets and recapturing the reply is required; no installed-package or production activation.
 

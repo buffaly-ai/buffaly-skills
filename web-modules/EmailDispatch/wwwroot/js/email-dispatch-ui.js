@@ -227,7 +227,7 @@ window.EmailDispatchUi = (() => {
     class GridSelection {
      constructor(grid,commands,key,label,actionLabel,action,icon=""){
       this.grid=grid;this.key=key;this.label=label;this.selected=new Map();this.running=false;this.loading=true;this.retain=false;this.retained=new Set();
-      this.commands=commands;this.actions=[];this.busyControls=[];this.count=text("span","","ed-page-range");commands.append(this.count);this.command=this.addAction(actionLabel,action,icon,true);
+       this.commands=commands;this.actions=[];this.handlers=new Map();this.busyControls=[];this.count=text("span","","ed-page-range");commands.append(this.count);this.command=this.addAction(actionLabel,action,icon,true);
       this.clearCommand=button("Clear selection",()=>this.clear(),false,"fa-times");commands.append(this.clearCommand);
      const before=grid.OnBeforeRefresh,complete=grid.OnComplete,busy=grid.busy.bind(grid);
      grid.busy=value=>{busy(value);this.loading=value;this.update();};
@@ -237,7 +237,7 @@ window.EmailDispatchUi = (() => {
      }
      addAction(label,action,icon="",primary=false){
       if(primary)for(const command of this.actions){command.classList.remove("btn-primary");command.classList.add("btn-outline-secondary");}
-      const command=button(label,()=>this.execute(action),primary,icon);this.actions.push(command);this.commands.append(command);this.update();return command;
+       const command=button(label,()=>this.execute(action),primary,icon);this.actions.push(command);this.handlers.set(command,action);this.commands.append(command);this.update();return command;
      }
       // Query controls stay visible without a selection but share the owning grid/action busy lock.
       addBusyControl(control){this.busyControls.push(control);this.update();return control;}
@@ -268,7 +268,9 @@ window.EmailDispatchUi = (() => {
        [...table.tBodies[0].rows].forEach((row,index)=>{const item=this.grid.page.Items[index],id=this.key(item),cell=document.createElement("td"),input=checkbox("Select "+this.label(item));cell.className="ed-pick-cell";cell.dataset.selectionCell="";input.dataset.gridSelect=id;input.checked=this.selected.has(id);input.addEventListener("change",()=>{if(input.checked)this.selected.set(id,item);else this.selected.delete(id);this.update();});cell.append(target(input));row.prepend(cell);});
      this.update();
     }
-    async execute(action){if(this.running||this.loading||!this.selected.size)return;this.running=true;this.update();try{await action([...this.selected.values()],this);}finally{this.running=false;this.update();}}
+     // Inline commands reuse the registered operation and busy lock without selecting the row first.
+     executeCommand(command,items){return this.execute(this.handlers.get(command),items);}
+     async execute(action,items=[...this.selected.values()]){if(this.running||this.loading||!items.length)return;this.running=true;this.update();try{await action(items,this);}finally{this.running=false;this.update();}}
     refresh(failedKeys=[]){this.retained=new Set(failedKeys.filter(id=>this.selected.has(id)));this.retain=true;this.grid.Refresh(true);}
    }
      // Single-record command selection shares the same grid targets and refresh ownership.
@@ -301,7 +303,7 @@ window.EmailDispatchUi = (() => {
        if(!item.ThreadId)throw new Error("Missing conversation identity.");
        if(!threads.has(item.ThreadId)){await request(EmailObservations,"ArchiveConversation",{AccountKey:accountKey,ThreadId:item.ThreadId});threads.add(item.ThreadId);}
        await afterArchive(item);control.selected.delete(key(item));archived++;
-      }catch(error){failed.push(item.Subject||"No subject");console.error("Email archive failed",error);}}
+       }catch(error){control.selected.set(key(item),item);failed.push(item.Subject||"No subject");console.error("Email archive failed",error);}}
       invalidate();grid.invalidate();
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");

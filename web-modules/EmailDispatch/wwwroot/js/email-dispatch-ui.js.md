@@ -1,5 +1,10 @@
 # email-dispatch-ui.js - shared controls
 
+## 2026-11-30 — reuse registered selection operations for inline commands
+GridSelection records each existing command's callback in handlers. executeCommand(command,items) invokes that same operation with an explicit item snapshot; execute defaults to selected rows for unchanged bulk callers. One running/loading lock still owns the grid, search, selection, registered controls and pager; inline execution does not first select or substitute another row. archiveSelection now adds caught failures to the existing selected-failure retry path, including failures that began as inline actions. Success still removes only the acted-on item and preserves other selections. No duplicate archive, provider, paging, transport or lifecycle implementation.
+
+Validation: full Release build succeeds; final focused33/33, zero skipped, covers new real fixture inline Analyze/local archive and preservation of another selection, all three tablet bulk cases, EverydayMail retention/busy/partial failures, mailbox isolation, reader and real installed polling. Both source JS syntax checks pass. One obsolete accelerated account-mock fixture failed in the initial34-case selection and is excluded, not hidden as green. Remote archive for the synthetic inline thread is intercepted; no live Gmail mutation, business send or model judgment is claimed. Package activation is recorded separately in the source-session inline-review-actions report.
+
 ## 2026-11-30 — Lock registered query controls during selection work
 Confirmed the unread-toggle P2 against the current controller, F1 partial-failure requirement and UI-STD-01 Rules 1/7.4/8. GridSelection now owns an opt-in busyControls collection through addBusyControl(control). update disables those visible query controls while either running or loading, without making them selection-dependent actions. Existing action availability, selected/retained identity handling, ordinary reset/pruning and sibling callers are unchanged. The native unread toggle registers here rather than inventing a page-local bulk flag.
 

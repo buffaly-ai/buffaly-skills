@@ -135,6 +135,8 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 .btn.ed-icon-button{width:2.5rem;min-width:2.5rem;height:2.5rem;min-height:2.5rem;padding:0;border-radius:50%;border-color:transparent;background-color:transparent;color:var(--ed-text-2)}
 .btn.ed-icon-button:hover,.btn.ed-icon-button:focus{background-color:rgba(68,71,70,.08);border-color:transparent;color:var(--ed-text);box-shadow:none}
 .btn.ed-icon-button>.fas{margin:0}
+.btn.ed-icon-button.btn-primary{background:var(--ed-accent-soft);color:var(--ed-accent)}
+.btn.ed-icon-button.btn-primary:hover,.btn.ed-icon-button.btn-primary:focus{background:var(--ed-selected);color:var(--ed-accent-hover)}
 .ed-sync-tools{display:flex;align-items:center;gap:.5rem}
 
 /* 7. One status vocabulary: small tonal labels with a color dot. */
@@ -157,6 +159,10 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 .ed-grid a[aria-current=true]{color:var(--ed-accent-ink);font-weight:700}
 .ed-grid tbody tr:has(a[aria-current=true]){background:var(--ed-accent-soft)}
 .ed-grid .ed-sender-cell{width:23%}.ed-grid .ed-state-cell{width:22%}.ed-grid .ed-rule-name{width:34%}.ed-grid .ed-rule-state{width:16%}
+/* State and its applicable commands stay together; narrow cells wrap the group without clipping a target. */
+.ed-row-state{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem}
+.ed-row-actions{display:inline-flex;align-items:center;gap:.125rem;flex-shrink:0}
+.ed-grid .ed-row-actions a{display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;min-height:2.5rem;color:var(--ed-accent)}
 /* Time cells (Received, Last active) wrap on purpose: the grid is table-layout:fixed, so a nowrap "date · age" wider than its
    column spilled under the Status pill and was hidden, even at 1440px. */
 .ed-grid .ed-time-cell{width:16%}

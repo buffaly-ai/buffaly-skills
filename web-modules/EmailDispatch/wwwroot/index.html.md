@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-11-30 — coherent inline Review control asset keys
+Advances shared CSS0.7.9, shared controls0.5.8 and Review controller0.6.7 together for state-dependent Analyze/Archive/destination shortcuts at the existing row status. No layout markup, generated client, account/provider or dialog contract changes. Matt's request authorizes these row controls while existing bulk actions remain. Full Release build and JS syntax checks pass; final focused source/browser suite33/33 passes, zero skips. The initial34-case run's obsolete accelerated account-mock timeout remains disclosed separately; not a full-suite-green claim. Actual installed release/screenshots follow the normal package/staging/standalone route and are recorded in session Email Dispatching 11-3 artifacts/inline-review-actions.
+
 ## 2026-11-30 — processed-reader learning lookup cache identity
 Advance only email-dispatch.js from 0.6.5 to 0.6.6 so existing browsers load the reader's shared learning-vocabulary correction. No markup, layout, command, styling or generated-client change. Full Release bounded source suite 22/22 passes, including Accepted readers with each learning state at 1440/390px and the attachment rotation Analyze path. Normal staging/local installation and final installed screenshot evidence are recorded in this session's release report.
 

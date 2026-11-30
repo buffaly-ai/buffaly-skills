@@ -52,7 +52,7 @@
     const email=await readEmail(item.ObservationKey);
    for(const work of email.Works)if(!work.LocalDisposition&&work.State!=="Superseded")await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:"Archived"});
    },()=>EmailConversations.invalidate());
-   inboxSelection.addAction("Analyze selected",async(items,control)=>{
+    const inboxAnalyze=inboxSelection.addAction("Analyze selected",async(items,control)=>{
     let requested=0,pending=0;const failed=[];
     for(const item of items){try{
       const email=await readEmail(item.ObservationKey);
@@ -68,13 +68,36 @@
      }
      if(queued)requested++;
      control.selected.delete(item.ObservationKey);
-    }catch(error){failed.push(item.Subject||"No subject");console.error("Email analysis request failed",error);}}
+     }catch(error){control.selected.set(item.ObservationKey,item);failed.push(item.Subject||"No subject");console.error("Email analysis request failed",error);}}
     inboxGrid.invalidate();EmailConversations.invalidate();
     if(!$('view-inbox').hidden){
      notify(`${requested} ${requested===1?"email queued":"emails queued"} for analysis.${pending?" "+pending+" already waiting for analysis.":""}${failed.length?" Could not request analysis: "+failed.join("; ")+". Those emails remain selected.":""}`,failed.length?"Warning":"Success");
      control.refresh();
     }else control.clear();
-   },"fa-search",true);
+    },"fa-search",true);
+    // Use the same registered batch operations for one row, without changing checkbox selection first.
+    // Current email/revision/mailbox checks remain in those operations, not in the rendered status.
+    const inboxComplete=inboxGrid.OnComplete;
+    inboxGrid.OnComplete=()=>{
+     inboxComplete();
+     const rows=document.querySelectorAll("#inbox tbody tr");
+     inboxGrid.page.Items.forEach((item,index)=>{
+      const cell=rows[index].querySelector(".ed-state-cell"),state=item.ReviewState;
+      const group=document.createElement("div");group.className="ed-row-state";
+      group.append(...cell.childNodes);cell.append(group);
+      const actions=document.createElement("span");actions.className="ed-row-actions";
+      if(["Unclassified","AgentEvaluationRequired","Disabled"].includes(state))
+       actions.append(button("Analyze email",()=>inboxSelection.executeCommand(inboxAnalyze,[item]),true,"fa-search",true,true));
+      else if(openStates.includes(state)&&state!=="Pending"){
+       const choose=["NeedsDestination","NeedsReview","Conflict","Error","PreparationFailed"].includes(state);
+       const label=choose?"Select destination":"Review and send",anchor=link("","#email/"+encodeURIComponent(item.ObservationKey)+(choose?"/pick":""));
+       anchor.title=label;anchor.setAttribute("aria-label",label);const icon=text("i","","fas "+(choose?"fa-location-arrow":"fa-arrow-right"));icon.setAttribute("aria-hidden","true");anchor.append(icon);actions.append(anchor);
+      }
+      if(!["Archived","Dismissed","Trash","Spam"].includes(state))
+       actions.append(button("Archive",()=>inboxSelection.executeCommand(inboxSelection.command,[item]),false,"fa-archive",true,true));
+      group.append(actions);
+     });
+    };
    document.addEventListener("email-archive",()=>inboxGrid.invalidate());
    const archiveOlderDialog=dialog("archive-older-dialog");let archiveBefore=0;
    document.getElementById("review-commands").append(button("Archive older emails",control=>{
@@ -387,7 +410,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
       reviewPosition=emailNavigation.capture({AccountKey:EmailDispatchAccounts.key,...inboxGrid.loadedArgs},inboxGrid.page);
      }else if(saved?.Query.AccountKey===EmailDispatchAccounts.key&&saved.Keys.includes(key))reviewPosition=saved;
      else if(!reviewPosition?.Keys.includes(key))reviewPosition=null;
-     await openEmail(key);
+      await openEmail(key,null,null,null,part==="pick"?"pick":null);
     }
    else if(name==="rules"){show("rules");rulesGrid.activate(30000);}
   else if(name==="rule"&&id) await openRule(decodeURIComponent(id));
