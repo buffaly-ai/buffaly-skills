@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-11-30 — processed-reader learning lookup cache identity
+Advance only email-dispatch.js from 0.6.5 to 0.6.6 so existing browsers load the reader's shared learning-vocabulary correction. No markup, layout, command, styling or generated-client change. Full Release bounded source suite 22/22 passes, including Accepted readers with each learning state at 1440/390px and the attachment rotation Analyze path. Normal staging/local installation and final installed screenshot evidence are recorded in this session's release report.
+
 ## 2026-11-30 — Matching cache identities for unread/bulk busy locking
 Advance only shared email-dispatch-ui.js0.5.6 to0.5.7 and native email-mail.js0.4.3 to0.4.4. Future publication must load the shared addBusyControl owner and native caller together; other scripts, layout, generated clients and account/backend configuration remain unchanged. Final isolated Release42/42,zero failures/skips,55seconds loads this current shell and exact changed source scripts over the pinned canonical static foundation. Both source JS syntax checks and git diff --check pass. Two delayed-write regressions fail before the source fix and pass afterward with failed-only retry retained. No package publication, installation or service activation is part of this review correction.
 

@@ -207,7 +207,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    }
    if(work.LocalDisposition) actions.append(button("Restore to review",()=>setDisposition(work,null),true,"fa-undo"));
    else if(!conversationThread) actions.append(button("Archive",()=>setDisposition(work,"Archived"),processed&&!actions.querySelector(".btn-primary"),"fa-archive"));
-   if(work.LearningState) section.append(text("p",learning[work.LearningState]||work.LearningState,"ed-meta"));
+   if(work.LearningState) section.append(text("p",describe("learningState",work.LearningState),"ed-meta"));
    if(actions.childElementCount) section.append(actions);
   return section;
  }
