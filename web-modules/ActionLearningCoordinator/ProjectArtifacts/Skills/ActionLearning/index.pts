@@ -169,11 +169,11 @@ prototype ToActionLearningSearchCandidateActions : ActionLearningSkillAction, Ac
 [SemanticProgram.InfinitivePhrase("to inspect an action owner for action learning")]
 prototype ToActionLearningGetPrototypeDetails : ActionLearningSkillAction, ActionLearningActionRoot
 {
-	function Execute(string prototype) : string
+	function Execute(string prototype, bool loadedOnly = false, int characterOffset = 0, string expectedSnapshotHash = "") : string
 	{
-		return ToGetPrototypeDetails.Execute(prototype);
+		return ToGetPrototypeDetails.Execute(prototype, loadedOnly, characterOffset, expectedSnapshotHash);
 	}
-	Description = @"Inspects one exact plausible current owner returned by action discovery.";
+	Description = @"Inspects one exact plausible current owner returned by action discovery. Start characterOffset=0 and expectedSnapshotHash empty; continue with the returned offset/hash. loadedOnly prevents module activation.";
 }
 [SemanticProgram.InfinitivePhrase("to list an owner skill actions for action learning")]
 prototype ToActionLearningListSkillActions : ActionLearningSkillAction, ActionLearningActionRoot
