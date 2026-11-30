@@ -44,6 +44,14 @@
           }
         }
       },
+      "HtmlAgilityPack/1.11.71": {
+        "runtime": {
+          "lib/netstandard2.0/HtmlAgilityPack.dll": {
+            "assemblyVersion": "1.11.71.0",
+            "fileVersion": "1.11.71.0"
+          }
+        }
+      },
       "Microsoft.ApplicationInsights/2.22.0": {
         "dependencies": {
           "System.Diagnostics.DiagnosticSource": "9.0.1"
@@ -795,7 +803,6 @@
           "Buffaly.Agent.ProtoScript.Runtime": "1.0.0",
           "Buffaly.Agent.ProtoScriptAuthoring": "1.0.0",
           "Buffaly.Agent.Runtime.Abstractions": "1.0.0",
-          "Buffaly.Agent.Tools.CodeSearch": "1.0.0",
           "Buffaly.Agent.Tools.Mcp": "1.0.0",
           "Buffaly.Agent.Tools.Platform": "1.0.0",
           "Buffaly.Agent.Tools.Process": "1.0.0",
@@ -809,6 +816,7 @@
           "Buffaly.ProviderContracts": "1.0.0",
           "Buffaly.Sessions.DB": "1.0.0",
           "Buffaly.Sessions.DB.PostGres": "1.0.0",
+          "HtmlAgilityPack": "1.11.71",
           "SixLabors.ImageSharp": "3.1.12"
         },
         "runtime": {
@@ -875,29 +883,6 @@
         },
         "runtime": {
           "Buffaly.Agent.SemanticDatabase.DB.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
-        }
-      },
-      "Buffaly.Agent.Tools.CodeSearch/1.0.0": {
-        "dependencies": {
-          "Buffaly.Agent.Tools.Http": "1.0.0"
-        },
-        "runtime": {
-          "Buffaly.Agent.Tools.CodeSearch.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
-        }
-      },
-      "Buffaly.Agent.Tools.Http/1.0.0": {
-        "dependencies": {
-          "Buffaly.Agent.Common": "1.0.0",
-          "Buffaly.Agent.Tools.Secrets": "1.0.0"
-        },
-        "runtime": {
-          "Buffaly.Agent.Tools.Http.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -1162,22 +1147,6 @@
           }
         }
       },
-      "ProtoScript.CLI.Validation/1.0.0.0": {
-        "runtime": {
-          "ProtoScript.CLI.Validation.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
-        }
-      },
-      "Buffaly.AIProviderAPI/1.0.0.0": {
-        "runtime": {
-          "Buffaly.AIProviderAPI.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
-        }
-      },
       "RooTrax.Git/1.0.0.0": {
         "runtime": {
           "RooTrax.Git.dll": {
@@ -1218,9 +1187,25 @@
           }
         }
       },
+      "Buffaly.AIProviderAPI/1.0.0.0": {
+        "runtime": {
+          "Buffaly.AIProviderAPI.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
       "Buffaly.SemanticDB/1.0.0.0": {
         "runtime": {
           "Buffaly.SemanticDB.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "kScript/1.0.0.0": {
+        "runtime": {
+          "kScript.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -1237,14 +1222,6 @@
       "Buffaly.Data/1.0.0.0": {
         "runtime": {
           "Buffaly.Data.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
-        }
-      },
-      "kScript/1.0.0.0": {
-        "runtime": {
-          "kScript.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -1271,6 +1248,13 @@
       "sha512": "sha512-YhNMwOTwT+I2wIcJKSdP0ADyB2aK+JaYWZxO8LSRDm5w77LFr0ykR9xmt2ZV5T1gaI7xU6iNFIh/yW1dAlpddQ==",
       "path": "azure.identity/1.14.2",
       "hashPath": "azure.identity.1.14.2.nupkg.sha512"
+    },
+    "HtmlAgilityPack/1.11.71": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-HlEThQBnob4/29DIiyrPSYlGXXSZUtOH7571PRev+yu8FW8n5pdxqHyun+PMm17cp3ovCrxFhXedC+1HUSdRMA==",
+      "path": "htmlagilitypack/1.11.71",
+      "hashPath": "htmlagilitypack.1.11.71.nupkg.sha512"
     },
     "Microsoft.ApplicationInsights/2.22.0": {
       "type": "package",
@@ -1653,16 +1637,6 @@
       "serviceable": false,
       "sha512": ""
     },
-    "Buffaly.Agent.Tools.CodeSearch/1.0.0": {
-      "type": "project",
-      "serviceable": false,
-      "sha512": ""
-    },
-    "Buffaly.Agent.Tools.Http/1.0.0": {
-      "type": "project",
-      "serviceable": false,
-      "sha512": ""
-    },
     "Buffaly.Agent.Tools.Mcp/1.0.0": {
       "type": "project",
       "serviceable": false,
@@ -1793,16 +1767,6 @@
       "serviceable": false,
       "sha512": ""
     },
-    "ProtoScript.CLI.Validation/1.0.0.0": {
-      "type": "reference",
-      "serviceable": false,
-      "sha512": ""
-    },
-    "Buffaly.AIProviderAPI/1.0.0.0": {
-      "type": "reference",
-      "serviceable": false,
-      "sha512": ""
-    },
     "RooTrax.Git/1.0.0.0": {
       "type": "reference",
       "serviceable": false,
@@ -1828,7 +1792,17 @@
       "serviceable": false,
       "sha512": ""
     },
+    "Buffaly.AIProviderAPI/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
     "Buffaly.SemanticDB/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "kScript/1.0.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
@@ -1839,11 +1813,6 @@
       "sha512": ""
     },
     "Buffaly.Data/1.0.0.0": {
-      "type": "reference",
-      "serviceable": false,
-      "sha512": ""
-    },
-    "kScript/1.0.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""

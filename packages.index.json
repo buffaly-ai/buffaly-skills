@@ -13703,7 +13703,7 @@
       "PackageType": "WebModule",
       "Title": "Offline Ontology Critic",
       "Description": "Buffaly Web Module package for Offline Ontology Critic.",
-      "Version": "0.1.172",
+      "Version": "0.1.173",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/OfflineOntologyCritic",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/OfflineOntologyCritic",
@@ -13714,11 +13714,11 @@
       "Files": [
         {
           "Path": "Agents/buffaly-feedback-review.agent.json",
-          "Sha256": "7e33c7d257abc5989aaac3fcea392c6038516a9650d72ff70115078fd0784296"
+          "Sha256": "c36389b2a2eff244cb97fec05bc435fd022088b640a5598546233be54d227e8f"
         },
         {
           "Path": "Agents/buffaly-feedback-review.agent.json.md",
-          "Sha256": "56d2cfa9d7a1c695e62c90ea21a9f756e7bff05d5279ceeec1ba01ecd21e2a74"
+          "Sha256": "484133be1dbd6b6dec4fe5dcda00b71c1d6520241aa9b1f884879e88b81e52b8"
         },
         {
           "Path": "Agents/offline-ontology-critic.agent.json",
@@ -13738,99 +13738,91 @@
         },
         {
           "Path": "BasicUtilities.dll",
-          "Sha256": "19ac388b8daa4f2c5efda26a8a1e36e0d35b883b2fd20ed080d17df77188dbcb"
+          "Sha256": "07613b39c730317577635279006d570b0eba8fa36c0d7c4120bf8103827054ca"
         },
         {
           "Path": "Buffaly.Agent.Common.dll",
-          "Sha256": "d82b9364aa86b53f49f8c3f053b42a9024a6b6a07e84cb0c368887e773c80550"
+          "Sha256": "cc8ecfd454916e6791b024fd9ce96e7bb2ae303b514009e30c468a7e2be94cb3"
         },
         {
           "Path": "Buffaly.Agent.CSharpSkill.dll",
-          "Sha256": "e1a674b6529ddb8a1efb0d51ffbd667e4b21d67720be5b3af35743413c949a28"
+          "Sha256": "483de6e6be59ee74cc7dcb42d76169a617a91a6cb5de5c7e8e85ff921f8da732"
         },
         {
           "Path": "Buffaly.Agent.ProtoScript.Runtime.dll",
-          "Sha256": "58b77d444dcb15a8137784f4f4d636109ba10d9400323ddcfb12e7c2828d7e3b"
+          "Sha256": "d2c73f772afc949783720382ef2ac74dbb03a852f6318b316d5a385096c998cd"
         },
         {
           "Path": "Buffaly.Agent.ProtoScriptAuthoring.dll",
-          "Sha256": "b3fb3372efedcb2666ed5174793b8e2e3aa5b3215bdf7e15add98a15b612c7f5"
+          "Sha256": "58a5d44c7c711e09aa1fb0b0ce8a0860cf656a9b726ae472ab727257649bb86d"
         },
         {
           "Path": "Buffaly.Agent.SemanticDatabase.DB.dll",
-          "Sha256": "dab6d7a759ed2f02749387e6cf7f7945bb2d9afd45ea494195b141bd518768cc"
+          "Sha256": "f29d104ce05fb44d679c2fdfae88fc2d2e91f696790055df8ccfadf9a4486b74"
         },
         {
           "Path": "Buffaly.Agent.SemanticDatabase.dll",
-          "Sha256": "debbe84f27c0bf8a21e9dbf4b194e6047f5684b3a304f1b35af7420ac47d059d"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.CodeSearch.dll",
-          "Sha256": "150046e100ec2076a47f41a39ead39114716cfc1c92c6d2db18dafc528798ff2"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.Http.dll",
-          "Sha256": "496e0861b44325547eea3dca5e0f83a1fb3a2312f00d27c376813118b2e3e2c4"
+          "Sha256": "3afbc51cdb4136512e3acec9739668657ae524a582d67da077820f0b27b763de"
         },
         {
           "Path": "Buffaly.Agent.Tools.Mcp.dll",
-          "Sha256": "7ceba3992e988ed69502cfa7053030b31687e06ecb0d9a381d20112a32fec290"
+          "Sha256": "c1e9b22d7fef5d53c72239d6ef78ad3eabbe5899069966c2ab9d8c2b5259c167"
         },
         {
           "Path": "Buffaly.Agent.Tools.Platform.dll",
-          "Sha256": "e08183357f2d8251965201988d15bde5a6d4409f5da705a83e6b47619db3f05d"
+          "Sha256": "2ad1b23489d676bc12bd766057baf48e5b0e9cd71e5f5ec681551baa02238409"
         },
         {
           "Path": "Buffaly.Agent.Tools.Process.dll",
-          "Sha256": "feebd2a5ebb79ba308a26e1c75f4d0ed3bca4d1d36f41098c396f5f9b622b9cf"
+          "Sha256": "572b495815e38696f84717f39cf6c9711bd3d22a9717063800139d29d0f36ac1"
         },
         {
           "Path": "Buffaly.Agent.Tools.Secrets.dll",
-          "Sha256": "e395dc0bb147b6b04655bf712c291c94ac0bbae9b7431cb015588d93f146216e"
+          "Sha256": "9ec97e4b4b3afd9fd22528214bee0eec0c7c5edc972946b4ab1e50277a07b331"
         },
         {
           "Path": "Buffaly.Agent.Tools.SemanticDatabase.dll",
-          "Sha256": "38cf64b928d09e2586d0133c88fb6478e5b123dca95910926f6f3a5b1ead6b5f"
+          "Sha256": "04bc9324cc22cd1c5e1a3ddd7a6ff95d5696e2d0d10e1128f01209cab765a949"
         },
         {
           "Path": "Buffaly.Agents.dll",
-          "Sha256": "d1189440cefa6de4999773b42bcfc400750445da02b52000cc99597feb205781"
+          "Sha256": "491d9668b7e0dd7b89dd19e971bd9a66c9fab747783e1c238f23471c4ac53377"
         },
         {
           "Path": "Buffaly.AIProviderAPI.dll",
-          "Sha256": "f3c95f5be1cd8959c0c89347155f4fc678a4d623829e34f85cc7a9d402a87491"
+          "Sha256": "e9b8dc524bad5477fda15fabe5120dfa2f289e5a11b970bd7ff9f47dd90b9050"
         },
         {
           "Path": "Buffaly.Business.dll",
-          "Sha256": "2b691c4221153652a8d0d79aa04bbf0cb32fbaab2c97966205c37bd627f012ba"
+          "Sha256": "596ead9f260fa00bd00d6333bba60a4bab304e2f20283f6f596f7f3dbf81795d"
         },
         {
           "Path": "Buffaly.Data.dll",
-          "Sha256": "31284bb0943a20f880dee5621a82a4a71fc1b702cd76fd651b87f15802d3f161"
+          "Sha256": "882c36505ae6c94a0ca3220b520aae6feb40de0980a40828069397c52b545a4f"
         },
         {
           "Path": "Buffaly.DB.Core.dll",
-          "Sha256": "3da28e436597090a7ce887482d0a3e3301b05ac29acc7d09d6736b173e8a8f64"
+          "Sha256": "fe5fd7ebe7c98688f7038acacc2852ca6c043537f593d89cd37aad648b4b9176"
         },
         {
           "Path": "Buffaly.DB.Hybrid.dll",
-          "Sha256": "73b44b89ae22221c344fe9e5b7f12460b866753069c9cfddfe9d0d5dea849a81"
+          "Sha256": "1894bd0059fa3d1409c575d3f9f0fdbd6d48087cb7cb724d4e74fa8bf5f0bff9"
         },
         {
           "Path": "Buffaly.DB.Postgres.dll",
-          "Sha256": "0b211483fe9621ea4e67fb17b81cc201554f1c38f2d9141838acf2464bd952ca"
+          "Sha256": "ff214416d6cb01d0301abd51b57e8c59c803b057191e67ee7cd1a3f064351078"
         },
         {
           "Path": "Buffaly.DB.SqlServer.dll",
-          "Sha256": "0431027e6a93d9edb4f0dcf7250313fc1e018202fa73018c3f81f8ca9e3dc05a"
+          "Sha256": "d367edc564f763d3451b611bf362d5f2d56fcbf27bda2337879e45efaff4f7a0"
         },
         {
           "Path": "Buffaly.Development.Common.dll",
-          "Sha256": "118c89fd7f0d8250028349a80d7d9519376048a53fbc29cedb4ac998544d47e0"
+          "Sha256": "beefc994f23177529894cd2955746a6300b529b11672b010a5b6b1f13189b0da"
         },
         {
           "Path": "Buffaly.ProviderContracts.dll",
-          "Sha256": "f0fd1a4e78734dc9ed3b34f22d1107b53f9791c8d4453d6258866cb72963af69"
+          "Sha256": "50a5169cd79df53894ef141505089e946b977aa06b14a08d36ad529c58a924e1"
         },
         {
           "Path": "Buffaly.SemanticDB.Data.dll",
@@ -13842,11 +13834,11 @@
         },
         {
           "Path": "Buffaly.Sessions.DB.dll",
-          "Sha256": "2821744cb60a59064744a793b985d343669a9cef601adf6a52e7f06ed3d3c85d"
+          "Sha256": "c9c3ab548a521b201d8fc9aa5777c300bc2b4dfa27b254e0d4ea147b7f476a3e"
         },
         {
           "Path": "Buffaly.Sessions.DB.PostGres.dll",
-          "Sha256": "a514e0fb5432b2a486a460c23e40cad717ee97c6fb5155298e3e1663741aeb54"
+          "Sha256": "60b301ffec0604945df4f72069f2af856441e1557cd67aa36c58993bdf2aba96"
         },
         {
           "Path": "config/error-log-suppression-policy.default.json",
@@ -13862,7 +13854,7 @@
         },
         {
           "Path": "CSharp.Extensions.dll",
-          "Sha256": "d6cdb855fcef3cfd962f516beca48beb02f02cdd576e1f742ea4bac26ab15719"
+          "Sha256": "cd6822f44c5749a5a724eecfc184467de31092240d7a7d68254d5cc190da5caa"
         },
         {
           "Path": "CSharp.Parsers.dll",
@@ -13883,6 +13875,10 @@
         {
           "Path": "fr/Microsoft.Data.SqlClient.resources.dll",
           "Sha256": "2eac255e2a16495d0bb89aeafa5aa668f74e12358e76eb1756de271b8b91e1de"
+        },
+        {
+          "Path": "HtmlAgilityPack.dll",
+          "Sha256": "9525c73138c19ddc7e8307e351c70ca42a36975e29f4941bf18b1d6093b6006c"
         },
         {
           "Path": "Imports.pts",
@@ -13986,7 +13982,7 @@
         },
         {
           "Path": "ModulePackage/Agents/buffaly-feedback-review.agent.json",
-          "Sha256": "7e33c7d257abc5989aaac3fcea392c6038516a9650d72ff70115078fd0784296"
+          "Sha256": "c36389b2a2eff244cb97fec05bc435fd022088b640a5598546233be54d227e8f"
         },
         {
           "Path": "ModulePackage/Agents/offline-ontology-critic.agent.json",
@@ -14022,11 +14018,11 @@
         },
         {
           "Path": "OfflineOntologyCritic.Web.deps.json",
-          "Sha256": "b7e022e3e72ca04cea245250766c76d6dd4b1b04ed76af2f336b6e93a9fe0a3a"
+          "Sha256": "dda5f3d37960e51d93f5219abdd340ee26af408142e56fb0098c1b4c3d5d2fca"
         },
         {
           "Path": "OfflineOntologyCritic.Web.dll",
-          "Sha256": "a346357ce0b1dea99f7badfd8af3fb923f50fcec01457f00087c8ccf09010fa3"
+          "Sha256": "fc699da90e7919dd2c59d93d9a5dfb84a4ab44da78420e1ee750be2e0894e069"
         },
         {
           "Path": "Ontology.dll",
@@ -14053,24 +14049,20 @@
           "Sha256": "0711560ede4ebde4c6a2135a9a85f4d1c892594fdc63b58d08068664f9721b43"
         },
         {
-          "Path": "ProtoScript.CLI.Validation.dll",
-          "Sha256": "db9b7b59c538fb9982db6fee882444c8a875ec54243a13e2dc9be03ce1b47bde"
-        },
-        {
           "Path": "ProtoScript.dll",
-          "Sha256": "84d212d6626d90fc858f2c85c542cc27c9597caf9f6ddc49ebe64d9524dac78f"
+          "Sha256": "2d73d2acf8ba8214defae546f56d2f0b003517adccbe61e2c9212bf2e1da9b39"
         },
         {
           "Path": "ProtoScript.Interpretter.dll",
-          "Sha256": "2f36382230259e2ef8914eeb9cec98e6c45c087f9b343bb76b8ea9e42033cc9e"
+          "Sha256": "7f1ab5014fe3d49a92e6dbbbc3dca8c72321fae2a8a5be6f3cab0e1e3975c193"
         },
         {
           "Path": "ProtoScript.Parsers.dll",
-          "Sha256": "328009138e5a5ad427bcd925efdf8df1c3cee0913f7f9430e8486600dc695c63"
+          "Sha256": "1357f9cf7d753e9f708b9d504d7d9e6dd386a7f932a9a6ee74a16cf4ae171244"
         },
         {
           "Path": "ProtoScript.Workbench.Api.dll",
-          "Sha256": "81c9b58fc5aa0bfe9c04faa4df6eefb66885ccadb53b2908eeac3ea6b730ca90"
+          "Sha256": "16432d059d6e448bf11f4848d779610c58eb731838e3723666963065091ed89d"
         },
         {
           "Path": "protoscript/OfflineOntologyCritic/index.pts.lazy.json",
@@ -14082,15 +14074,15 @@
         },
         {
           "Path": "RooTrax.Cache.dll",
-          "Sha256": "932ead254417f396b21c6592f86c5b057b711ed9b3af0f253cbac23a7804bf25"
+          "Sha256": "3dfb8b02f1788a45b853e7148b7a4113aed420c16bdc664bb71ee2b60f526e30"
         },
         {
           "Path": "RooTrax.Common.DB.dll",
-          "Sha256": "d72b39b28f4d34283f43850db095c0a55c357e6c0b28402410a48bcc5fd0e6fc"
+          "Sha256": "540b58830e831eb80f1c563d3b654e0b7aa46f1ba1b8f1494f97255ecf43c52d"
         },
         {
           "Path": "RooTrax.Common.dll",
-          "Sha256": "2a5aae1e219a5022502e0607e2f462cf7b4b6224a3c80c3bff9b29b397909ad3"
+          "Sha256": "a4b00fbf2daaa911bf21a60ac1f1bcdf6d916e6d384ee2c0653449eb5e19a27f"
         },
         {
           "Path": "RooTrax.Git.dll",
@@ -14373,8 +14365,20 @@
           "Sha256": "1a76bdd0f980aa54733810a10185876308513721fe3f8feb91b970f7c41cc094"
         },
         {
+          "Path": "Scripts/039_snoozed_sidebar.sql",
+          "Sha256": "afc90adb120c3758fd233c116b25fc2303e98359daa47e7609ad5ad1b6badd9b"
+        },
+        {
+          "Path": "Scripts/040_parent_candidates.sql",
+          "Sha256": "6ba18e65a13e9459bf111e1276bd1af8f0e122f4c9674056b7ac0ef05944a288"
+        },
+        {
           "Path": "Scripts/20261106_OneTimeSessionWake.sql",
           "Sha256": "dfdddce4f00a5282879210b1f05059effafbc06f8e892e7b13be21d7c9cbcd79"
+        },
+        {
+          "Path": "Scripts/AgentAttentionNavigationAccess.sql",
+          "Sha256": "278ad0e8e6d6bfa25e90b3b0f9de83ff03bc2a6eef213a6967f7e601d3707ae8"
         },
         {
           "Path": "Scripts/AgentNavigationAccess.sql",
@@ -14634,7 +14638,7 @@
         },
         {
           "Path": "Scripts/GetUsageDashboardProviderModelRowsSp.sql",
-          "Sha256": "9c7a0d58939d87fa5c85848d66cec03706a7dfd79f7043c65b4a4c85e91bc103"
+          "Sha256": "e111ea6b8554a2ac80a5e984beabd2d644bc78752aae46b54cf46b4096c3a52e"
         },
         {
           "Path": "Scripts/GetUsageDashboardSessionRowsSp.sql",
@@ -14901,8 +14905,12 @@
           "Sha256": "9f27afa971c8599e0bc5a1b397dfe18a7d82a35937d2ede315c44753652e352d"
         },
         {
+          "Path": "Scripts/Sessions_GetParentCandidatesSp.sql",
+          "Sha256": "b8409be05aded89f717141ccdd110347670a03f0c7dff311e92924f664eaf7ce"
+        },
+        {
           "Path": "Scripts/Sessions_GetPendingAttentionNavigation_Sp.sql",
-          "Sha256": "adb56716b70512c90ce6c694b03f5dd508cc71bcb282c7a57987724d15a48a3e"
+          "Sha256": "8112cdb2ca32ae61046736ba7db424ccefed01a056956ef0aec8eb5b66b64d07"
         },
         {
           "Path": "Scripts/Sessions_GetPendingAttentionSp.sql",
@@ -14922,7 +14930,7 @@
         },
         {
           "Path": "Scripts/Sessions_GetSidebarRecentNavigationPage_Sp.sql",
-          "Sha256": "54c9d46bd9e80e1e510765145a67fdd621d1c9b0d0ac6131c180d2b46c523df4"
+          "Sha256": "1d16d76d23f1d467fb1e96efaa49bf4f87b67cfeb14501aaa694c3296466369c"
         },
         {
           "Path": "Scripts/Sessions_GetSidebarRecentPageSp.sql",
@@ -15090,11 +15098,15 @@
         },
         {
           "Path": "Skills/OfflineOntologyCritic/index.pts",
-          "Sha256": "646b20603fb2d1aedb460c99f1779ba46b6808306b5734086d19384ca24af7ff"
+          "Sha256": "92406626f13ad4bee112a18adba5a2f1624f53875154ffde5d0ce57cc3ab17a0"
         },
         {
           "Path": "Skills/OfflineOntologyCritic/index.pts.lazy.json",
           "Sha256": "ecb29b5995ca0b6b4b7a665b05166a79dcdeb674ef0d249c970fd2bbfc29eadf"
+        },
+        {
+          "Path": "Skills/OfflineOntologyCritic/index.pts.md",
+          "Sha256": "22a625c785ab95d925e043b9bd67a601d370cf33612760919ef0832484a57a88"
         },
         {
           "Path": "Skills/OfflineOntologyCritic/PromptActions.pts",
@@ -15170,7 +15182,7 @@
         },
         {
           "Path": "WebAppUtilities.dll",
-          "Sha256": "97e8a8075e0c0970da95dd484221aa83bf3022f3cdd63f5622285e014d996a06"
+          "Sha256": "cc10e1abb2c22ede2f9b1b1f9c5f51c847d2d3b1b7bc5d12a98ee37f0df4866a"
         },
         {
           "Path": "wwwroot/offline-ontology-critic.css",

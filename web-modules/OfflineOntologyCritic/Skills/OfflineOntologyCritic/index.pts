@@ -212,11 +212,11 @@ prototype ToOfflineCriticSearchCandidateActions : OfflineOntologyCriticSkillActi
 [SemanticProgram.InfinitivePhrase("to inspect prototype details for offline ontology critic")]
 prototype ToOfflineCriticGetPrototypeDetails : OfflineOntologyCriticSkillAction, OfflineOntologyCriticActionRoot
 {
-	Description = @"Limited wrapper for prototype detail inspection.";
+	Description = @"Limited wrapper for complete prototype inspection. Start characterOffset=0 and expectedSnapshotHash empty; continue with the returned offset/hash. loadedOnly prevents module activation.";
 
-	function Execute(string prototype) : string
+	function Execute(string prototype, bool loadedOnly = false, int characterOffset = 0, string expectedSnapshotHash = "") : string
 	{
-		return ToGetPrototypeDetails.Execute(prototype);
+		return ToGetPrototypeDetails.Execute(prototype, loadedOnly, characterOffset, expectedSnapshotHash);
 	}
 }
 
