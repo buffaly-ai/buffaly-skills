@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-01 — Gmail-style recipient assets
+Advances shared CSS0.8.0, helper0.5.9 and Review controller0.6.9 coherently for Matt's Gmail-format correction. Preserves the newly committed account-controller0.5.2 and all existing markup/commands. No generated client or backend change. Full source build and isolated26/26 recipient/inline/account-switcher checks pass; companion sources own layout and behavior.
+
 ## 2026-12-01 — original recipients above the Review decision
 Adds the visible Original recipients host between sender/date and existing decision commands; controller cache key0.6.8. The controller uses the shared Inputs details table with To/Cc/Bcc labels, no disclosure, custom styles or additional commands. Existing command placement and behavior remain unchanged. New real-page tests pass at1440/390 with safe text and navigation clearing.
 
@@ -314,3 +317,7 @@ Design validation: the proposed patch passed git apply --check against the inspe
 ## 2026-12-01 — Implement approved account label and controller asset
 Implemented preserved simple-account-switcher design v1: the existing header selector now has visible and accessible name Account, and only email-accounts.js advances0.5.0->0.5.1. Its ID, shared styles, sibling navigation, all other script versions and generated clients remain unchanged. Add/Reconnect behavior is owned by the existing account controller; this shell adds no account/login system or new controls.
 Validation actually performed: SDK-bound Release graph build succeeds; final focused controlled browser/authorization/native-mail suite43/43 passes0fail0skip, including11 new source-shell account-switching cases at1440/390. Implemented-source Node controller regression12/12 passes, including the header label and exact asset identity. Existing source history remains intact. No installed package refresh, real provider operation, mailbox data change or deployment. Syntax/design reconciliation and committed diff are recorded in the delivering session receipt.
+
+## 2026-12-01 — P2 same-account reconnect controller cache identity
+Advance only email-accounts.js0.5.1->0.5.2 so normal page loads receive the fix for same-key fragment navigation after Add/Reconnect. No markup, styles, sibling assets, server or authentication change belongs to this account-switcher batch. Unrelated recipient edits in the shared worktree are preserved and excluded from its commit.
+Actual validation: account Node15/15 and syntax2/2 pass; focused SDK-bound Release suite49/49 passes0fail0skip; baseline tracked UI assets with this controller/asset-key change separately pass34/34 controlled browser regressions. The six same-key cases failed before the controller fix and pass after. No deployed-runtime, real-provider or full-suite validation is claimed.

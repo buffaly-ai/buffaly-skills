@@ -1,5 +1,8 @@
 # Email Dispatch shared visual owner
 
+## 2026-12-01 — compact Gmail-style original recipients
+Matt's explicit Gmail-format correction replaces the Review recipient table, overriding only that earlier Inputs presentation choice. Shared ed-recipient-header/ed-recipient-group styles use the existing muted palette/text scale and baseline-aligned wrapping; no card, stripe, border, collapsed details, new size token or page-local stylesheet. Header remains directly below sender/date, all roles readable. Existing native-mail facts and unrelated Inputs tables keep their styling. Computed flex layout, safe all-role text, mobile/tablet overflow and original-message desktop/phone screenshots pass within isolated26/26 focused tests. Actual installed evidence follows normal publication, not claimed by source-only tests.
+
 ## 2026-11-30 — compact state-and-action row groups
 Adds shared ed-row-state wrapping alignment and ed-row-actions geometry so applicable inline controls sit beside the status without adding a column. Existing compact icon buttons supply targets/icons; the primary variant uses the existing accent palette. Navigation remains a link and only its alignment/target is specified. No page stylesheet, font size, new icon library, status vocabulary or backend behavior. Desktop/tablet/390 source screenshots inspected; three actual fixture inline cases and existing shared-control/selection/mailbox/reader checks pass within final33/33, zero skips. The initial expanded run's obsolete accelerated account mock timed out separately and is not counted green. Source JS checks and Release build pass. Installed visuals are verified after normal package activation, not claimed by these source screenshots.
 

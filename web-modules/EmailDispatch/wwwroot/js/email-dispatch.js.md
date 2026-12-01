@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-12-01 — Gmail-format correction
+Review now calls the shared recipientHeader rather than details for the original To/Cc/Bcc facts. Matt explicitly requested the Gmail-style compact header; roles and full addresses stay visible beneath sender/date with no table or disclosure. Safe text, empty-role omission and synchronous navigation clearing remain; no capture, recipient role, server contract, routing or command changes. Existing record details elsewhere still use Inputs. Isolated source26/26 passes including six recipient cases and unchanged inline/account-switcher behavior. Real original-message desktop/phone captures use saved business data read-only.
+
 ## 2026-12-01 — show original To/Cc/Bcc roles
 Review renders all available original recipient headers under their actual labels, using shared details()/Inputs and textContent. Empty roles are omitted. Names, address groups, repeated headers and addresses remain visible; Reply-To/Delivered-To/mailbox ownership never become inferred Bcc. Clear recipients synchronously on navigation so another message cannot inherit the previous roles. No action, bulk command, routing, sending or authorization changes. Header unit test plus desktop/phone real-API browser regressions pass3/3, covering hostile header text and navigation to a message with no recipients. Main task remains reviewing the email and its proposed dispatch; the new facts answer who received it before existing Analyze/Send/Archive choices, without new commands or explanatory clutter (UI-STD-01 Rule10).
 

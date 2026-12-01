@@ -39,6 +39,8 @@ window.EmailDispatchAccounts=(()=>{
      const args=google?{AccountKey:$("google-account").value}:{Email:$("account-email").value,Password:$("account-password").value};
     if(reconnect&&!google)args.AccountKey=reconnect.AccountKey;
     const saved=await request(EmailSyncAccounts,method,args);
+    // The same account key only changes the fragment, so refresh this document before routing.
+    if(saved.AccountKey===key){await load();document.dispatchEvent(new Event("email-accounts"));}
     accountDialog.close();openMailbox(saved);
    }finally{saving=false;$("account-password").value="";$("account-cancel").disabled=false;$("account-progress").textContent="";}
   });

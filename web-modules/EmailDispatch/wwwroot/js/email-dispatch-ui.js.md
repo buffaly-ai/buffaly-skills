@@ -1,5 +1,8 @@
 # email-dispatch-ui.js - shared controls
 
+## 2026-12-01 — shared Gmail-style recipient header
+Matt explicitly requested Gmail formatting instead of the recipient Inputs table. Adds recipientHeader(recipients), a shared text-only definition list with inline lowercase to/cc/bcc labels; every available role stays visible with responsive wrapping, no expander, button or HTML interpretation. Existing details() and every grid/command caller remain unchanged. Source build and isolated focused26/26 pass, including recipient, inline-action and account-switcher tests; six recipient tests cover actual original screenshots1440/390 and synthetic all-role1440/768/390 layouts, injection safety and navigation clearing. The first non-isolated26-case run25pass/1fail hit an unrelated pending-fixture row assertion while the live feed ran; rerunning against the same source with only the owned standalone stopped passes all26. No provider/routing/backend change.
+
 ## 2026-11-30 — reuse registered selection operations for inline commands
 GridSelection records each existing command's callback in handlers. executeCommand(command,items) invokes that same operation with an explicit item snapshot; execute defaults to selected rows for unchanged bulk callers. One running/loading lock still owns the grid, search, selection, registered controls and pager; inline execution does not first select or substitute another row. archiveSelection now adds caught failures to the existing selected-failure retry path, including failures that began as inline actions. Success still removes only the acted-on item and preserves other selections. No duplicate archive, provider, paging, transport or lifecycle implementation.
 

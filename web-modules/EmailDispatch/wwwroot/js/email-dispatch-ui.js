@@ -163,6 +163,17 @@ window.EmailDispatchUi = (() => {
   // Shared read-only record details use the standard Inputs table, not a page-specific facts layout.
   // A value may be a DOM node, such as the shared status element, which is appended as-is; any other value is written as text.
   function details(values) { const table = text("table", "", "Inputs table table-condensed"); const body = document.createElement("tbody"); for (const [label,value] of values) { const row = document.createElement("tr"); if (body.childElementCount % 2 === 0) row.className = "table-light"; const cell = document.createElement("td"); if (value instanceof Node) cell.append(value); else cell.textContent = value; row.append(text("td",label,"InputLabel"),cell); body.append(row); } table.append(body); return table; }
+  // Matt requested Gmail's compact envelope header rather than a striped record-details table.
+  // Keep every captured role visible; header text is never parsed into HTML or inferred from mailbox ownership.
+  function recipientHeader(recipients) {
+   const list=text("dl","","ed-recipient-header");
+   for(const role of ["To","Cc","Bcc"])if(recipients[role]?.length){
+    const group=text("div","","ed-recipient-group");
+    group.append(text("dt",role.toLowerCase()),text("dd",recipients[role].join(", ")));
+    list.append(group);
+   }
+   return list;
+  }
  // JsonWsGrid3 owns search/request ordering/row rendering. Its exact-total span pager is not
  // applicable to the existing HasMore DTO; this single shared adapter uses honest ranges
  // and native keyboard buttons, without fabricating counts or downloading all records.
@@ -308,5 +319,5 @@ window.EmailDispatchUi = (() => {
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();

@@ -198,6 +198,12 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 .ed-sender{font-weight:600;margin:0;overflow-wrap:anywhere;min-width:0}
 .ed-meta{color:var(--ed-muted);font-size:var(--ed-text-sm);margin:.25rem 0 .75rem;overflow-wrap:anywhere}
 .ed-message-meta .ed-meta{margin:0}
+/* Shared compact Gmail-style envelope, explicitly requested instead of the Inputs table. */
+.ed-recipient-header{display:flex;flex-wrap:wrap;gap:.125rem .875rem;margin:.125rem 0 .75rem;color:var(--ed-muted);font-size:var(--ed-text-sm)}
+.ed-recipient-header:empty{display:none}
+.ed-recipient-group{display:flex;gap:.35rem;min-width:0;max-width:100%;align-items:baseline}
+.ed-recipient-group dt{font-weight:400;flex-shrink:0}
+.ed-recipient-group dd{margin:0;min-width:0;overflow-wrap:anywhere}
 /* Native mail message facts are the shared Inputs details table (UI-STD-01 Rule 1); keep it a compact panel under the subject. */
 #mail-message-facts .Inputs.table{max-width:48rem;margin:0}
 /* Mail shows attachments only when a message has them; the empty attachment page adds no task. */
