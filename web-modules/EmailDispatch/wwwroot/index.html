@@ -6,11 +6,11 @@
 <link rel="stylesheet" href="/css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="/css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="/css/email-dispatch.css?v=0.7.9">
 <script src="/js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="/js/kcs/grid4.js?v=0.2.0"></script>
 <script src="/JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.1"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.4.0"></script>
-  <script defer src="/js/email-dispatch-ui.js?v=0.5.8"></script><script defer src="/js/email-compose-controls.js?v=0.1.2"></script><script defer src="/js/email-mail-awareness.js?v=0.1.0"></script><script defer src="/js/email-accounts.js?v=0.5.0"></script><script defer src="/js/email-conversations.js?v=0.4.1"></script><script defer src="/js/email-mail.js?v=0.4.4"></script><script defer src="/js/email-dispatch.js?v=0.6.7"></script>
+  <script defer src="/js/email-dispatch-ui.js?v=0.5.8"></script><script defer src="/js/email-compose-controls.js?v=0.1.2"></script><script defer src="/js/email-mail-awareness.js?v=0.1.0"></script><script defer src="/js/email-accounts.js?v=0.5.1"></script><script defer src="/js/email-conversations.js?v=0.4.1"></script><script defer src="/js/email-mail.js?v=0.4.4"></script><script defer src="/js/email-dispatch.js?v=0.6.8"></script>
 </head>
 <body>
 <a class="ed-skip" href="#main">Skip to content</a>
-<header class="ed-header"><div class="ed-shell ed-header-inner"><a class="ed-brand" href="#inbox"><i class="fas fa-envelope-open-text" aria-hidden="true"></i>Email Dispatch</a><nav class="ed-nav" aria-label="Main"><a href="#mail/Inbox" id="mail-nav" hidden>Mail</a><a href="#inbox">Review</a><a href="#conversations">Conversations</a><a href="#rules">Rules</a><a href="#accounts">Accounts</a></nav><div class="ed-account"><label for="mailbox-select">Mailbox</label><select id="mailbox-select" class="form-select" aria-label="Mailbox"></select></div></div></header>
+<header class="ed-header"><div class="ed-shell ed-header-inner"><a class="ed-brand" href="#inbox"><i class="fas fa-envelope-open-text" aria-hidden="true"></i>Email Dispatch</a><nav class="ed-nav" aria-label="Main"><a href="#mail/Inbox" id="mail-nav" hidden>Mail</a><a href="#inbox">Review</a><a href="#conversations">Conversations</a><a href="#rules">Rules</a><a href="#accounts">Accounts</a></nav><div class="ed-account"><label for="mailbox-select">Account</label><select id="mailbox-select" class="form-select" aria-label="Account"></select></div></div></header>
 <main class="ed-shell" id="main">
 <div id="status" class="ed-message" role="status" aria-live="polite" hidden></div>
 <div id="mail-workspace" class="ed-workspace" hidden>
@@ -35,6 +35,7 @@
 <div class="ed-message-tools"><a id="email-back" href="#inbox" class="ed-back" aria-label="Back to inbox">← Inbox</a><nav id="email-navigation" class="ed-record-nav" aria-label="Emails in this list" hidden></nav></div>
 
 <article id="email" class="ed-reading-surface"><h1 id="subject" class="ed-subject" tabindex="-1"></h1><div class="ed-message-meta"><p id="sender" class="ed-sender"></p><p id="received" class="ed-meta"></p></div>
+<div id="email-recipients" aria-label="Original recipients"></div>
 <div id="works" class="ed-decisions" aria-label="Dispatch decision"></div>
 <div id="body-loading" class="ed-result" role="status" hidden></div><iframe id="body-html" class="ed-email-frame" title="Formatted email" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe><div id="body" class="ed-email-body"></div></article></section>
 <section id="view-conversations" class="ed-view" hidden aria-labelledby="conversations-title">

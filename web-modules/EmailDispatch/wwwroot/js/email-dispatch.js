@@ -146,7 +146,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     const expectedHash=location.hash;
     selectedEmail=null;
      $("subject").textContent="Loading email…";$("works").replaceChildren();
-    $("sender").textContent="";$("received").textContent="";$("body").textContent="";
+     $("sender").textContent="";$("received").textContent="";$("body").textContent="";
+     $("email-recipients").replaceChildren();
     const bodyVersion=++bodyRequest; emailBody.reset(); $("body-loading").hidden=true;
     const updated=await request(EmailObservations,"GetEmail",{ObservationKey:key});
     if(location.hash!==expectedHash||bodyVersion!==bodyRequest||(conversationVersion!==null&&!EmailConversations.isCurrent(conversationVersion)))return;
@@ -160,7 +161,9 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      void emailNavigation.show(reviewPosition,key);
     }
   $("subject").textContent=selectedEmail.Email.Subject||"No subject"; $("sender").textContent=selectedEmail.Email.Sender; $("received").textContent=date(selectedEmail.Email.ReceivedUtc); $("body").textContent=selectedEmail.Frame?selectedEmail.Frame.BodyText||"This message has no readable text.":"This email could not be read. View evidence for details."; $("test").hidden=!selectedEmail.Frame||selectedEmail.Email.ReviewState==="Spam"; $("test-result").textContent="";
-   works(); schedule(); $("subject").focus({preventScroll:true,focusVisible:false});
+    const recipients=selectedEmail.Recipients??selectedEmail.Frame??{};
+    $("email-recipients").replaceChildren(details(["To","Cc","Bcc"].filter(role=>recipients[role]?.length).map(role=>[role,recipients[role].join(", ")])));
+    works(); schedule(); $("subject").focus({preventScroll:true,focusVisible:false});
     if(action){const work=selectedEmail.Works.find(isOpen);if(!work)throw new EmailDispatchUi.UserError("This email's decision changed. Review its current status before acting.");if(action==="pick")openPick("send",work);else if(action==="note")openNote(work);}
    if(selectedEmail.Frame){if(presentation)emailBody.show(presentation.Body);else void formattedBody(key,bodyVersion);}
  }

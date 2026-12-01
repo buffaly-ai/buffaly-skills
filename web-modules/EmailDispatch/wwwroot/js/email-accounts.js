@@ -8,7 +8,7 @@ window.EmailDispatchAccounts=(()=>{
  function mailboxUrl(account){const url=new URL(location.href);url.searchParams.set("account",account.AccountKey);url.hash=account.Provider==="IF.Mail"?"mail/Inbox":"inbox";return url;}
  function openMailbox(account){location.assign(mailboxUrl(account));}
  function fields(){const google=$("account-provider").value==="Gmail";$("account-ifmail").hidden=google;$("account-google").hidden=!google;$("account-email").disabled=google;$("account-password").disabled=google;$("google-account").disabled=!google||!!reconnect;}
- function open(control,account=null){reconnect=account;$("account-title").textContent=account?"Reconnect account":"Connect an account";$("account-provider").value=account?.Provider??"IF.Mail";$("account-provider").disabled=!!account;$("account-email").value=account?.Email??"";$("account-email").readOnly=!!account;$("account-password").value="";$("account-progress").textContent="";fields();if(account?.Provider==="Gmail")$("google-account").value=account.AccountKey;accountDialog.open(control);if(account?.Provider==="Gmail")$("account-connect").focus();}
+ function open(control,account=null){reconnect=account;$("account-title").textContent=account?"Reconnect account":"Add account";$("account-provider").value=account?.Provider??"IF.Mail";$("account-provider").disabled=!!account;$("account-email").value=account?.Email??"";$("account-email").readOnly=!!account;$("account-password").value="";$("account-progress").textContent="";fields();if(account?.Provider==="Gmail")$("google-account").value=account.AccountKey;accountDialog.open(control);if(account?.Provider==="Gmail")$("account-connect").focus();}
  function commands(account){selected=account;$("account-check").hidden=!account?.Connected||!account?.Available;$("account-disconnect").hidden=!account?.Connected;$("account-reconnect").hidden=!account||account.Connected&&account.Available;}
  function connection(account){return account.Connected?account.Available?["Connected","success"]:["Reconnect needed","warning"]:["Disconnected","neutral"];}
  const grid=new PagedGrid("accounts","account-pager","account-search",args=>request(EmailSyncAccounts,"GetAccountPage",args),items=>`<table class="ed-grid Grid"><thead><tr><th>Email</th><th>Provider</th><th>Connection</th><th>Last synchronized</th></tr></thead><tbody>${items.map(account=>{const [label,kind]=connection(account);const url=mailboxUrl(account);return `<tr><td>${account.Connected?`<a href="${escape(url.pathname+url.search+url.hash)}">${escape(account.Email)}</a>`:escape(account.Email)}</td><td>${escape(account.Provider)}</td><td><span class="ed-status ed-status-${kind}">${escape(label)}</span></td><td>${account.LastSuccessUtc?escape(date(account.LastSuccessUtc)):"Not checked yet"}</td></tr>`;}).join("")}</tbody></table>`,"No accounts match. Choose Add account to connect a mailbox.");
@@ -16,7 +16,7 @@ window.EmailDispatchAccounts=(()=>{
  async function load(){values=await request(EmailSyncAccounts,"GetAccounts",{});render();return values;}
  function render(){
   const select=$("mailbox-select");select.replaceChildren();
-  const placeholder=text("option","Choose mailbox");placeholder.value="";placeholder.disabled=true;select.append(placeholder);
+  const placeholder=text("option","Choose account");placeholder.value="";placeholder.disabled=true;select.append(placeholder);
   for(const account of values.filter(a=>a.Connected)){const option=text("option",account.Email);option.value=account.AccountKey;select.append(option);}
   select.value=values.some(a=>a.AccountKey===key&&a.Connected)?key:"";
    grid.Refresh(true);
@@ -39,7 +39,7 @@ window.EmailDispatchAccounts=(()=>{
      const args=google?{AccountKey:$("google-account").value}:{Email:$("account-email").value,Password:$("account-password").value};
     if(reconnect&&!google)args.AccountKey=reconnect.AccountKey;
     const saved=await request(EmailSyncAccounts,method,args);
-    accountDialog.close();await load();document.dispatchEvent(new Event("email-accounts"));notify(saved.Email+" connected. Check mail now to retrieve messages.");
+    accountDialog.close();openMailbox(saved);
    }finally{saving=false;$("account-password").value="";$("account-cancel").disabled=false;$("account-progress").textContent="";}
   });
  });

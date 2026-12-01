@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-01 — original recipients above the Review decision
+Adds the visible Original recipients host between sender/date and existing decision commands; controller cache key0.6.8. The controller uses the shared Inputs details table with To/Cc/Bcc labels, no disclosure, custom styles or additional commands. Existing command placement and behavior remain unchanged. New real-page tests pass at1440/390 with safe text and navigation clearing.
+
 ## 2026-11-30 — coherent inline Review control asset keys
 Advances shared CSS0.7.9, shared controls0.5.8 and Review controller0.6.7 together for state-dependent Analyze/Archive/destination shortcuts at the existing row status. No layout markup, generated client, account/provider or dialog contract changes. Matt's request authorizes these row controls while existing bulk actions remain. Full Release build and JS syntax checks pass; final focused source/browser suite33/33 passes, zero skips. The initial34-case run's obsolete accelerated account-mock timeout remains disclosed separately; not a full-suite-green claim. Actual installed release/screenshots follow the normal package/staging/standalone route and are recorded in session Email Dispatching 11-3 artifacts/inline-review-actions.
 
@@ -301,3 +304,13 @@ Validation: final focused Release21/21 passes,0failed/0skipped,26seconds. Existi
 ## 2026-11-30 — Coherent summary and suggestion asset cohort
 Advances EmailObservations generated client0.5.1, shared CSS0.7.8, compose controls0.1.2 and native mail0.4.3 together for the approved remaining six-feature source batch. Existing navigation, dialog/form IDs and account/auth owners remain. No manual generated client, new inbox shell or installed package change.
 Validation: final focused40/40 zero failures/skips50s, source JS syntax passes. Canonical generator whitespace remains exactly emitted (git diff --check reports3 validator trailing-space lines only). Real worker-free fixture56593 serves this source cohort against native56437; managedCDP shows server snippets/unread badges, bounded suggestions and saved/reopened draft58. Screenshot proof and typed conformance receipt are in the original source session. No production or live delivery.
+
+
+## 2026-12-01 — Proposed simple account-switcher shell
+Design candidate changes the existing header label/accessibility name to Account and advances only email-accounts.js from 0.5.0 to 0.5.1. Existing markup IDs, shared styles and all other asset identities remain unchanged. This supports switching among saved authenticated connections, not changing the Feeding Frenzy portal login or mailbox ownership.
+Design validation: the proposed patch passed git apply --check against the inspected source and 12 isolated Node account-controller checks passed with two syntax checks. No repository implementation, browser walkthrough, publication or deployment was performed during design preparation. Implementation must append its actual validation and results before delivery.
+
+
+## 2026-12-01 — Implement approved account label and controller asset
+Implemented preserved simple-account-switcher design v1: the existing header selector now has visible and accessible name Account, and only email-accounts.js advances0.5.0->0.5.1. Its ID, shared styles, sibling navigation, all other script versions and generated clients remain unchanged. Add/Reconnect behavior is owned by the existing account controller; this shell adds no account/login system or new controls.
+Validation actually performed: SDK-bound Release graph build succeeds; final focused controlled browser/authorization/native-mail suite43/43 passes0fail0skip, including11 new source-shell account-switching cases at1440/390. Implemented-source Node controller regression12/12 passes, including the header label and exact asset identity. Existing source history remains intact. No installed package refresh, real provider operation, mailbox data change or deployment. Syntax/design reconciliation and committed diff are recorded in the delivering session receipt.
