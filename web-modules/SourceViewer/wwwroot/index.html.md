@@ -19,3 +19,7 @@ Bumps source-annotations.js to revision6 after actual staging exposed the oversi
 
 ## 2026-11-24 — Load Scribe's canonical settings dependency
 The real staging speech-pipeline test exposed BuffalyAgentSettingsService undefined during finalization; the controller correctly retained input/audio instead of falsely saving. Load the existing standalone-foundation.js and generated Buffaly.Agent.Web.BuffalyAgentSettingsService client before scribe.js, exactly as the host standalone settings page does. No recorder fork, hand-built voice-settings request or silent configuration defaults. SourceAnnotations.cjs passes a regression asserting foundation -> settings client -> Scribe ordering. Installed actual transcription is retested after normal redeployment.
+
+## 2026-12-01 — Reading-copy controller revision
+- Bump only source-viewer.js to revision4 for isolated HTML-first initialization/lazy source. Preserve the existing sandbox allow-scripts without same-origin, credentialless iframe, command/layout owner and annotation/Scribe dependencies.
+- Validation: real-shell IsolatedPreview.cjs and existing SourceAnnotations/SourceHighlighting/SourceLinkLines tests pass. Installed staging proof follows normal deployment.

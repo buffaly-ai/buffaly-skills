@@ -96,6 +96,7 @@
 		if (annotationHost && window.BuffalySourceAnnotations) {
 			const sessionKey = query.get("agentSessionKey") || query.get("sourceSessionKey") || query.get("sessionKey") || "";
 			annotations = window.BuffalySourceAnnotations.mount({ editor, file, sessionKey, host: annotationHost, toolbar: document.getElementById("source-annotation-toolbar") });
+			annotations.setActive(!previewing);
 			document.getElementById("source-annotation-toolbar").hidden = false;
 		}
 		if (/\.html?$/i.test(file.path)) preview.hidden = false;
@@ -104,38 +105,57 @@
 
 	// Issue the document-scoped capability from the authenticated parent; the frame stays credentialless.
 	async function togglePreview() {
-		if (!editor || preview.hidden || preview.disabled) return;
-		if (!previewing) {
-			preview.disabled = true;
-			try {
+		if (preview.disabled) return;
+		preview.disabled = true;
+		try {
+			if (!previewing) {
 				const response = await fetch("/api/buffaly.source-viewer/html-preview?path=" + encodeURIComponent(requestedPath), { credentials: "same-origin", cache: "no-store" });
-				if (!response.ok) throw new Error("Preview could not be opened. Return to the agent, choose a user, and try again.");
 				const launch = await response.json();
-				if (typeof launch.previewUrl !== "string" || !launch.previewUrl.startsWith("/web-modules/SourceViewer/preview/")) throw new Error("Preview could not be opened. Reload and try again.");
+				if (!response.ok) throw new Error(launch.message || "Preview could not be opened. Return to the agent, choose a user, and try again.");
+				if (typeof launch.previewUrl !== "string" || !launch.previewUrl.startsWith("/web-modules/SourceViewer/preview/") || typeof launch.sourceAvailable !== "boolean") throw new Error("Preview could not be opened. Reload and try again.");
+				title.textContent = launch.name; path.textContent = launch.path; kind.textContent = "HTML"; kind.title = "HTML";
+				document.title = launch.name + " - Source Viewer";
+				// Large reading copies never enter CodeMirror; the server's source limit remains authoritative.
+				preview.hidden = !launch.sourceAvailable;
 				previewFrame.src = launch.previewUrl;
-			} catch (error) { fail(error.message); return; }
-			finally { preview.disabled = false; }
-		}
-		previewing = !previewing;
-		if (annotations) annotations.setActive(!previewing);
-		editorHost.hidden = previewing;
-		previewHost.hidden = !previewing;
-		preview.textContent = previewing ? "Source" : "Preview";
-		preview.setAttribute("aria-pressed", previewing ? "true" : "false");
-		if (!previewing) previewFrame.src = "about:blank";
-		status.classList.remove("error");
-		status.textContent = previewing ? "Rendered HTML preview | Isolated" : sourceText.length.toLocaleString() + " characters | HTML | Read only";
+			} else if (!editor) {
+				await loadSource();
+			}
+			previewing = !previewing;
+			if (annotations) annotations.setActive(!previewing);
+			const annotationToolbar = document.getElementById("source-annotation-toolbar");
+			if (annotationToolbar) annotationToolbar.hidden = previewing || !annotations;
+			copy.hidden = previewing && sourceText === null;
+			editorHost.hidden = previewing;
+			previewHost.hidden = !previewing;
+			preview.textContent = previewing ? "Source" : "Preview";
+			preview.setAttribute("aria-pressed", previewing ? "true" : "false");
+			if (!previewing) previewFrame.src = "about:blank";
+			status.classList.remove("error");
+			status.textContent = previewing ? "Rendered HTML preview | Isolated" : sourceText.length.toLocaleString() + " characters | HTML | Read only";
+		} catch (error) { fail(error.message); }
+		finally { preview.disabled = false; }
+	}
+
+	// Source loading is lazy for reading launches, and always uses the unchanged bounded source route.
+	async function loadSource() {
+		const url = "/api/buffaly.source-viewer/source-target?path=" + encodeURIComponent(requestedPath) + "&root=" + encodeURIComponent(navigationRoot);
+		const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+		const body = await response.json().catch(() => null);
+		if (!response.ok) throw new Error(body && body.message ? body.message : "Source target request failed (" + response.status + ").");
+		if (body.kind === "directory") renderDirectory(body); else await renderFile(body);
 	}
 
 	async function load() {
 		if (!requestedPath) { fail("A source path is required."); return; }
 		path.textContent = requestedPath;
 		try {
-			const url = "/api/buffaly.source-viewer/source-target?path=" + encodeURIComponent(requestedPath) + "&root=" + encodeURIComponent(navigationRoot);
-			const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
-			const body = await response.json().catch(() => null);
-			if (!response.ok) throw new Error(body && body.message ? body.message : "Source target request failed (" + response.status + ").");
-			if (body.kind === "directory") renderDirectory(body); else await renderFile(body);
+			if (query.has("view") && !["preview", "source"].includes(query.get("view"))) throw new Error("The requested file view is unavailable.");
+			// The module owns HTML's reading default, including existing generic file links without a view parameter.
+			if (query.get("view") !== "source" && /\.html?$/i.test(requestedPath) && !query.has("line") && !query.has("endLine") && !/^#L/.test(location.hash)) {
+				editorHost.hidden = true; copy.hidden = true;
+				await togglePreview();
+			} else await loadSource();
 		} catch (error) { fail(error.message); }
 	}
 
