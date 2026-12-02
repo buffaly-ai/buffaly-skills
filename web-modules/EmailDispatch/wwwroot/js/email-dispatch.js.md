@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-12-02 - Short shared dispatch captions
+Use Analyze, Send to session, New session and Reconsider captions with the full existing action names retained as accessible names/tooltips. Add the existing Font Awesome action glyphs. Mail mounts these as quiet shared light buttons in its one command owner, keeping Reply primary; Review uses the same captions and unchanged dialogs. Evidence caption is shortened consistently. All source/account/revision, submission, learning and explicit-send protections remain. Final focused source93/93 passes, including confirmed fake transport, mismatches and stale navigation/polling; no live email or dispatch is sent by these tests.
+
 ## 2026-12-02 — Reuse dispatcher workflow inside native Mail
 Exports the existing closure's openMail/clearMail/renderMail bridge. The generated GetConversationBody read resolves the exact selected account/conversation/message to its captured observation; GetEmail and polling validate selected mailbox, original source revision, conversation and frame identity before attaching any commands. Native reader generation rejects late lookups/details. Navigation clears only the Mail-owned review, commands, dialogs and timer. No new transport, dispatch implementation, model, persistence or core change.
 

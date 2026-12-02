@@ -1,5 +1,8 @@
 # email-dispatch-ui.js - shared controls
 
+## 2026-12-02 - Accessible short captions and compact body toggle
+The shared button owner accepts an optional short visible caption while retaining its full accessible name/title. The shared safe-frame owner can mount its existing formatted/captured toggle as a named icon in Mail; representation switching, opaque-origin/token/source checks and normal Review/Conversation labels remain. No second frame/control implementation. Source93/93 passes, including actual controllers, inline Reply, native formatted-body races and desktop/phone/zoom geometry.
+
 ## 2026-12-01 — shared Gmail-style recipient header
 Matt explicitly requested Gmail formatting instead of the recipient Inputs table. Adds recipientHeader(recipients), a shared text-only definition list with inline lowercase to/cc/bcc labels; every available role stays visible with responsive wrapping, no expander, button or HTML interpretation. Existing details() and every grid/command caller remain unchanged. Source build and isolated focused26/26 pass, including recipient, inline-action and account-switcher tests; six recipient tests cover actual original screenshots1440/390 and synthetic all-role1440/768/390 layouts, injection safety and navigation clearing. The first non-isolated26-case run25pass/1fail hit an unrelated pending-fixture row assertion while the live feed ran; rerunning against the same source with only the owned standalone stopped passes all26. No provider/routing/backend change.
 

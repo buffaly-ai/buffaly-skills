@@ -214,8 +214,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   // The exact text a destination receives quotes the whole email twice inside the dispatch envelope, so it is not printed
   // under the message. Each decision links to it in the evidence view instead (UI-STD-01 Principle 4).
    const evidenceHash="#evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
-    const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search");evidence.id="email-evidence";
-    if(mailReview){evidence.classList.add("ed-dispatch-command");mailReview.Commands.append(evidence);return;}
+    const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search",true,false,"Evidence");evidence.id="email-evidence";
+    if(mailReview){evidence.classList.add("ed-dispatch-command");evidence.classList.replace("btn-outline-secondary","btn-light");mailReview.Commands.append(evidence);return;}
     let commands=$("works").querySelector(".ed-decision:last-child .ed-actions");
    if(!commands){commands=document.createElement("div");commands.className="ed-actions";($("works").lastElementChild?.classList.contains("ed-decision")?$("works").lastElementChild:$("works")).append(commands);}
    if(conversationThread)EmailConversations.appendArchive(commands);
@@ -238,17 +238,17 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    const processed=!work.LocalDisposition&&["Accepted","NoAction","Notice","WakeRecorded","PreviouslyHandled"].includes(work.State);
     if(isOpen(work)) {
        const unanalyzed=["Unclassified","AgentEvaluationRequired","Disabled"].includes(work.State);
-        if(unanalyzed) actions.append(button("Analyze email",()=>{actingWork=work;return submitInstructions(null,"AddDispatchNote",{WorkKey:work.WorkKey,ExpectedDecisionRevision:work.DecisionRevision,Note:analysisNote},current=>openNote(current));},true,"fa-search"));
-       actions.append(button("Choose destination and send",control=>openPick("send",work,control),!unanalyzed&&!isConfirmable(work)&&!work.CanSendAgain&&work.State!=="Error"));
-      actions.append(button(work.Creation?"Continue session creation":"Create session and send",control=>openCreate(work,control)));
-     actions.append(button("Ask the agent to reconsider",control=>openNote(work,control),work.State==="Error"));
+        if(unanalyzed) actions.append(button("Analyze email",()=>{actingWork=work;return submitInstructions(null,"AddDispatchNote",{WorkKey:work.WorkKey,ExpectedDecisionRevision:work.DecisionRevision,Note:analysisNote},current=>openNote(current));},true,"fa-search",true,false,"Analyze"));
+       actions.append(button("Choose destination and send",control=>openPick("send",work,control),!unanalyzed&&!isConfirmable(work)&&!work.CanSendAgain&&work.State!=="Error","fa-share-square",true,false,"Send to session"));
+      actions.append(button(work.Creation?"Continue session creation":"Create session and send",control=>openCreate(work,control),false,"fa-plus",true,false,work.Creation?"Continue creation":"New session"));
+     actions.append(button("Ask the agent to reconsider",control=>openNote(work,control),work.State==="Error","fa-redo",true,false,"Reconsider"));
    }
    if(work.LocalDisposition) actions.append(button("Restore to review",()=>setDisposition(work,null),true,"fa-undo"));
     else if(!conversationThread&&!mailReview) actions.append(button("Archive",()=>setDisposition(work,"Archived"),processed&&!actions.querySelector(".btn-primary"),"fa-archive"));
    if(work.LearningState) section.append(text("p",describe("learningState",work.LearningState),"ed-meta"));
     if(mailReview){
      // Mail keeps Reply as primary and its native Archive. Dispatch uses the same guarded handlers.
-     for(const command of [...actions.children]){command.classList.add("ed-dispatch-command");command.classList.replace("btn-primary","btn-outline-secondary");mailReview.Commands.append(command);}
+     for(const command of [...actions.children]){command.classList.add("ed-dispatch-command");command.classList.replace("btn-primary","btn-light");command.classList.replace("btn-outline-secondary","btn-light");mailReview.Commands.append(command);}
     }else if(actions.childElementCount) section.append(actions);
    return section;
   }

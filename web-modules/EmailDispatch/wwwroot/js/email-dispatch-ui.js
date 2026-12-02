@@ -58,7 +58,7 @@ window.EmailDispatchUi = (() => {
   return ObjectUtil.Promisify(client, invoke, [values]);
  }
  // icon is a Font Awesome 5 Free class from the UI-STD-01 Rule 3 list (for example fa-check for Confirm).
- function button(label, action, primary = false, icon = "", busy = true, compact = false) { const element = text("button", compact && icon ? "" : label, "btn " + (primary ? "btn-primary" : "btn-outline-secondary")); element.type = "button"; if (icon) { const glyph = text("i", "", "fas " + icon); glyph.setAttribute("aria-hidden", "true"); element.prepend(glyph); } if(compact && icon){element.classList.add("ed-icon-button");element.title=label;element.setAttribute("aria-label",label);} element.addEventListener("click", () => busy ? run(element, action) : action(element)); return element; }
+ function button(label, action, primary = false, icon = "", busy = true, compact = false, caption = label) { const element = text("button", compact && icon ? "" : caption, "btn " + (primary ? "btn-primary" : "btn-outline-secondary")); element.type = "button"; if (icon) { const glyph = text("i", "", "fas " + icon); glyph.setAttribute("aria-hidden", "true"); element.prepend(glyph); } if(compact && icon)element.classList.add("ed-icon-button");if(compact && icon || caption!==label){element.title=label;element.setAttribute("aria-label",label);} element.addEventListener("click", () => busy ? run(element, action) : action(element)); return element; }
  // One owner for every dialog (UI-STD-01 Rules 1 and 7). MasterPage's ModalControl needs MasterPage, jQuery and Bootstrap's
  // JavaScript, which the standalone foundation deliberately excludes, so the native <dialog> is used. showModal() makes the
  // page inert and Escape closes it; Tab is kept inside explicitly. Focus moves to the dialog's [autofocus] field, or its first
@@ -99,7 +99,7 @@ window.EmailDispatchUi = (() => {
  }
   // One sandbox sizing/identity owner for Review and Conversations.
    function bindEmailFrame(frame, plain) {
-    let token=null, ready=false, textOnly=false;
+     let token=null, ready=false, textOnly=false, compact=false;
     // Local representation choice is synchronous; a spinner would restore the old button label after display().
     const toggle=button("Show captured text",()=>{textOnly=!textOnly;display();},false,"fa-file-alt",false);
     toggle.hidden=true;
@@ -107,7 +107,9 @@ window.EmailDispatchUi = (() => {
      const formatted=ready&&!textOnly;
      frame.classList.toggle("ed-email-frame-pending",!formatted);
      plain.hidden=formatted;
-     toggle.hidden=!ready;toggle.lastChild.textContent=formatted?"Show captured text":"Show formatted email";
+      const label=formatted?"Show captured text":"Show formatted email";
+      toggle.hidden=!ready;toggle.lastChild.textContent=compact?"":label;
+      if(compact){toggle.title=label;toggle.setAttribute("aria-label",label);}
     }
     window.addEventListener("message",event=>{
      const data=event.data;
@@ -117,7 +119,7 @@ window.EmailDispatchUi = (() => {
      ready=true;display();
     });
     return {
-     mount(commands){commands.append(toggle);},
+      mount(commands,iconOnly=false){compact=iconOnly;toggle.classList.toggle("ed-icon-button",compact);commands.append(toggle);display();},
      reset(){token=null;ready=false;textOnly=false;frame.hidden=true;frame.removeAttribute("srcdoc");display();},
      show(body){if(!body?.HtmlDocument)return;token=body.ResizeToken;ready=false;textOnly=false;display();frame.style.height="600px";frame.srcdoc=body.HtmlDocument;frame.hidden=false;}
     };

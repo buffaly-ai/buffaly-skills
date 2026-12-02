@@ -1,5 +1,8 @@
 # email-mail.js history
 
+## 2026-12-02 - One Reply and a compact envelope
+Merge Reply/Quick reply into the existing inline Reply workflow. Reply all and Forward retain their existing modes as named icon targets; state/label actions keep their complete payloads. The full sender/date and all populated recipient roles reuse the shared mail-envelope owner instead of the tall record table. Back keeps its folder target with a named icon. The formatted/captured toggle uses the shared compact option. No account, source, draft/save/send guard or dispatch decision logic change. Final source93/93 passes; native race tests now wait for the inline route, and actual local proof follows normal publication.
+
 ## 2026-12-02 — Mail is the unified reading, replying and dispatch workspace
 Eligible incoming, nonarchived/nontrash/nonspam messages mount the existing EmailDispatchReview bridge with the current native message and reader-generation guard. Route cancellation and beginReader synchronously clear previous dispatch controls and dialogs; rebuilding native commands remounts the same decision actions without changing body/frame or reply behavior. Reply, ReplyAll/Forward, Quick reply, versioned draft editing, native state/labels, folder counts, selection, pending-send recovery and exact original account/thread/message remain owned by this controller and unchanged. No new API, mail store, permissions, core edit or automatic send. Shared command/status/form owners are retained. Controlled-transport regression exercises native ReplyAll Cc after dispatch-dialog use and verifies zero email submissions; real installed screenshots are a separate acceptance step.
 

@@ -150,23 +150,24 @@ window.EmailMail=(()=>{
    if(active(token)&&message===original)location.hash=`#mail-reply/${original.MessageID}/${created.DraftID}`;
   }
   async function state(changes,returnToList=false){const original=message,token=version;await call("SaveMailState",{Request:{MailboxID:account.MailboxID,MessageID:original.MessageID,IsRead:original.IsRead,IsArchived:original.IsArchived,IsTrashed:original.IsTrashed,IsSpam:original.IsSpam,IsStarred:original.IsStarred,Labels:original.Labels,...changes}});list.invalidate();if(active(token)&&message===original){message={...original,...changes};messageCommands();if(returnToList)location.hash="#mail/"+folder;}}
-   // UI-STD-01 Rule 3.1: every message command sits together on one line in the shared command area above the subject.
-   // Reply leads as the primary command; the state changes are compact icon buttons; Save labels saves the label field below.
-   function messageCommands(){
-    const host=$("mail-message-commands");host.replaceChildren();
-     if(account.CanDraft)host.append(button("Reply",()=>create("Reply"),true,"fa-reply"),button("Quick reply",quickReply,false,"fa-reply"),button("Reply all",()=>create("ReplyAll"),false,"fa-reply-all"),button("Forward",()=>create("Forward"),false,"fa-share"));
-     host.append(button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope",true,true),button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive",true,true),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,true),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban",true,true),button("Save labels",()=>state({Labels:lines($("mail-message-labels").value)}),false,"fa-check"));frame.mount(host);EmailDispatchReview.renderMail();
-   }
-   // UI-STD-01 Rule 1 / Principle 5: read-only message facts use the shared Inputs details table.
-   function messageHeader(result){
-    $("mail-message-facts").replaceChildren(details([["From",result.From.join(", ")],["To",result.To.join(", ")],["Cc",result.Cc.join(", ")],["When",date(result.EmailDateUtc)]]));
+    // One reader toolbar: Reply opens the existing inline composer, not a second equivalent reply command.
+    // Familiar secondary actions use the shared named icon targets; dispatch retains the same guarded owner.
+    function messageCommands(){
+     const host=$("mail-message-commands");host.replaceChildren();
+      if(account.CanDraft)host.append(button("Reply",quickReply,true,"fa-reply"),button("Reply all",()=>create("ReplyAll"),false,"fa-reply-all",true,true),button("Forward",()=>create("Forward"),false,"fa-share",true,true));
+      host.append(button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope",true,true),button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive",true,true),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,true),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban",true,true),button("Save labels",()=>state({Labels:lines($("mail-message-labels").value)}),false,"fa-tag",true,true));frame.mount(host,true);EmailDispatchReview.renderMail();
+    }
+    // Reuse the approved compact mail envelope owner; full addresses remain visible and safely wrapped.
+    function messageHeader(result){
+     const meta=text("div","","ed-message-meta"),sender=text("p",result.From.join(", "),"ed-sender"),received=text("p",date(result.EmailDateUtc),"ed-meta");
+     meta.append(sender,received);$("mail-message-facts").replaceChildren(meta,EmailDispatchUi.recipientHeader(result));
    }
   async function openMessage(id,token){
    if(!active(token))return;
    const generation=beginReader("Loading email…");showView("mail-message");
    const result=await call("GetMailMessage",{MessageID:id});if(!readerActive(token,generation))return;
    if(conversation!==result.ConversationID)context.hidden=true;
-   message=result;conversation=result.ConversationID;$("mail-message-title").textContent=result.Subject||"No subject";$("mail-message-back").href="#mail/"+folder;$("mail-message-back").textContent="Back to "+folder;
+    message=result;conversation=result.ConversationID;$("mail-message-title").textContent=result.Subject||"No subject";$("mail-message-back").href="#mail/"+folder;$("mail-message-back").title="Back to "+folder;$("mail-message-back").setAttribute("aria-label","Back to "+folder);
    context.querySelectorAll("a").forEach(anchor=>{if(anchor.hash==="#mail-message/"+id)anchor.setAttribute("aria-current","true");else anchor.removeAttribute("aria-current");});
      messageHeader(result);$("mail-message-labels").value=result.Labels.join("\n");$("mail-label-form").hidden=false;$("mail-text").textContent=result.Text??"No text alternative.";messageCommands();attachments.reset();
     if(result.Direction==="Incoming"&&!result.IsTrashed&&!result.IsSpam&&!result.IsArchived)run(null,()=>EmailDispatchReview.openMail(result,()=>readerActive(token,generation)&&message?.MessageID===result.MessageID&&!message.IsTrashed&&!message.IsSpam&&!message.IsArchived));

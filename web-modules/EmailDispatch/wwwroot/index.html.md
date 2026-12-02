@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-02 - Compact consolidated reader
+Matt rejected the top-heavy toolbar and headers. The shared reader now has a named Back icon in the single wrapping command area; subject and the approved compact envelope precede the slim dispatch status. No extra view, overflow menu or hidden dispatch function. Cache keys move together to CSS0.10.2, sharedUI0.6.2, Mail0.6.3 and dispatcher0.7.1. Source controller/layout regression93/93 passes including desktop, tablet, phone and200%CSSzoom; actual installed proof is separate.
+
 ## 2026-12-02 — Dispatcher functionality in the native Mail reader
 Adds the dispatch-status host above the existing subject and advances email-mail.js to0.6.2 and email-dispatch.js to0.7.0 together. Existing Mail navigation, native reply/draft fields, formatted-body frame and single shared command row remain. No generated client, stylesheet, backend, core or schema changes. The shared Review owner now mounts its existing decisions and guarded dialogs in Mail; Mail retains Reply as primary and owns Archive. Source controller/regression and installed screenshot evidence are recorded in the mail-dispatch-consolidation task, not inferred from markup alone.
 
