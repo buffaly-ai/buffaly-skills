@@ -1,5 +1,8 @@
 # email-dispatch-ui.js - shared controls
 
+## 2026-12-02 - Requested grouped reader actions
+Add one shared native-popover dropdown for Reply, More and Buffaly. Native light-dismiss/Escape and implicit anchor positioning keep menus in the top layer; shared keyboard arrows/Home/End select choices. Menu actions retain the existing guarded buttons. Dialog focus resolves the hidden menu choice to its visible trigger. No parallel action transport or global listener lifecycle. Focused source regression101/101 passes, including reply modes, dialogs, mobile/zoom bounds and unchanged account/source protections.
+
 ## 2026-12-02 - Accessible short captions and compact body toggle
 The shared button owner accepts an optional short visible caption while retaining its full accessible name/title. The shared safe-frame owner can mount its existing formatted/captured toggle as a named icon in Mail; representation switching, opaque-origin/token/source checks and normal Review/Conversation labels remain. No second frame/control implementation. Source93/93 passes, including actual controllers, inline Reply, native formatted-body races and desktop/phone/zoom geometry.
 

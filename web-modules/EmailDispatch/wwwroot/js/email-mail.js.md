@@ -1,5 +1,8 @@
 # email-mail.js history
 
+## 2026-12-02 - Reply mode picker and named mail commands
+Matt explicitly requests Reply/Reply all/Forward under one button, no reader labels, understandable Archive/Delete, and grouped secondary controls. Reuse shared dropdown and existing inline Reply and native ReplyAll/Forward draft creation. Show named Archive and Delete (Move to trash accessible name); place Mark unread/read, Mark spam/Not spam and formatted-body toggle under More. Remove label editing entirely, while complete-state changes preserve stored Labels and IsStarred. No provider, account, draft/send or core behavior change. Focused source101/101 passes; installed proof follows normal package installation.
+
 ## 2026-12-02 - One Reply and a compact envelope
 Merge Reply/Quick reply into the existing inline Reply workflow. Reply all and Forward retain their existing modes as named icon targets; state/label actions keep their complete payloads. The full sender/date and all populated recipient roles reuse the shared mail-envelope owner instead of the tall record table. Back keeps its folder target with a named icon. The formatted/captured toggle uses the shared compact option. No account, source, draft/save/send guard or dispatch decision logic change. Final source93/93 passes; native race tests now wait for the inline route, and actual local proof follows normal publication.
 

@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-02 - Grouped reader toolbar
+Remove unused label form/textarea as explicitly requested. Keep the same command/status/reading hosts and normal native draft editor. Advance shared asset cache keys together to CSS0.11.0, sharedUI0.7.0, Mail0.7.0 and dispatcher0.8.0 for the Reply/More/Buffaly dropdown update. Focused source101/101 passes; installed local screenshot acceptance is separate.
+
 ## 2026-12-02 - Compact consolidated reader
 Matt rejected the top-heavy toolbar and headers. The shared reader now has a named Back icon in the single wrapping command area; subject and the approved compact envelope precede the slim dispatch status. No extra view, overflow menu or hidden dispatch function. Cache keys move together to CSS0.10.2, sharedUI0.6.2, Mail0.6.3 and dispatcher0.7.1. Source controller/layout regression93/93 passes including desktop, tablet, phone and200%CSSzoom; actual installed proof is separate.
 

@@ -31,7 +31,7 @@ window.EmailDispatchUi = (() => {
   // $() returns the foundation's SafeElement Proxy. It is never === document.activeElement and never instanceof
   // HTMLButtonElement, so the focus check and the spinner check both use the real element. Before this, commands
   // passed through submit() and click() were disabled but never showed their spinner.
-  const element = control?.__isSafeElement === true ? control.element : control;
+   const element = control?.__isSafeElement === true ? control.element : control;
   const spinner = element instanceof HTMLButtonElement;
   // Disabling the focused command drops focus to <body>, so a refused command (for example a Send the server rejects)
   // left keyboard users nowhere. Focus goes back only if it is still lost and the command is still on screen; a dialog
@@ -43,7 +43,7 @@ window.EmailDispatchUi = (() => {
   finally {
    if (spinner) ControlUtil.ToggleSpinnerOff(element); else if (element) element.disabled = false;
    const lost = document.activeElement === null || document.activeElement === document.body;
-   if (focused && lost && element.isConnected && element.getClientRects().length > 0) element.focus();
+   if (focused && lost && element.isConnected) commandTrigger(element)?.focus();
   }
  }
  // The generated ObjectAsync wrapper sets an error handler on FooObject, while
@@ -59,7 +59,25 @@ window.EmailDispatchUi = (() => {
  }
  // icon is a Font Awesome 5 Free class from the UI-STD-01 Rule 3 list (for example fa-check for Confirm).
  function button(label, action, primary = false, icon = "", busy = true, compact = false, caption = label) { const element = text("button", compact && icon ? "" : caption, "btn " + (primary ? "btn-primary" : "btn-outline-secondary")); element.type = "button"; if (icon) { const glyph = text("i", "", "fas " + icon); glyph.setAttribute("aria-hidden", "true"); element.prepend(glyph); } if(compact && icon)element.classList.add("ed-icon-button");if(compact && icon || caption!==label){element.title=label;element.setAttribute("aria-label",label);} element.addEventListener("click", () => busy ? run(element, action) : action(element)); return element; }
- // One owner for every dialog (UI-STD-01 Rules 1 and 7). MasterPage's ModalControl needs MasterPage, jQuery and Bootstrap's
+  // Native popovers supply light-dismiss/Escape without another framework or per-page listener lifetime.
+  // Matt explicitly requested grouped reader commands. Menu choices still use the existing guarded action buttons.
+  const commandTrigger = element => document.getElementById(element?.closest('[data-command-trigger]')?.dataset.commandTrigger) ?? (element?.getClientRects().length ? element : null);
+  function dropdown(id, label, commands = [], primary = false, icon = "") {
+   const element=text("div","","ed-dropdown"),trigger=button(label,()=>{},primary,icon,false),items=text("div","","ed-command-menu");
+   trigger.id=id+"-toggle";trigger.setAttribute("popovertarget",id);trigger.setAttribute("aria-expanded","false");
+   const caret=text("i","","fas fa-chevron-down ed-dropdown-caret");caret.setAttribute("aria-hidden","true");trigger.append(caret);
+   items.id=id;items.setAttribute("popover","auto");items.setAttribute("aria-label",label+" actions");items.dataset.commandTrigger=trigger.id;
+   items.addEventListener("toggle",event=>trigger.setAttribute("aria-expanded",String(event.newState==="open")));
+   items.addEventListener("click",event=>{if(event.target.closest("button,a"))items.hidePopover();},true);
+   items.addEventListener("keydown",event=>{
+    if(!["ArrowDown","ArrowUp","Home","End"].includes(event.key))return;
+    const choices=[...items.querySelectorAll("button:not([disabled]),a[href]")].filter(item=>!item.hidden),index=choices.indexOf(document.activeElement);
+    if(!choices.length)return;event.preventDefault();choices[event.key==="Home"?0:event.key==="End"?choices.length-1:(index+(event.key==="ArrowUp"?-1:1)+choices.length)%choices.length].focus();
+   });
+   trigger.addEventListener("keydown",event=>{if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();items.showPopover();const choices=[...items.querySelectorAll("button:not([disabled]),a[href]")].filter(item=>!item.hidden);(event.key==="ArrowUp"?choices.at(-1):choices[0])?.focus();}});
+   items.append(...commands);element.append(trigger,items);return {element,trigger,items};
+  }
+  // One owner for every dialog (UI-STD-01 Rules 1 and 7). MasterPage's ModalControl needs MasterPage, jQuery and Bootstrap's
  // JavaScript, which the standalone foundation deliberately excludes, so the native <dialog> is used. showModal() makes the
  // page inert and Escape closes it; Tab is kept inside explicitly. Focus moves to the dialog's [autofocus] field, or its first
  // footer command (Cancel), and returns to the command that opened it.
@@ -76,7 +94,7 @@ window.EmailDispatchUi = (() => {
    else if (!event.shiftKey && document.activeElement === last) { first.focus(); event.preventDefault(); }
   });
  return {
-   open(from) { trigger = from ?? document.activeElement; const message = element.querySelector(".ed-dialog-message"); if (message) hideMessage(message); element.showModal(); (element.querySelector("[autofocus]") ?? element.querySelector(".ed-dialog-footer button"))?.focus(); },
+    open(from) { trigger = commandTrigger(from ?? document.activeElement); const message = element.querySelector(".ed-dialog-message"); if (message) hideMessage(message); element.showModal(); (element.querySelector("[autofocus]") ?? element.querySelector(".ed-dialog-footer button"))?.focus(); },
     close() { if (element.open) element.close(); }
    };
   }
@@ -334,5 +352,5 @@ window.EmailDispatchUi = (() => {
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,mailParticipants,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,clearNotice,run,request,button,dropdown,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,mailParticipants,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();

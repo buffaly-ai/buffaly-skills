@@ -76,7 +76,6 @@ window.EmailMail=(()=>{
    $("mail-message-title").textContent="Conversation";$("mail-text").textContent=loading;
      $("mail-message-facts").replaceChildren();$("mail-message-commands").replaceChildren();$("mail-attachments").replaceChildren();
    $("mail-attachment-pager").replaceChildren();$("mail-attachment-pager").hidden=true;
-   $("mail-message-labels").value="";$("mail-label-form").hidden=true;
    return generation;
   }
   async function ensureAccount(){if(EmailDispatchAccounts.current?.Provider!=="IF.Mail"||!EmailDispatchAccounts.current?.Connected)throw new UserError("Choose a connected IF.Mail account in Accounts.");if(!account)account=await call("GetMailAccount");return account;}
@@ -150,12 +149,13 @@ window.EmailMail=(()=>{
    if(active(token)&&message===original)location.hash=`#mail-reply/${original.MessageID}/${created.DraftID}`;
   }
   async function state(changes,returnToList=false){const original=message,token=version;await call("SaveMailState",{Request:{MailboxID:account.MailboxID,MessageID:original.MessageID,IsRead:original.IsRead,IsArchived:original.IsArchived,IsTrashed:original.IsTrashed,IsSpam:original.IsSpam,IsStarred:original.IsStarred,Labels:original.Labels,...changes}});list.invalidate();if(active(token)&&message===original){message={...original,...changes};messageCommands();if(returnToList)location.hash="#mail/"+folder;}}
-    // One reader toolbar: Reply opens the existing inline composer, not a second equivalent reply command.
-    // Familiar secondary actions use the shared named icon targets; dispatch retains the same guarded owner.
+    // Matt requested one Reply mode picker and named archive/delete actions, with secondary mail controls grouped.
     function messageCommands(){
      const host=$("mail-message-commands");host.replaceChildren();
-      if(account.CanDraft)host.append(button("Reply",quickReply,true,"fa-reply"),button("Reply all",()=>create("ReplyAll"),false,"fa-reply-all",true,true),button("Forward",()=>create("Forward"),false,"fa-share",true,true));
-      host.append(button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope",true,true),button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive",true,true),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,true),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban",true,true),button("Save labels",()=>state({Labels:lines($("mail-message-labels").value)}),false,"fa-tag",true,true));frame.mount(host,true);EmailDispatchReview.renderMail();
+      if(account.CanDraft)host.append(EmailDispatchUi.dropdown("mail-reply-menu","Reply",[button("Reply",quickReply,false,"fa-reply"),button("Reply all",()=>create("ReplyAll"),false,"fa-reply-all"),button("Forward",()=>create("Forward"),false,"fa-share")],true,"fa-reply").element);
+      host.append(button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive"),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,false,message.IsTrashed?"Restore":"Delete"));
+      const more=EmailDispatchUi.dropdown("mail-more-menu","More",[button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope"),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban")]);
+      frame.mount(more.items);host.append(more.element);EmailDispatchReview.renderMail();
     }
     // Reuse the approved compact mail envelope owner; full addresses remain visible and safely wrapped.
     function messageHeader(result){
@@ -169,7 +169,7 @@ window.EmailMail=(()=>{
    if(conversation!==result.ConversationID)context.hidden=true;
     message=result;conversation=result.ConversationID;$("mail-message-title").textContent=result.Subject||"No subject";$("mail-message-back").href="#mail/"+folder;$("mail-message-back").title="Back to "+folder;$("mail-message-back").setAttribute("aria-label","Back to "+folder);
    context.querySelectorAll("a").forEach(anchor=>{if(anchor.hash==="#mail-message/"+id)anchor.setAttribute("aria-current","true");else anchor.removeAttribute("aria-current");});
-     messageHeader(result);$("mail-message-labels").value=result.Labels.join("\n");$("mail-label-form").hidden=false;$("mail-text").textContent=result.Text??"No text alternative.";messageCommands();attachments.reset();
+      messageHeader(result);$("mail-text").textContent=result.Text??"No text alternative.";messageCommands();attachments.reset();
     if(result.Direction==="Incoming"&&!result.IsTrashed&&!result.IsSpam&&!result.IsArchived)run(null,()=>EmailDispatchReview.openMail(result,()=>readerActive(token,generation)&&message?.MessageID===result.MessageID&&!message.IsTrashed&&!message.IsSpam&&!message.IsArchived));
     if(!result.IsRead){await state({IsRead:true});if(!readerActive(token,generation))return;}
    if(result.Html!==null){const body=await call("GetMailFormattedBody",{MessageID:id});if(readerActive(token,generation))frame.show(body);}
@@ -250,7 +250,6 @@ window.EmailMail=(()=>{
  }
    [["Inbox","fa-inbox"],["Sent","fa-paper-plane"],["Drafts","fa-file-alt"],["Archive","fa-archive"],["Spam","fa-ban"],["Trash","fa-trash"],["All","fa-envelope"]].forEach(([name,icon])=>{const anchor=link(name,"#mail/"+name);const glyph=text("i","","fas "+icon);glyph.setAttribute("aria-hidden","true");anchor.prepend(glyph);$("mail-folders").append(anchor);});
     $("mail-search-form").addEventListener("submit",event=>{event.preventDefault();if(selection.running||selection.loading)return;appliedFilters={...appliedFilters,Search:$("mail-search").value};showFilters();list.reset();});
- $("mail-label-form").addEventListener("submit",event=>{event.preventDefault();run(null,()=>command(()=>state({Labels:lines($("mail-message-labels").value)})));});
  $("mail-draft-form").addEventListener("submit",event=>{event.preventDefault();run(null,()=>command(()=>save()));});
  $("mail-draft-form").addEventListener("input",schedule);
  $("mail-draft-files").addEventListener("change",event=>{if(event.target.name==="mail-draft-attachment"){selectedFile=Number(event.target.value);draftCommands();}});

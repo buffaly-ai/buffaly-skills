@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-12-02 - Buffaly menu with meaningful analysis states
+Native Mail mounts existing guarded dispatch actions under one shared Buffaly dropdown; View evidence becomes the plain-language Dispatch details link there. Reconsider is absent for Unclassified/AgentEvaluationRequired/Disabled and Pending; failed preparation without a decision offers Retry analysis. Existing Review dialogs/transport and all identity/revision/send protections remain. Polling defers while any command popover is open, just as for dialogs. Source101/101 passes, including state visibility, menu cancellation/focus, explicit fake transport and stale-source rejection. No live analysis or sending implied.
+
 ## 2026-12-02 - Short shared dispatch captions
 Use Analyze, Send to session, New session and Reconsider captions with the full existing action names retained as accessible names/tooltips. Add the existing Font Awesome action glyphs. Mail mounts these as quiet shared light buttons in its one command owner, keeping Reply primary; Review uses the same captions and unchanged dialogs. Evidence caption is shortened consistently. All source/account/revision, submission, learning and explicit-send protections remain. Final focused source93/93 passes, including confirmed fake transport, mismatches and stale navigation/polling; no live email or dispatch is sent by these tests.
 

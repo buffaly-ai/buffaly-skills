@@ -200,12 +200,15 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   clearTimeout(pollTimer);
     if(!selectedEmail.Works.some(work=>isOpen(work)||work.State==="GuidedDispatchReady"||work.LearningState==="Pending")) return;
   const key=selectedEmail.Email.ObservationKey;
-   pollTimer=setTimeout(()=>run(null,async()=>{ if(!isCurrentEmail(key)) return; if(document.querySelector("dialog[open]")) { schedule(); return; } await reload(false); }),10000);
+   pollTimer=setTimeout(()=>run(null,async()=>{ if(!isCurrentEmail(key)) return; if(document.querySelector("dialog[open],[popover]:popover-open")) { schedule(); return; } await reload(false); }),10000);
  }
   function works() {
      const host=mailReview?document.getElementById("mail-message-dispatch"):$("works");
      host.replaceChildren();
-     if(mailReview)mailReview.Commands.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());
+     if(mailReview){
+      mailReview.Commands.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());
+      mailReview.Menu=EmailDispatchUi.dropdown("mail-buffaly-menu","Buffaly");mailReview.Menu.element.classList.add("ed-dispatch-command");mailReview.Commands.append(mailReview.Menu.element);
+     }
   // Only current decisions. A decision the requeue replaced (Superseded) is history: the evidence view shows it with what
   // it held, never as a second "Send to" beside the new decision (UI-STD-01 Principle 13).
    const current=selectedEmail.Works.filter(work=>work.State!=="Superseded");
@@ -213,9 +216,9 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     else for(const work of current) host.append(decision(work));
   // The exact text a destination receives quotes the whole email twice inside the dispatch envelope, so it is not printed
   // under the message. Each decision links to it in the evidence view instead (UI-STD-01 Principle 4).
-   const evidenceHash="#evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
-    const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search",true,false,"Evidence");evidence.id="email-evidence";
-    if(mailReview){evidence.classList.add("ed-dispatch-command");evidence.classList.replace("btn-outline-secondary","btn-light");mailReview.Commands.append(evidence);return;}
+    const evidenceHash="#evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
+    if(mailReview){const evidence=link("Dispatch details",evidenceHash);const icon=text("i","","fas fa-history");icon.setAttribute("aria-hidden","true");evidence.prepend(icon);mailReview.Menu.items.append(evidence);return;}
+     const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search",true,false,"Evidence");evidence.id="email-evidence";
     let commands=$("works").querySelector(".ed-decision:last-child .ed-actions");
    if(!commands){commands=document.createElement("div");commands.className="ed-actions";($("works").lastElementChild?.classList.contains("ed-decision")?$("works").lastElementChild:$("works")).append(commands);}
    if(conversationThread)EmailConversations.appendArchive(commands);
@@ -241,14 +244,17 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
         if(unanalyzed) actions.append(button("Analyze email",()=>{actingWork=work;return submitInstructions(null,"AddDispatchNote",{WorkKey:work.WorkKey,ExpectedDecisionRevision:work.DecisionRevision,Note:analysisNote},current=>openNote(current));},true,"fa-search",true,false,"Analyze"));
        actions.append(button("Choose destination and send",control=>openPick("send",work,control),!unanalyzed&&!isConfirmable(work)&&!work.CanSendAgain&&work.State!=="Error","fa-share-square",true,false,"Send to session"));
       actions.append(button(work.Creation?"Continue session creation":"Create session and send",control=>openCreate(work,control),false,"fa-plus",true,false,work.Creation?"Continue creation":"New session"));
-     actions.append(button("Ask the agent to reconsider",control=>openNote(work,control),work.State==="Error","fa-redo",true,false,"Reconsider"));
+     if(!unanalyzed&&work.State!=="Pending"){
+      const retry=!work.Decision&&["Error","PreparationFailed"].includes(work.State);
+      actions.append(button(retry?"Retry analysis":"Ask the agent to reconsider",control=>openNote(work,control),work.State==="Error","fa-redo",true,false,retry?"Retry analysis":"Reconsider"));
+     }
    }
    if(work.LocalDisposition) actions.append(button("Restore to review",()=>setDisposition(work,null),true,"fa-undo"));
     else if(!conversationThread&&!mailReview) actions.append(button("Archive",()=>setDisposition(work,"Archived"),processed&&!actions.querySelector(".btn-primary"),"fa-archive"));
    if(work.LearningState) section.append(text("p",describe("learningState",work.LearningState),"ed-meta"));
     if(mailReview){
      // Mail keeps Reply as primary and its native Archive. Dispatch uses the same guarded handlers.
-     for(const command of [...actions.children]){command.classList.add("ed-dispatch-command");command.classList.replace("btn-primary","btn-light");command.classList.replace("btn-outline-secondary","btn-light");mailReview.Commands.append(command);}
+     for(const command of [...actions.children]){command.classList.replace("btn-primary","btn-light");command.classList.replace("btn-outline-secondary","btn-light");mailReview.Menu.items.append(command);}
     }else if(actions.childElementCount) section.append(actions);
    return section;
   }
