@@ -24637,7 +24637,7 @@
       "PackageType": "WebModule",
       "Title": "FairPath private read assistant",
       "Description": "Buffaly Web Module package for FairPath private read assistant.",
-      "Version": "0.1.7",
+      "Version": "0.1.8",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/FairPath.Chat.Connector",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/FairPath.Chat.Connector",
@@ -24648,15 +24648,19 @@
       "Files": [
         {
           "Path": "Buffaly.Chat.Client.dll",
-          "Sha256": "bdfdd3a221d4e4a00c581059a8ceeeff64bdcc875d2b49fd2d765cb545de28a9"
+          "Sha256": "198399636de02121c51d9e028a1157ce66dd2004a62f522d00985df6654d9bd8"
         },
         {
           "Path": "Buffaly.Chat.Contracts.dll",
-          "Sha256": "dd1ae58fc34992f6c96df328073bce6705bf61d91c0e120aad146093a036b1e7"
+          "Sha256": "3def82865fc39786dd800f1e8a318df7212b56ad8030460e37af3fce45c3ee91"
         },
         {
           "Path": "FairPath.Chat.Connector.dll",
-          "Sha256": "f346b412f4f6a13e87b93e7b78bcb72142e9220988755917d642043d7b9d524f"
+          "Sha256": "92ac83fcbd992d004671b51ca367bb11889118e4facbbfc73a5189e58b307630"
+        },
+        {
+          "Path": "FairPath.Chat.Contracts.dll",
+          "Sha256": "56285dc2b573321cce77d2a1400514d8a7b1b59121ccba7fe91e517281ab654c"
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Administrator.pts",
@@ -24668,15 +24672,87 @@
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Agents/fairpath-administrator-read.agent.json",
-          "Sha256": "ae824d21865ea35b1aba17c602c78cd895dac1222560e06ac578afc9632f2a2e"
+          "Sha256": "a83374e3b9008fc9aa8a1d648223476dfeb044dc08cc1980875fc5d2eb611ab9"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Agents/fairpath-administrator-read.agent.json.md",
+          "Sha256": "2b8580c4abf646804b328638ad097262f0d2edceadb3b17cbb1b0da087f08ba8"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Agents/fairpath-doctor.agent.json",
+          "Sha256": "2a39779f0cc88dba4271bc317a8ab076a751c68f94b0498662c6c7c81dc6a5ef"
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Annotations.pts",
           "Sha256": "5aed2fe5b004297ec832f50e90355f75b9f342a24610bff9efacf8dbbbbd7550"
         },
         {
+          "Path": "ProjectArtifacts/FairPathAgent/ContextPrompts/ContextPromptDefinition.prompt.md",
+          "Sha256": "679957d604783fbad76511c699383f6de05106767999808bee4bd8d48205c8c8"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/ContextPrompts/fairpath-doctor.prompt.md",
+          "Sha256": "dbdb36e920984ca0201a78726877f5286c8f9bc57e95ac412c95afa39d6ae52c"
+        },
+        {
           "Path": "ProjectArtifacts/FairPathAgent/ContextPrompts/fairpath-read.prompt.md",
-          "Sha256": "9112bb3c514850cef34d9a29420e325bec8254d7f099e280f9a792075487dde0"
+          "Sha256": "3ba63c35a9bfa969ca98cabd65659fad2debeec8eb434664ba6fa81f2d3e828f"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/CreateProtoScriptAction.prompt.md",
+          "Sha256": "430a00586edd1ec1a13d5d6d86264ab025cda5ed3427f7e39188a777bee6294b"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/CreateSkillPrototype.prompt.md",
+          "Sha256": "0dbfd351cb3483ecb5edc81ebfc7815561d5eba3d4cd17f72ebfdc3bd24e6f09"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/RememberHowToDoSomething.prompt.md",
+          "Sha256": "063e03012e4e3aa21c612e60f7d5177e62f540f196648660115607612f410813"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/RememberOntologyObject.prompt.md",
+          "Sha256": "2994ad6e6e50e82e36dad82727a4baa1eba04f950076192a97ad650eee55dad3"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/UserWorkspaceHtml.prompt.md",
+          "Sha256": "a5a8d7c40e5cda3a9c233d51757daa1e2802496d18cfe654f503f473d3accac2"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/UserWorkspaceTask.prompt.md",
+          "Sha256": "2d9dbf68c841d032fc7b77274ac00e4bb6592f5871789ea6812ea1fd352846d0"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Prompts/WriteProtoScriptCode.prompt.md",
+          "Sha256": "17945e95288f99823d7c411f79363ec74fe1bb833157d097953b60e6783a3d26"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/Service.pts",
+          "Sha256": "8f4b48613cbc1b179d29217b02eb1f458f8d7851b9784297ff62c20978e2b107"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/SharedAuthoringActions.pts",
+          "Sha256": "6c11cc816fa2a2175df1bfb9f4c1bb062d2c74ccb62f13bdc967c83a3e80f7d9"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/SharedMemoryActions.pts",
+          "Sha256": "f07c39fdfd8b02437fc91893b12545acf6cdf3fe7f3d8f44ef9a060ca383c0a5"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/SharedOntology.pts",
+          "Sha256": "18888dba4275ea2600dbe5de08dde1cb9843be00a30e5cd24e9054bb1ba9b3e6"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Core/SharedPromptFileActions.pts",
+          "Sha256": "8c6d3d69c7e98971b58b4469b6b986c88b12d9599d1156e0595ddf813b817ab1"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Doctor.Skills.pts",
+          "Sha256": "4a42189b17dccd41b60600c2e0f01ca2949a56c30f7a640c09fcb23347657e13"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Doctor.Tools.pts",
+          "Sha256": "e9229da7b926ec508750e12baf709fb989c2bc9f35b541e803a85f4967e3d371"
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Foundation.pts",
@@ -24695,12 +24771,68 @@
           "Sha256": "24625cacf9ac5e48d81e45b1c69e6301b75cbd655269c02465c6d5368388b39f"
         },
         {
+          "Path": "ProjectArtifacts/FairPathAgent/Prompts/FairPathDoctor.prompt.md",
+          "Sha256": "15e3d08b7973d828da5951b00167f044cea19057f1591b5f3da5f1ccb694e00a"
+        },
+        {
           "Path": "ProjectArtifacts/FairPathAgent/Prompts/FairPathRead.prompt.md",
-          "Sha256": "b9e075f2eca7e2ef68d057ed936aff6b0e7e1c6e4ea5366e25664e68cdc85257"
+          "Sha256": "223e7481b83e10004ebd71323cf1e549540d393fb2ca7053e1c4c6ba3a809ed7"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Prompts/ToolUse.RunAction.md",
+          "Sha256": "d3499bc620526986203ea6663b06508a948a8bbddcb76f41b2cecca7ce15c91c"
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Replies.pts",
           "Sha256": "6bee3710d50f335eae996d771b3ab23350805e9ac6401ac3b4d4b9a4efbb856b"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Actions.pts",
+          "Sha256": "cdcadd39a403b559a7ca86c39110a8d5ca10d8f28438ad25c2f146fd4a86d059"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Administrator.pts",
+          "Sha256": "ea2a00d13021d9759fda6af6dce6c9e022682d0af0b2ca8d7bc2b9698b3247b0"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.AdministratorReads.pts",
+          "Sha256": "b74da2c807df798c8984c144abaa3ba0d6423b3450ccaf0cd9363f9f70e97397"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Annotations.pts",
+          "Sha256": "d47ba053cb8cefb2e40b87ddd1989858087a3681265656a4c9381455f7a7cb9d"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Doctor.pts",
+          "Sha256": "e42a1dc841e4623a158530c77afbb72d049038d271e564444c39670b6e331ade"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.FairPath.pts",
+          "Sha256": "9eef4b31f421daba8d357a0467bbced66c4fd238b7e75a9797112124912f0d24"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Imports.pts",
+          "Sha256": "4cd00bd14f85050dc09e148dbf0a7225980741336368b58c03c49db1e3c1db35"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.OrganizationReads.pts",
+          "Sha256": "03077f9d049da12cc6a7c2418cc2450de40b98ba456e54331a5aaf1acbf7ff23"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Replies.pts",
+          "Sha256": "13291c8bffae1c6fb3de578d4656dd084179c608bf5b11d9f8f77e3b2b4aabae"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Workspace.Actions.pts",
+          "Sha256": "e0d0b0bbeb6ab10c813792e550d13d74bb8c349598afc6c9ad83a46af9e07e72"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Workspace.Shared.pts",
+          "Sha256": "73c08e726ee8355b07ce35fc4158f5f9256acd2794241dd4b373785b9c36fe0a"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/User.Workspace.source-manifest.json",
+          "Sha256": "754868eca924c8f6bc42d5d13f33dd8b3d15b72f5f2ee357c24b4de8e0594875"
         },
         {
           "Path": "web-module.json",

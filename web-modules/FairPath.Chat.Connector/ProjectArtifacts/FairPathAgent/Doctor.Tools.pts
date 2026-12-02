@@ -1,0 +1,238 @@
+prototype FairPathDoctorAction : OpsAction;
+prototype FairPathDoctorEntity : SemanticEntityBase;
+[SemanticEntity("fairpath doctor clinical tools")]
+prototype FairPathDoctorSkill : SkillEntity
+{
+	Description = "Patient-scoped FairPath Doctor tools in the standard User workspace.";
+	ActionRoot = FairPathDoctorAction;
+}
+prototype FairPathDoctorService : Service
+{
+	function ConfigureAuthorization(string BaseUrl, string AuthorizationToken, string InstallationKey, int UserID, int OrganizationID, int RoleID, bool HasPatient, int PatientID) : string
+	{
+		return DoctorNative.ConfigureAuthorization(BaseUrl, AuthorizationToken, InstallationKey, UserID, OrganizationID, RoleID, HasPatient, PatientID);
+	}
+	ServiceName = "FairPathDoctorService";
+	Scope = "per-session";
+}
+partial prototype FairPathDoctorService#Current : FairPathDoctorService;
+[SemanticProgram.InfinitivePhrase("to get the fairpath doctor context")]
+prototype Doctor_GetContext : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetContext();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get the current fairpath patient details")]
+prototype Doctor_GetDetails : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetDetails();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to search fairpath doctor patients")]
+prototype Doctor_Search : FairPathDoctorAction
+{
+	function Execute(string Search, int SkipRows) : string
+	{
+		return DoctorNative.Search(Search, SkipRows);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to list fairpath doctor patient statuses")]
+prototype Doctor_GetStatuses : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetStatuses();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to search fairpath doctor patients by status")]
+prototype Doctor_SearchStatus : FairPathDoctorAction
+{
+	function Execute(int PatientStatusID, string Search, int SkipRows) : string
+	{
+		return DoctorNative.SearchStatus(PatientStatusID, Search, SkipRows);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get current patient events")]
+prototype Doctor_GetEvents : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetEvents();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get current patient readings")]
+prototype Doctor_GetReadings : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetReadings();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get current patient notes")]
+prototype Doctor_GetNotes : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetNotes();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get the current patient physician")]
+prototype Doctor_GetPhysician : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetPhysician();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get the current patient organization")]
+prototype Doctor_GetOrganization : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetOrganization();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get current patient devices")]
+prototype Doctor_GetDevices : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetDevices();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get the current patient program status")]
+prototype Doctor_GetStatus : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetStatus();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get clinical summary source")]
+prototype Doctor_GetClinicalSummarySource : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetClinicalSummarySource();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get onboarding summary source")]
+prototype Doctor_GetOnboardingSummarySource : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetOnboardingSummarySource();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to insert a current patient note")]
+prototype Doctor_InsertNote : FairPathDoctorAction
+{
+	function Execute(string Notes) : string
+	{
+		return DoctorNative.InsertNote(Notes);
+	}
+	Description = "Immediately saves a patient note as the signed-in clinician. This is a write, not a draft. Use only with authorized intent and configured tool policy.";
+}
+[SemanticProgram.InfinitivePhrase("to get a current patient ccm template")]
+prototype Doctor_GetCcmTemplate : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetCcmTemplate();
+	}
+	Description = "Returns draft template text only; displaying this result does not insert or save a note.";
+}
+[SemanticProgram.InfinitivePhrase("to get fairpath personal preferences")]
+prototype Doctor_GetPreferences : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetPreferences();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to save a fairpath personal preference")]
+prototype Doctor_SavePreference : FairPathDoctorAction
+{
+	function Execute(string Key, string Memory, bool Delete) : string
+	{
+		return DoctorNative.SavePreference(Key, Memory, Delete);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to search snomed concept identifiers")]
+prototype Doctor_GetSnomedConcepts : FairPathDoctorAction
+{
+	function Execute(string Term) : string
+	{
+		return DoctorNative.GetSnomedConcepts(Term);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to search places near a patient address")]
+prototype Doctor_SearchPlaces : FairPathDoctorAction
+{
+	function Execute(string Address, string Search) : string
+	{
+		return DoctorNative.SearchPlaces(Address, Search);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to get current patient messages")]
+prototype Doctor_GetMessages : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return DoctorNative.GetMessages();
+	}
+}
+[SemanticProgram.InfinitivePhrase("to prepare a current patient text message")]
+prototype Doctor_PrepareSms : FairPathDoctorAction
+{
+	function Execute(string Message) : string
+	{
+		return DoctorNative.PrepareSms(Message);
+	}
+	Description = "Prepares recipient and text; does not send. Render a reviewed SMS action.";
+}
+[SemanticProgram.InfinitivePhrase("to send an authorized current patient text message")]
+prototype Doctor_SendSms : FairPathDoctorAction
+{
+	function Execute(string Phone, string Message) : string
+	{
+		return DoctorNative.SendSms(Phone, Message);
+	}
+	Description = "Immediate external SMS effect. Only for specifically authorized outreach under configured policy. Adapter acceptance is not delivery. Never retry an ambiguous send automatically.";
+}
+[SemanticProgram.InfinitivePhrase("to wait for a current patient text reply")]
+prototype Doctor_WaitForReply : FairPathDoctorAction
+{
+	function Execute(int AfterMessageID, int SecondsToWait) : string
+	{
+		return DoctorNative.WaitForReply(AfterMessageID, SecondsToWait);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to list fairpath knowledge documents")]
+prototype Doctor_ListKnowledge : FairPathDoctorAction
+{
+	function Execute(string Corpus, int SkipRows) : string
+	{
+		return DoctorNative.ListKnowledgeDocuments(Corpus, SkipRows);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to read a fairpath knowledge document")]
+prototype Doctor_ReadKnowledge : FairPathDoctorAction
+{
+	function Execute(string Corpus, int ArtifactID, int Offset) : string
+	{
+		return DoctorNative.ReadKnowledgeDocument(Corpus, ArtifactID, Offset);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to research fairpath knowledge")]
+prototype Doctor_ResearchKnowledge : FairPathDoctorAction
+{
+	function Execute(string Corpus, string Question) : string
+	{
+		return DoctorNative.ResearchKnowledge(Corpus, Question);
+	}
+}

@@ -1,0 +1,63 @@
+[SemanticProgram.InfinitivePhrase("to list fairpath organizations")]
+prototype Organizations_GetOrganizations : FairPathReadAction
+{
+	function Execute() : string
+	{
+		return FairPathUserReads.Organizations_GetOrganizations();
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}
+[SemanticProgram.InfinitivePhrase("to count fairpath organizations")]
+prototype Organizations_GetOrganizationCount : FairPathReadAction
+{
+	function Execute(string Search) : string
+	{
+		return FairPathUserReads.Organizations_GetOrganizationCount(Search);
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}
+[SemanticProgram.InfinitivePhrase("to get a fairpath organization")]
+prototype Organizations_GetOrganization : FairPathReadAction
+{
+	function Execute(int OrganizationID) : string
+	{
+		return FairPathUserReads.Organizations_GetOrganization(OrganizationID);
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}
+[SemanticProgram.InfinitivePhrase("to find a fairpath organization by name")]
+prototype Organizations_GetOrganizationByName : FairPathReadAction
+{
+	function Execute(string OrganizationName) : string
+	{
+		return FairPathUserReads.Organizations_GetOrganizationByName(OrganizationName);
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}
+[SemanticProgram.InfinitivePhrase("to display fairpath organization details")]
+prototype Organizations_GetOrganizationDetailsHtml : FairPathReadAction
+{
+	function Execute(int OrganizationID) : string
+	{
+		return FairPathUserReads.Organizations_GetOrganizationDetailsHtml(OrganizationID);
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}
+[SemanticProgram.InfinitivePhrase("to list fairpath organization statuses")]
+prototype OrganizationStatuses_GetOrganizationStatuses : FairPathReadAction
+{
+	function Execute() : string
+	{
+		return FairPathUserReads.OrganizationStatuses_GetOrganizationStatuses();
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}
+[SemanticProgram.InfinitivePhrase("to list fairpath organizations by status")]
+prototype Organizations_GetOrganizationsByStatus : FairPathReadAction
+{
+	function Execute(int OrganizationStatusID) : string
+	{
+		return FairPathUserReads.Organizations_GetOrganizationsByStatus(OrganizationStatusID);
+	}
+	Description = "Calls the existing published FairPath read API using the privately bound user token. No route, token or mutation input.";
+}

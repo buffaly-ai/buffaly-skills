@@ -1,0 +1,32 @@
+[SemanticProgram.InfinitivePhrase("to summarize the current fairpath clinical chart")]
+prototype Doctor_SummarizeClinical : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return @"Call Doctor_GetClinicalSummarySource. Use the returned details, events and notes as evidence. Produce the clinical summary fields and presentation specified in the Doctor prompt. This operation only answers; it never calls UpdateClinicalSummary or saves patient Data.";
+	}
+}
+[SemanticProgram.InfinitivePhrase("to summarize current fairpath onboarding")]
+prototype Doctor_SummarizeOnboarding : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return @"Call Doctor_GetOnboardingSummarySource. Use the returned details, notes and devices. Apply the onboarding summary fields and exclusions in the Doctor prompt. Do not persist a summary or invent missing evidence.";
+	}
+}
+[SemanticProgram.InfinitivePhrase("to map clinical text to snomed concepts")]
+prototype Doctor_MapClinicalText : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return @"Extract clinical phrases using exact wording in the user's supplied text. For each phrase call Doctor_GetSnomedConcepts. For a nonempty result use its first identifier in a highlight_concept action with Term and ConceptID as strings. Never invent identifiers or extract phrases absent from the text. Return no-match explicitly when appropriate.";
+	}
+}
+[SemanticProgram.InfinitivePhrase("to conduct an authorized fairpath sms workflow")]
+prototype Doctor_ConductSmsWorkflow : FairPathDoctorAction
+{
+	function Execute() : string
+	{
+		return @"Read the Doctor SMS workflow section. Confirm the requested task, target and outreach authority from the conversation. Read existing messages and establish AfterMessageID as the latest returned MessageID (0 for no messages) before the first send. Use Doctor_SendSms only within that authority and configured policy. Wait in calls of at most 20 seconds with the same cursor until a reply arrives; after a reply advance the cursor before the next authorized message. Initial reply window is 60 seconds; the existing longer requested wait may total 600 seconds. Preserve the authorized nudge/close-out limit, opt-out and escalation behavior. Never call SmsWorkflowAgent, delegate to another model session, auto-resend uncertain effects, or claim delivery from AdapterAccepted. Report completed and outstanding work in this conversation.";
+	}
+}

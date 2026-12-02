@@ -1,0 +1,18 @@
+reference FairPath.Chat.Connector;
+import FairPath.Chat.Connector FairPath.Chat.Connector.FairPathDoctorUserTools DoctorNative;
+
+include "User.Imports.pts";
+
+include "User.Annotations.pts";
+
+include "Core/SharedOntology.pts";
+
+include "User.Workspace.Shared.pts";
+
+include "Core/Service.pts";
+
+include "Doctor.Tools.pts";
+
+include "Doctor.Skills.pts";
+
+include "Nodes/Personal/index.pts";

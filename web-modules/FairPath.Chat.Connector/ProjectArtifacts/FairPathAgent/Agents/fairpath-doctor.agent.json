@@ -1,0 +1,19 @@
+{
+  "AgentName": "fairpath-doctor",
+  "DisplayName": "Amy",
+  "Aliases": ["fairpath doctor"],
+  "ProjectFilePath": "User.Doctor.pts",
+  "UserProjectFilePath": "User.Doctor.pts",
+  "PromptFile": "Prompts/FairPathDoctor.prompt.md",
+  "PromptContext": "fairpath-doctor",
+  "RootActionPrototypeName": "FairPathDoctorAction",
+  "RootEntityPrototypeName": "FairPathDoctorEntity",
+  "DefaultProviderName": "openai",
+  "DefaultReasoningLevel": "medium",
+  "UiPage": "/buffaly-agent.html",
+  "IsReadOnly": false,
+  "IsHidden": false,
+  "CanChangeModel": true,
+  "DisableLevel2AutoAttach": true,
+  "EnableImmediateProtoScriptCommands": false
+}

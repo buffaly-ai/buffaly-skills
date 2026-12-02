@@ -1,0 +1,18 @@
+reference FairPath.Chat.Connector FairPathConnector;
+import FairPathConnector FairPath.Chat.Connector.FairPathUserReads FairPathUserReads;
+prototype FairPathReadAction : OpsAction;
+prototype FairPathReadEntity : SemanticEntityBase;
+prototype FairPathUserSetup
+{
+	function ConfigureAuthorization(string InstallationKey, int UserID, string UserKey, string SessionKey, string AuthorizationToken, string InstallationProof) : string
+	{
+		return FairPathUserReads.ConfigureAuthorization(InstallationKey, UserID, UserKey, SessionKey, AuthorizationToken, InstallationProof);
+	}
+}
+prototype FairPathUserArtifact
+{
+	function ReadDocument(string RelativePath, int CharacterOffset, string ExpectedHash) : string
+	{
+		return UserWorkspace.ReadDocument("", "", RelativePath, CharacterOffset, ExpectedHash);
+	}
+}
