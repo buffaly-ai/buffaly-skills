@@ -24637,7 +24637,7 @@
       "PackageType": "WebModule",
       "Title": "FairPath private read assistant",
       "Description": "Buffaly Web Module package for FairPath private read assistant.",
-      "Version": "0.1.8",
+      "Version": "0.1.9",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/FairPath.Chat.Connector",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/FairPath.Chat.Connector",
@@ -24656,11 +24656,11 @@
         },
         {
           "Path": "FairPath.Chat.Connector.dll",
-          "Sha256": "92ac83fcbd992d004671b51ca367bb11889118e4facbbfc73a5189e58b307630"
+          "Sha256": "7df529d1e44e0edd552e9aa2a7c48cb981a07ae0333937b029219b2b98ed04c6"
         },
         {
           "Path": "FairPath.Chat.Contracts.dll",
-          "Sha256": "56285dc2b573321cce77d2a1400514d8a7b1b59121ccba7fe91e517281ab654c"
+          "Sha256": "f5d0646dbb449adac689a31e7d3a5b735f2587515192ca4d38e55c2f26547757"
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Administrator.pts",
@@ -24772,7 +24772,11 @@
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Prompts/FairPathDoctor.prompt.md",
-          "Sha256": "15e3d08b7973d828da5951b00167f044cea19057f1591b5f3da5f1ccb694e00a"
+          "Sha256": "ddcde9866a21bce7d324038cd4c68e7e8726c12a99193e5c0dccef205233f7be"
+        },
+        {
+          "Path": "ProjectArtifacts/FairPathAgent/Prompts/FairPathDoctor.prompt.md.md",
+          "Sha256": "e603d04931b68fb99763a8b5732660a15cc6fee08b2a3c40a45dbfafe89ad4ac"
         },
         {
           "Path": "ProjectArtifacts/FairPathAgent/Prompts/FairPathRead.prompt.md",
