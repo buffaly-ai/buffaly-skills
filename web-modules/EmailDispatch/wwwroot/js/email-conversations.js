@@ -14,7 +14,7 @@ window.EmailConversations = (() => {
    await request(EmailObservations,"ArchiveConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:id});
    conversationGrid.invalidate();document.dispatchEvent(new Event("email-archive"));
    notify("Conversation archived.");
-   if(threadId===id&&(location.hash==="#thread/"+encodeURIComponent(id)||location.hash.startsWith("#message/"+encodeURIComponent(id)+"/")))location.hash="#conversations";
+    if(threadId===id&&(location.hash==="#thread/"+encodeURIComponent(id)||location.hash.startsWith("#message/"+encodeURIComponent(id)+"/")))location.hash="#inbox";
   },!commands.querySelector(".btn-primary"),"fa-archive"));
  }
  const readers=[document.getElementById("view-email"),document.getElementById("view-message")];
@@ -43,7 +43,7 @@ window.EmailConversations = (() => {
   let show,openReview;
   const messageBody=EmailDispatchUi.bindEmailFrame($("message-html"),$("message-text"));
  async function openMessage(id,messageId,current){
-   show("message");$("back-thread").href="#conversations";$("back-thread").textContent="Back to conversations";$("message-subject").textContent="Message";$("message-facts").replaceChildren();$("message-commands").replaceChildren();
+    show("message");$("back-thread").href="#inbox";$("back-thread").textContent="Back to inbox";$("message-subject").textContent="Message";$("message-facts").replaceChildren();$("message-commands").replaceChildren();
    $("message-loading").textContent="Loading email…";messageBody.reset();$("message-text").textContent="";
   const result=await request(EmailObservations,"GetConversationBody",{AccountKey:EmailDispatchAccounts.key,ThreadId:id,MessageId:messageId});
   if(current!==version)return;

@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-02 - One Mail entry for Gmail and IF.Mail
+Matt's work-main Gmail screenshot exposed the provider-specific Review/Conversations split missed by the IF.Mail proof. Replace the competing navigation entries with Mail, Rules and Accounts. Gmail's existing stored inbox and exact-message dispatch reader now use the shared grouped command/status hosts; conversation context stays reachable from the selected email and returns to Inbox. IF.Mail keeps its existing native workspace and guarded composer. Advance CSS0.11.1, conversations0.4.2 and dispatcher0.8.1 cache keys. No account/owner mapping, provider authorization, core or backend change. Actual Gmail installation and screenshot evidence are recorded separately from source tests.
+
 ## 2026-12-02 - Grouped reader toolbar
 The explicit dropdown anchoring correction advances sharedUI0.7.1 after real open-menu verification caught the implicit-anchor omission. Final grouped-reader assets use sharedUI0.7.1 and Mail0.7.1.
 Live acceptance caught the native guarded-button caption adapter omitting Delete; its correction advances Mail0.7.1, retaining all other cache keys and the shared button implementation.

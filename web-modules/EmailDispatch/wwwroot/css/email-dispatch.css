@@ -237,7 +237,6 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 /* Shared thread workspace: compact message headers with the selected shared reader expanded inline. */
 #conversation-reader .ed-back,#conversation-reader .ed-subject{display:none}
-#conversation-reader .ed-message-tools:has(.ed-record-nav[hidden]){display:none}
 #conversation-reader .ed-reading-surface{padding:1rem}
 #conversation-reader .ed-email-frame{margin-bottom:1rem}
 #conversation-reader .ed-message-tools{padding:.5rem 1rem}

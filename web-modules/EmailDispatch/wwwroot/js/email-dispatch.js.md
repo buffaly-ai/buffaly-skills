@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-12-02 - Gmail shares the Mail entry and grouped dispatch reader
+Connected Gmail selects the existing stored Inbox from Mail instead of exposing competing Review and Conversations entries. Existing #conversations links normalize to Inbox; #thread/#message context deep links retain the same exact-message reader. The selected Gmail reader shares the Buffaly menu, decision/status renderer and guarded dialogs with IF.Mail, while More holds conversation context and body-format choice. Archive explicitly retains dispatcher-local thread disposition; no Gmail mailbox mutation or IF.Mail lookup is substituted. Polling clears/replaces only its command owner and stale/cross-account opens clear both commands and content before refusal. IF.Mail #inbox opens its existing native Mail workspace. Native compose and provider bindings remain unchanged; no Gmail composer, mailbox mapping, backend or core code is introduced.
+
 ## 2026-12-02 - Buffaly menu with meaningful analysis states
 Native Mail mounts existing guarded dispatch actions under one shared Buffaly dropdown; View evidence becomes the plain-language Dispatch details link there. Reconsider is absent for Unclassified/AgentEvaluationRequired/Disabled and Pending; failed preparation without a decision offers Retry analysis. Existing Review dialogs/transport and all identity/revision/send protections remain. Polling defers while any command popover is open, just as for dialogs. Source101/101 passes, including state visibility, menu cancellation/focus, explicit fake transport and stale-source rejection. No live analysis or sending implied.
 

@@ -1,5 +1,8 @@
 # Email Dispatch shared visual owner
 
+## 2026-12-02 - Keep grouped commands visible in conversation context
+Remove the old rule that hid the entire shared message toolbar when record navigation was absent. Gmail's grouped dispatch toolbar must remain available when the same selected email is read with conversation context. Existing subject/back suppression, shared menu anchors, controls and styles remain authoritative; no page-specific replacement styling.
+
 ## 2026-12-02 - Explicitly requested command dropdowns
 Shared native-popover menu styling reuses established color, radius, shadow, button, icon and focus tokens. Implicit anchors and flip fallbacks position Reply/More/Buffaly choices next to their triggers with viewport width/height bounds and scroll. Remove unused reader label-editor styles. Focused source101/101 passes, including actual-shell mobile/200%CSSzoom toolbar geometry and open menu bounds. No page-specific replacement toolbar or hidden mail capability beyond Matt's requested label removal.
 

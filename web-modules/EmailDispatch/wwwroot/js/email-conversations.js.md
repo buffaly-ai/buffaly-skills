@@ -1,5 +1,8 @@
 # email-conversations.js history
 
+## 2026-12-02 - Conversation context returns to the single Inbox
+Keep existing #thread/#message identity, pagination, captured-body reads and shared reader reuse. Back and archive completion now return to Inbox rather than advertising the retired competing Conversations list. Gmail and IF.Mail remain bound to their existing selected account; no provider, ingestion, send, core or schema change. The application router owns compatibility for old #conversations links.
+
 ## 2026-11-29 — Compact time cells for the Gmail-like redesign
 The conversation list (Latest incoming) and thread message list (When) cells, and their phone meta lines, now use the compact shared date (`date(value,true)`), with the full date as the cell title. This matches Gmail's short list times and the redesigned grid density. No change to server search, cursor paging, thread membership, reader guards, archive or dispatch behaviour.
 

@@ -30,7 +30,7 @@
    const deliveryRows=d=>[["Status",status(d.Status,d.Destination)],["Destination",d.Destination]];
    function replayGrid(steps){const host=document.createElement("div");host.className="ed-grid-host ed-replay-evidence";const table=text("table","","ed-grid Grid"),head=document.createElement("thead"),heading=document.createElement("tr"),body=document.createElement("tbody");for(const name of ["Step","Status","When"])heading.append(text("th",name));head.append(heading);for(const step of steps){const row=document.createElement("tr"),state=document.createElement("td");state.append(status(step.Status));row.append(text("td",describe("learningStep",step.Action)??""),state,text("td",when(step.Utc)??""));body.append(row);}table.append(head,body);host.append(table);return host;}
   const confirmDialog=dialog("confirm-dialog"), noteDialog=dialog("note-dialog"), pickDialog=dialog("pick-dialog"), createDialog=dialog("create-dialog"), clearDialog=dialog("clear-dialog");
-  function show(name) { document.querySelectorAll(".ed-view").forEach(view=>view.hidden=view.id!=="view-"+name); const nativeMail=name==="mail"||name.startsWith("mail-");$("mail-workspace").hidden=!nativeMail; const view=document.getElementById("view-"+name);if(view.closest("#conversation-reader"))$("view-conversation").hidden=false; const nav=nativeMail?"mail/Inbox":["conversation","conversations","message"].includes(name)||(name==="email"&&conversationThread)?"conversations":["email","inbox","evidence"].includes(name)?"inbox":name==="rule"?"rules":name; document.querySelectorAll(".ed-nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+nav)); document.querySelectorAll('.ed-nav a[aria-current]').forEach(a=>a.setAttribute("aria-current","page")); window.scrollTo(0,0); const heading=$("view-"+name).querySelector("h1"); heading?.focus({preventScroll:true,focusVisible:false}); }
+  function show(name) { document.querySelectorAll(".ed-view").forEach(view=>view.hidden=view.id!=="view-"+name); const nativeMail=name==="mail"||name.startsWith("mail-");$("mail-workspace").hidden=!nativeMail; const view=document.getElementById("view-"+name);if(view.closest("#conversation-reader"))$("view-conversation").hidden=false; const mail=nativeMail||["conversation","conversations","message","email","inbox","evidence"].includes(name); document.querySelectorAll(".ed-nav a").forEach(a=>a.toggleAttribute("aria-current",mail?a.id==="mail-nav":a.hash==="#"+(name==="rule"?"rules":name))); document.querySelectorAll('.ed-nav a[aria-current]').forEach(a=>a.setAttribute("aria-current","page")); window.scrollTo(0,0); const heading=$("view-"+name).querySelector("h1"); heading?.focus({preventScroll:true,focusVisible:false}); }
   const inboxGrid=new PagedGrid("inbox","inbox-pager","search", args=>request(EmailObservations,"GetInbox",{AccountKey:EmailDispatchAccounts.key,State:$("state").value,...args}), items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Email</th><th class="ed-time-cell">Received</th><th class="ed-state-cell">Status</th></tr></thead><tbody>${items.map(item=>{const [name,kind]=EmailDispatchUi.state(item.ReviewState);return `<tr data-row-href="#email/${encodeURIComponent(item.ObservationKey)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#email/${encodeURIComponent(item.ObservationKey)}" title="${escape(item.Subject)}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell" title="${escape(date(item.ReceivedUtc))}">${escape(date(item.ReceivedUtc,true))}</td><td class="ed-state-cell"><span class="ed-status ed-status-${kind}">${escape(name)}</span></td></tr>`;}).join("")}</tbody></table>`,"No emails match. Change the search or filter.");
    let reviewPosition=null;
    const emailNavigation=new EmailDispatchUi.RecordNavigation("email-navigation",args=>request(EmailObservations,"GetInbox",args),item=>item.ObservationKey,key=>"#email/"+encodeURIComponent(key),position=>{reviewPosition=position;});
@@ -118,7 +118,7 @@
      const values=await EmailDispatchAccounts.load();
    const account=EmailDispatchAccounts.current;
     accountsAt=Date.now();syncAvailable=!!account?.Available;
-    $("mail-nav").hidden=account?.Provider!=="IF.Mail"||!account?.Connected;
+     $("mail-nav").hidden=!account?.Connected;$("mail-nav").href=account?.Provider==="IF.Mail"?"#mail/Inbox":"#inbox";
    const [syncName,syncKind]=EmailDispatchUi.syncState(account);
    $("sync-status").textContent=syncName; $("sync-status").className="ed-status ed-status-"+syncKind;
     $("sync-evidence").replaceChildren(...values.map(value=>details(filled(accountRows(value)))));syncControls();
@@ -154,7 +154,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      async function openEmail(key,thread=null,conversationVersion=null,presentation=null,action=null) {
     const expectedHash=location.hash;
     selectedEmail=null;
-     $("subject").textContent="Loading email…";$("works").replaceChildren();
+     $("subject").textContent="Loading email…";$("works").replaceChildren();$("email-commands").replaceChildren();
      $("sender").textContent="";$("received").textContent="";$("body").textContent="";
      $("email-recipients").replaceChildren();
     const bodyVersion=++bodyRequest; emailBody.reset(); $("body-loading").hidden=true;
@@ -163,7 +163,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     try { selectedEmail=selectedMailboxEmail(updated); }
     catch(error) { $("subject").textContent="Email unavailable";throw error; }
     emailHash=expectedHash;conversationThread=thread;
-    $("email-back").href=thread?"#thread/"+encodeURIComponent(thread):"#inbox";$("email-back").textContent=thread?"Back to conversation":"← Inbox";$("email-back").setAttribute("aria-label",thread?"Back to conversation":"Back to inbox");show("email");
+    $("email-back").href="#inbox";$("email-back").setAttribute("aria-label","Back to inbox");show("email");
     if(!thread&&reviewPosition?.Keys.includes(key)){
      // Per-history-entry context survives reload/back without changing the email URL or another tab's list.
      history.replaceState({...history.state,emailReview:reviewPosition},"",location.href);
@@ -172,6 +172,11 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   $("subject").textContent=selectedEmail.Email.Subject||"No subject"; $("sender").textContent=selectedEmail.Email.Sender; $("received").textContent=date(selectedEmail.Email.ReceivedUtc); $("body").textContent=selectedEmail.Frame?selectedEmail.Frame.BodyText||"This message has no readable text.":"This email could not be read. View evidence for details."; $("test").hidden=!selectedEmail.Frame||selectedEmail.Email.ReviewState==="Spam"; $("test-result").textContent="";
     const recipients=selectedEmail.Recipients??selectedEmail.Frame??{};
     $("email-recipients").replaceChildren(EmailDispatchUi.recipientHeader(recipients));
+    const commands=$("email-commands"),source=selectedEmail;
+    commands.append(button("Archive in Email Dispatch",async()=>{await request(EmailObservations,"ArchiveConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:source.Email.ThreadId});inboxGrid.invalidate();EmailConversations.invalidate();document.dispatchEvent(new Event("email-archive"));if(isCurrentEmail(key))location.hash="#inbox";},false,"fa-archive",true,false,"Archive"));
+    const more=EmailDispatchUi.dropdown("email-more-menu","More");
+    if(!thread&&source.Email.ThreadId)more.items.append(link("Messages in this conversation","#thread/"+encodeURIComponent(source.Email.ThreadId)));
+    emailBody.mount(more.items);commands.append(more.element);
     works(); schedule(); $("subject").focus({preventScroll:true,focusVisible:false});
     if(action){const work=selectedEmail.Works.find(isOpen);if(!work)throw new EmailDispatchUi.UserError("This email's decision changed. Review its current status before acting.");if(action==="pick")openPick("send",work);else if(action==="note")openNote(work);}
    if(selectedEmail.Frame){if(presentation)emailBody.show(presentation.Body);else void formattedBody(key,bodyVersion);}
@@ -205,10 +210,10 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   function works() {
      const host=mailReview?document.getElementById("mail-message-dispatch"):$("works");
      host.replaceChildren();
-     if(mailReview){
-      mailReview.Commands.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());
-      mailReview.Menu=EmailDispatchUi.dropdown("mail-buffaly-menu","Buffaly");mailReview.Menu.element.classList.add("ed-dispatch-command");mailReview.Commands.append(mailReview.Menu.element);
-     }
+     const commands=mailReview?mailReview.Commands:$("email-commands");
+     commands.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());
+     const menu=EmailDispatchUi.dropdown(mailReview?"mail-buffaly-menu":"email-buffaly-menu","Buffaly");menu.element.classList.add("ed-dispatch-command");commands.append(menu.element);
+     if(mailReview)mailReview.Menu=menu;
   // Only current decisions. A decision the requeue replaced (Superseded) is history: the evidence view shows it with what
   // it held, never as a second "Send to" beside the new decision (UI-STD-01 Principle 13).
    const current=selectedEmail.Works.filter(work=>work.State!=="Superseded");
@@ -217,13 +222,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   // The exact text a destination receives quotes the whole email twice inside the dispatch envelope, so it is not printed
   // under the message. Each decision links to it in the evidence view instead (UI-STD-01 Principle 4).
     const evidenceHash="#evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
-    if(mailReview){const evidence=link("Dispatch details",evidenceHash);const icon=text("i","","fas fa-history");icon.setAttribute("aria-hidden","true");evidence.prepend(icon);mailReview.Menu.items.append(evidence);return;}
-     const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search",true,false,"Evidence");evidence.id="email-evidence";
-    let commands=$("works").querySelector(".ed-decision:last-child .ed-actions");
-   if(!commands){commands=document.createElement("div");commands.className="ed-actions";($("works").lastElementChild?.classList.contains("ed-decision")?$("works").lastElementChild:$("works")).append(commands);}
-   if(conversationThread)EmailConversations.appendArchive(commands);
-    commands.append(evidence);
-    emailBody.mount(commands);
+    const evidence=link("Dispatch details",evidenceHash);evidence.id=mailReview?"mail-evidence":"email-evidence";const icon=text("i","","fas fa-history");icon.setAttribute("aria-hidden","true");evidence.prepend(icon);menu.items.append(evidence);
  }
  // Show the saved session and human decision rationale before the email; technical evidence stays separate.
  function decision(work) {
@@ -250,12 +249,11 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      }
    }
    if(work.LocalDisposition) actions.append(button("Restore to review",()=>setDisposition(work,null),true,"fa-undo"));
-    else if(!conversationThread&&!mailReview) actions.append(button("Archive",()=>setDisposition(work,"Archived"),processed&&!actions.querySelector(".btn-primary"),"fa-archive"));
    if(work.LearningState) section.append(text("p",describe("learningState",work.LearningState),"ed-meta"));
     if(mailReview){
      // Mail keeps Reply as primary and its native Archive. Dispatch uses the same guarded handlers.
      for(const command of [...actions.children]){command.classList.replace("btn-primary","btn-light");command.classList.replace("btn-outline-secondary","btn-light");mailReview.Menu.items.append(command);}
-    }else if(actions.childElementCount) section.append(actions);
+    }else for(const command of [...actions.children]){$("email-buffaly-menu").append(command);}
    return section;
   }
   function clearMailReview(){
@@ -446,7 +444,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   async function route() {
       if(!accountsAt)await accounts();
       if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
-      if(!location.hash&&EmailDispatchAccounts.current?.Provider==="IF.Mail"){location.hash="#mail/Inbox";return;}
+      if((!location.hash||location.hash==="#inbox")&&EmailDispatchAccounts.current?.Provider==="IF.Mail"){location.hash="#mail/Inbox";return;}
+      if(location.hash==="#mail/Inbox"&&EmailDispatchAccounts.current?.Provider==="Gmail"){location.hash="#inbox";return;}
       if(!EmailMail.canLeave())return;
      EmailDispatchUi.clearNotice(); clearTimeout(pollTimer); clearTimeout(inboxTimer);
     emailNavigation.clear();
@@ -455,7 +454,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   for(const open of document.querySelectorAll("dialog[open]")) open.close();
   const [name,id,part]=location.hash.slice(1).split("/");
     if(["mail","mail-thread","mail-message","mail-draft","mail-reply","mail-file"].includes(name)) await EmailMail.route(show);
-    else if(["conversations","thread","message"].includes(name)) await EmailConversations.route(show,openEmail);
+     else if(name==="conversations"){history.replaceState(history.state,"","#inbox");await route();return;}
+     else if(["thread","message"].includes(name)) await EmailConversations.route(show,openEmail);
     else if(name==="email"&&id){
      const key=decodeURIComponent(id),saved=history.state?.emailReview;
      if(!$("view-inbox").hidden&&$("inbox").getAttribute("aria-busy")==="false"&&inboxGrid.loadedArgs&&inboxGrid.page.Items.some(item=>item.ObservationKey===key)){
@@ -468,7 +468,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   else if(name==="rule"&&id) await openRule(decodeURIComponent(id));
   else if(name==="evidence") await openEvidence(id&&decodeURIComponent(id),part&&decodeURIComponent(part));
   else if(name==="accounts"){show("accounts");await accounts();}
-     else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.activate();scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
+      else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.activate();scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
  }
  function submit(id,control,action,background=false){$(id).addEventListener("submit",event=>{event.preventDefault();run(background?null:$(control),action);});}
  function click(id,action,background=false){$(id).addEventListener("click",()=>run(background?null:$(id),action));}
