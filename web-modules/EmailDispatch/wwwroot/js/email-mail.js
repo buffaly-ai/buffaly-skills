@@ -4,7 +4,7 @@ window.EmailMail=(()=>{
   const {$,text,escape,link,request,date,details,status,PagedGrid,run,notify,UserError}=EmailDispatchUi;
  let commandBusy=false;
  async function command(action,control){if(commandBusy)return;commandBusy=true;try{return await action(control);}finally{commandBusy=false;}}
-  function button(label,action,primary=false,icon="",busy=true,compact=false){return EmailDispatchUi.button(label,control=>command(action,control),primary,icon,busy,compact);}
+  function button(label,action,primary=false,icon="",busy=true,compact=false,caption=label){return EmailDispatchUi.button(label,control=>command(action,control),primary,icon,busy,compact,caption);}
  const call=async(method,args={})=>{const result=await request(EmailObservations,method,{AccountKey:EmailDispatchAccounts.key,...args});if(method==="SaveMailState")document.dispatchEvent(new Event("email-mail-state"));return result;};
  let account=null,folder="Inbox",conversation=0,message=null,draft=null,version=0,readerGeneration=0,showView=null;
  let timer=0,paused=false,editing=false,baseline="",converted=false,saveFlight=null,attachmentBusy=false,pending=null;

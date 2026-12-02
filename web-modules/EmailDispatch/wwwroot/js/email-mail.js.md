@@ -1,6 +1,7 @@
 # email-mail.js history
 
 ## 2026-12-02 - Reply mode picker and named mail commands
+Live0.1.115 inspection caught the local guarded-button wrapper dropping the shared caption argument, displaying Move to trash rather than Delete. Forward the caption through that same wrapper and add an exact visible-Delete assertion; keep Move to trash as accessible description. Mail cache advances0.7.1. No duplicate action implementation or installed-file patch.
 Matt explicitly requests Reply/Reply all/Forward under one button, no reader labels, understandable Archive/Delete, and grouped secondary controls. Reuse shared dropdown and existing inline Reply and native ReplyAll/Forward draft creation. Show named Archive and Delete (Move to trash accessible name); place Mark unread/read, Mark spam/Not spam and formatted-body toggle under More. Remove label editing entirely, while complete-state changes preserve stored Labels and IsStarred. No provider, account, draft/send or core behavior change. Focused source101/101 passes; installed proof follows normal package installation.
 
 ## 2026-12-02 - One Reply and a compact envelope
