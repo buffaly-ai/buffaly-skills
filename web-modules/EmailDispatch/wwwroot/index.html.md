@@ -1,6 +1,7 @@
 # Email Dispatch standalone milestone
 
 ## 2026-12-02 - Grouped reader toolbar
+The explicit dropdown anchoring correction advances sharedUI0.7.1 after real open-menu verification caught the implicit-anchor omission. Final grouped-reader assets use sharedUI0.7.1 and Mail0.7.1.
 Live acceptance caught the native guarded-button caption adapter omitting Delete; its correction advances Mail0.7.1, retaining all other cache keys and the shared button implementation.
 Remove unused label form/textarea as explicitly requested. Keep the same command/status/reading hosts and normal native draft editor. Advance shared asset cache keys together to CSS0.11.0, sharedUI0.7.0, Mail0.7.0 and dispatcher0.8.0 for the Reply/More/Buffaly dropdown update. Focused source101/101 passes; installed local screenshot acceptance is separate.
 

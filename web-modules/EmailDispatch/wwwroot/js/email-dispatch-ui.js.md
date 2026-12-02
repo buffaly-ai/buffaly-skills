@@ -1,6 +1,7 @@
 # email-dispatch-ui.js - shared controls
 
 ## 2026-12-02 - Requested grouped reader actions
+Real0.1.116 open-menu screenshots exposed missing implicit CSS anchoring (menu at viewport origin). Explicit per-dropdown anchorName/positionAnchor keep native positioning tied to the actual trigger. Add strong Reply/Buffaly relative vertical-position checks at all five widths/zoom settings, not merely viewport containment. Shared UI cache0.7.1.
 Add one shared native-popover dropdown for Reply, More and Buffaly. Native light-dismiss/Escape and implicit anchor positioning keep menus in the top layer; shared keyboard arrows/Home/End select choices. Menu actions retain the existing guarded buttons. Dialog focus resolves the hidden menu choice to its visible trigger. No parallel action transport or global listener lifecycle. Focused source regression101/101 passes, including reply modes, dialogs, mobile/zoom bounds and unchanged account/source protections.
 
 ## 2026-12-02 - Accessible short captions and compact body toggle

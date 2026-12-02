@@ -65,6 +65,7 @@ window.EmailDispatchUi = (() => {
   function dropdown(id, label, commands = [], primary = false, icon = "") {
    const element=text("div","","ed-dropdown"),trigger=button(label,()=>{},primary,icon,false),items=text("div","","ed-command-menu");
    trigger.id=id+"-toggle";trigger.setAttribute("popovertarget",id);trigger.setAttribute("aria-expanded","false");
+   trigger.style.anchorName="--"+id;items.style.positionAnchor="--"+id;
    const caret=text("i","","fas fa-chevron-down ed-dropdown-caret");caret.setAttribute("aria-hidden","true");trigger.append(caret);
    items.id=id;items.setAttribute("popover","auto");items.setAttribute("aria-label",label+" actions");items.dataset.commandTrigger=trigger.id;
    items.addEventListener("toggle",event=>trigger.setAttribute("aria-expanded",String(event.newState==="open")));
