@@ -328,3 +328,6 @@ Existing account select gains one described, polite other-account status line. S
 
 ## 2026-12-02 — focused mail task layout
 Keeps heading/search/filters above the shared grid; selection-only commands now have a stable dedicated host immediately before the list. Unread filtering has its own query command host. Bumps shared asset versions. No account, contract or operation changes.
+
+## 2026-12-02 — Gmail-reference search-first inbox
+Matt compared the current inbox to Gmail. Search now leads above the folder heading. Label/date options use the existing shared short-form dialog owner, with the same labeled fields and server query. Bulk labeling gets a separate focused dialog rather than borrowing the search-filter input. Conversation lists retain Grid/PagedGrid/selection ownership. All input labels remain visible; every command uses the existing shared buttons/icons. CSS/mail-controller cache versions advance together. No account/provider/business approval change. Source focused74/74 passed; real installed acceptance is recorded in docs/EmailDispatch-Gmail-Hierarchy.md after canonical publication.

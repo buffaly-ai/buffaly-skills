@@ -28,7 +28,7 @@
  --ed-shadow-1:0 1px 2px 0 rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
  --ed-shadow-2:0 4px 8px 3px rgba(60,64,67,.15),0 1px 3px rgba(60,64,67,.3);
  --ed-text-xs:.75rem;--ed-text-sm:.875rem;--ed-text-md:1rem;--ed-text-lg:1.375rem;
- --bs-body-color:var(--ed-text);--bs-body-bg:var(--ed-canvas);--bs-body-font-size:1rem;--bs-body-line-height:1.5}
+ --bs-body-color:var(--ed-text);--bs-body-bg:var(--ed-canvas);--bs-body-font-family:Arial,"Helvetica Neue",sans-serif;--bs-body-font-size:1rem;--bs-body-line-height:1.5}
 
 /* 2. Base elements. */
 body{margin:0;color:var(--ed-text);background:var(--ed-canvas);font-size:var(--ed-text-md);line-height:1.5}
@@ -255,31 +255,46 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-folder-nav .fas{width:1.25rem;text-align:center;color:var(--ed-text-2)}
 .ed-folder-nav a[aria-current=page] .fas{color:var(--ed-accent-ink)}
 .ed-workspace-content{min-width:0;background:#fff;border-radius:var(--ed-radius-lg);padding:1rem 1.5rem 1.25rem}
-.ed-mail-search{margin-bottom:1rem}
+.ed-mail-search{margin-bottom:.75rem}
 .ed-mail-search>.ed-search{max-width:none}
-.ed-filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.5rem}
-.ed-filter-row .ed-filter{flex:1 1 10rem;min-width:0}
-.ed-filter-row label{color:var(--ed-muted);font-size:var(--ed-text-sm)}
-.ed-filter-row .form-control{min-width:0;width:100%;min-height:2.25rem;padding:.25rem .5rem}
-.ed-filter-row>.ed-actions{margin:0}
+.ed-mail-search .ed-search{padding:.375rem;min-height:3.5rem;border-radius:var(--ed-radius-lg)}
+.ed-mail-heading{margin:0 0 .25rem;min-height:2.75rem;padding:0 .5rem}
+.ed-mail-heading h1{font-size:var(--ed-text-md);font-weight:500;color:var(--ed-text-2)}
+.ed-mail-heading .ed-actions{gap:.25rem}
+.btn.ed-mail-toggle{border-color:transparent;background:transparent;color:var(--ed-muted);min-height:2.25rem;padding:.375rem .75rem}
+.btn.ed-mail-toggle:hover,.btn.ed-mail-toggle:focus{background:var(--ed-hover);color:var(--ed-text)}
+.btn.ed-mail-toggle.active{background:var(--ed-accent-soft);color:var(--ed-accent-ink)}
+.ed-mail-filter-summary{padding:.25rem .5rem .75rem;color:var(--ed-muted);font-size:var(--ed-text-sm);overflow-wrap:anywhere}
 .ed-selection-commands{margin:0 0 .75rem;gap:.25rem;min-height:2.5rem}
 .ed-selection-commands:not(:has(>button:not([hidden]))){display:none}
 .ed-selection-commands .ed-page-range{margin-right:.5rem}
 .ed-selection-commands>.btn-primary{margin-right:.25rem}
-.ed-mail-list .ed-mail-people{width:12rem}
-.ed-mail-list .ed-mail-time{width:7rem;text-align:right}
-.ed-mail-list .ed-mail-state{width:7rem}
-.ed-mail-list td{padding:.625rem .75rem}
-.ed-mail-people>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.ed-mail-list a{font-weight:400}
+.ed-mail-list,.ed-mail-list thead,.ed-mail-list tbody{display:block}
+.ed-mail-list tr{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem;min-width:0;border-bottom:1px solid var(--ed-border)}
+.ed-mail-list tr:has(>[data-selection-cell]){grid-template-columns:3.5rem minmax(0,1fr) 7.5rem}
+.ed-mail-list thead tr{border-bottom:1px solid var(--ed-line)}
+.ed-mail-list th,.ed-mail-list td{display:block;width:auto;padding:.875rem .75rem;border:0;min-width:0}
+.ed-mail-list th{padding:0 .75rem;min-height:3rem}
+.ed-mail-list tbody tr{background:var(--ed-canvas)}
+.ed-mail-list tbody tr.ed-mail-unread{background:#fff}
+.ed-mail-list tbody tr:hover{background:var(--ed-hover)}
+.ed-mail-list tbody tr:has(input[data-grid-select]:checked){background:var(--ed-selected)}
+.ed-mail-list .ed-pick-cell[data-selection-cell]{grid-column:1;width:auto;padding:0 .25rem;align-self:center}
+.ed-mail-conversation{display:grid;grid-template-columns:2.5rem minmax(0,1fr);column-gap:1rem;row-gap:.125rem;min-width:0}
+.ed-mail-avatar{grid-column:1;grid-row:1/span 3;align-self:start;display:flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-size:var(--ed-text-md);font-weight:500}
+.ed-mail-people{grid-column:2;display:flex;align-items:baseline;gap:.5rem;min-width:0}
+.ed-mail-people>span:first-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ed-mail-list a{font-weight:500}
 .ed-mail-subject{display:flex;align-items:center;gap:.375rem;min-width:0}
+.ed-mail-conversation>.ed-mail-subject,.ed-mail-conversation>.ed-mail-snippet{grid-column:2}
 .ed-mail-subject a{min-width:0}
 .ed-mail-count{flex-shrink:0;color:var(--ed-muted);font-size:var(--ed-text-sm);white-space:nowrap}
 .ed-mail-subject>.fas{flex-shrink:0;color:var(--ed-muted)}
-.ed-mail-list .ed-mail-unread a,.ed-mail-list .ed-mail-unread .ed-mail-people>span{font-weight:700}
-.ed-mail-snippet{color:var(--ed-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40rem}
+.ed-mail-list .ed-mail-unread a,.ed-mail-list .ed-mail-unread .ed-mail-people>span:first-child,.ed-mail-list .ed-mail-unread .ed-mail-time{font-weight:700}
+.ed-mail-snippet{color:var(--ed-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ed-unread-count{margin-left:auto;font-weight:700}
-.ed-mail-list td.ed-mail-time{color:var(--ed-text-2);font-size:var(--ed-text-sm);white-space:nowrap}
+.ed-mail-list td.ed-mail-time,.ed-mail-list td.ed-mail-state{text-align:right;color:var(--ed-muted);font-size:var(--ed-text-sm);white-space:nowrap}
+.ed-mail-unread-dot{display:inline-block;width:.5rem;height:.5rem;margin-left:.5rem;border-radius:50%;background:var(--ed-accent);vertical-align:middle}
 /* Compose owns its one raised sheet, not a second card inside the workspace surface. */
 .ed-workspace-content:has(>.ed-compose:not([hidden])){padding:0;background:transparent}
 .ed-compose{max-width:56rem;margin:0 auto;background:#fff;border-radius:var(--ed-radius-lg);overflow:hidden;box-shadow:var(--ed-shadow-2)}
@@ -326,9 +341,9 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 
 /* 13. Medium widths: a narrower rail and columns. */
 @media(max-width:1200px){.ed-header-inner{grid-template-columns:minmax(0,1fr) minmax(15rem,24rem)}.ed-header-inner>.ed-nav{grid-column:1/-1;grid-row:2}.ed-header-inner>.ed-account{grid-column:2;grid-row:1}}
-@media(max-width:900px){.ed-workspace{grid-template-columns:12rem minmax(0,1fr)}.ed-folder-nav a{padding-left:1.25rem;gap:.875rem}.ed-workspace-content{padding:1rem}.ed-mail-list .ed-mail-people{width:10rem}.ed-mail-list .ed-mail-time{width:6rem}}
+@media(max-width:900px){.ed-workspace{grid-template-columns:12rem minmax(0,1fr)}.ed-folder-nav a{padding-left:1.25rem;gap:.875rem}.ed-workspace-content{padding:1rem}}
 
-/* 14. Narrow widths: section and folder chips wrap, mail rows stack sender/time over subject, readers go edge to edge. */
+/* 14. Narrow widths: section/folder navigation scrolls, mail rows retain their reading order, readers go edge to edge. */
 @media(max-width:700px){
  .ed-shell{padding-left:.5rem;padding-right:.5rem}
  .ed-header-inner{display:flex;flex-wrap:wrap;gap:.5rem;min-height:0}
@@ -347,27 +362,26 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-message-tools{gap:.25rem .5rem}.ed-message-secondary{width:100%;justify-content:flex-start}
  .ed-reading-surface{padding:1rem 0 0}.ed-message-meta{gap:.25rem}.ed-email-body{padding-top:1rem}
  .ed-workspace{display:block;margin:0}
- .ed-workspace-nav{position:static;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:0 0 .75rem}
+  .ed-workspace-nav{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.5rem;padding:0 0 .75rem}
  .ed-workspace-nav>.ed-actions{margin:0}
  .ed-workspace-nav .btn-primary{min-height:3rem;padding:0 1.25rem 0 1rem}
- .ed-folder-nav{flex-direction:row;flex-wrap:wrap;gap:.25rem}
- .ed-folder-nav a{gap:.375rem;padding:0 .75rem;border-radius:var(--ed-pill);background:#fff;border:1px solid var(--ed-border)}
- .ed-folder-nav a[aria-current=page]{border-color:var(--ed-accent-soft)}
+  .ed-folder-nav{flex-direction:row;flex-wrap:nowrap;gap:.25rem;overflow-x:auto;scrollbar-width:thin;min-width:0}
+  .ed-folder-nav a{flex:0 0 auto;gap:.375rem;padding:0 .75rem;border-radius:var(--ed-pill);background:transparent;border:0}
  .ed-workspace-content{padding:.75rem;border-radius:var(--ed-radius)}
- .ed-filter-row{gap:.5rem}.ed-filter-row .ed-filter{flex:1 1 calc(50% - .5rem);margin:0}.ed-filter-row .ed-filter:first-child{flex-basis:100%}.ed-filter-row .ed-filter label{flex:0 0 auto}.ed-filter-row>.ed-actions{flex-basis:100%}
- .ed-mail-list,.ed-mail-list tbody{display:block}
- .ed-mail-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
- .ed-mail-list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem;row-gap:.125rem;padding:.625rem .5rem;border-bottom:1px solid var(--ed-line)}
- .ed-mail-list td{display:block;width:auto;padding:0;border:0}
- .ed-mail-list td.ed-mail-people{grid-column:1;grid-row:1}
- .ed-mail-list td.ed-mail-time{grid-column:2;grid-row:1;width:auto}
- .ed-mail-list td.ed-mail-state{grid-column:2;grid-row:1;width:auto}
-  .ed-mail-list td:not(.ed-mail-people):not(.ed-mail-time):not(.ed-mail-state):not(.ed-pick-cell){grid-column:1/-1;grid-row:2;min-width:0}
-  .ed-mail-list tr:has(>[data-selection-cell]){grid-template-columns:3rem minmax(0,1fr) auto}
-  .ed-mail-list tr:has(>[data-selection-cell])>.ed-pick-cell{grid-column:1;grid-row:1/span 2;align-self:center}
-  .ed-mail-list tr:has(>[data-selection-cell])>.ed-mail-people{grid-column:2;min-width:0}
-  .ed-mail-list tr:has(>[data-selection-cell])>.ed-mail-time{grid-column:3}
-  .ed-mail-list tr:has(>[data-selection-cell])>td:not(.ed-mail-people):not(.ed-mail-time):not(.ed-pick-cell){grid-column:2/-1}
+  .ed-mail-search .ed-search{min-height:3rem}
+  .ed-mail-heading{padding:0;gap:.25rem}
+  .ed-mail-heading .ed-actions{margin:0}
+  .ed-mail-list tr{grid-template-columns:minmax(0,1fr) 4.5rem;position:relative}
+  .ed-mail-list tr:has(>[data-selection-cell]){grid-template-columns:3rem minmax(0,1fr) 4.5rem}
+  .ed-mail-list .ed-mail-main{grid-column:1/-1;grid-row:1;padding:.75rem .25rem}
+  .ed-mail-list tr:has(>[data-selection-cell])>.ed-mail-main{grid-column:2/-1}
+  .ed-mail-list .ed-pick-cell[data-selection-cell]{grid-row:1;align-self:center;padding:0}
+  .ed-mail-list td.ed-mail-time,.ed-mail-list td.ed-mail-state{grid-column:3;grid-row:1;padding:.75rem .25rem;align-self:start;pointer-events:none}
+  .ed-mail-list tr:not(:has(>[data-selection-cell]))>td.ed-mail-state{grid-column:2}
+  .ed-mail-conversation{grid-template-columns:minmax(0,1fr);gap:.125rem}
+  .ed-mail-avatar{display:none}
+  .ed-mail-people,.ed-mail-conversation>.ed-mail-subject,.ed-mail-conversation>.ed-mail-snippet{grid-column:1}
+  .ed-mail-people{padding-right:4.5rem}
   /* Conversation messages stack like mail rows: sender and time over the subject link. */
   #mail-thread-messages table,#mail-thread-messages tbody{display:block}
   #mail-thread-messages thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -400,4 +414,4 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 }
 
 /* 15. After every base rule so touch devices also get usable filter, search, pager, folder, section and refresh controls. */
-@media(any-pointer:coarse){.btn,.form-control,.form-select,.ed-message-tools .btn,.ed-filter-row .form-control,.ed-envelope-row>.form-control,.ed-folder-nav a,.ed-nav a{min-height:48px}.btn.ed-icon-button,.ed-message-tools .btn.ed-icon-button{min-width:48px;width:48px;height:48px;min-height:48px}}
+@media(any-pointer:coarse){.btn,.form-control,.form-select,.ed-message-tools .btn,.ed-envelope-row>.form-control,.ed-folder-nav a,.ed-nav a{min-height:48px}.btn.ed-icon-button,.ed-message-tools .btn.ed-icon-button{min-width:48px;width:48px;height:48px;min-height:48px}}
