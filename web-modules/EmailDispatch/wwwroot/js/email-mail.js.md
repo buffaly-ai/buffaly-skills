@@ -1,5 +1,8 @@
 # email-mail.js history
 
+## 2026-12-02 — Mail is the unified reading, replying and dispatch workspace
+Eligible incoming, nonarchived/nontrash/nonspam messages mount the existing EmailDispatchReview bridge with the current native message and reader-generation guard. Route cancellation and beginReader synchronously clear previous dispatch controls and dialogs; rebuilding native commands remounts the same decision actions without changing body/frame or reply behavior. Reply, ReplyAll/Forward, Quick reply, versioned draft editing, native state/labels, folder counts, selection, pending-send recovery and exact original account/thread/message remain owned by this controller and unchanged. No new API, mail store, permissions, core edit or automatic send. Shared command/status/form owners are retained. Controlled-transport regression exercises native ReplyAll Cc after dispatch-dialog use and verifies zero email submissions; real installed screenshots are a separate acceptance step.
+
 ## 2026-11-30 — Reject unread-query changes while bulk work or refresh is pending
 The ebde38d review P2 is valid: unreadButton was outside GridSelection.actions, while its button wrapper checked commandBusy rather than selection.running. list.reset could clear selected/retained before the failed-key refresh. Register the visible unread toggle with GridSelection.addBusyControl and guard its handler against running/loading, including dispatched clicks. No new bulk flag, query shape, backend/state writer, filter semantics or selection-retention policy. After the command and refresh, the existing unread toggle works normally.
 

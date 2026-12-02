@@ -8,8 +8,8 @@
  // Mirrors EmailDispatchActions.OpenStates and Confirm's state check, so a command is shown only where the server accepts it.
  const openStates=["Pending","Suggested","AutomaticReady","NeedsDestination","Notice","NoAction","Unclassified","Conflict","NeedsReview","Error","PreviouslyHandled","Prepared","AgentEvaluationRequired","PreparationFailed","Disabled"];
   const submissions=new Set(), failedInstructions=new Map();
-  let emailHash=null,conversationThread=null;
-  const isCurrentEmail=key=>location.hash===emailHash&&selectedEmail?.Email.ObservationKey===key;
+   let emailHash=null,conversationThread=null,mailReview=null;
+   const isCurrentEmail=key=>location.hash===emailHash&&selectedEmail?.Email.ObservationKey===key&&(!mailReview||mailReview.IsCurrent());
  const isOpen=work=>!submissions.has(work.WorkKey)&&!work.MessageKey&&!work.LocalDisposition&&openStates.includes(work.State);
   const isConfirmable=work=>isOpen(work)&&["Suggested","AutomaticReady"].includes(work.State)&&!!work.Destination;
   const analysisNote="Choose the best existing destination session for this email. If it contains multiple issues, select the primary owner and scope the assignment. Do not send.";
@@ -142,7 +142,14 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    if(email.Email.AccountKey!==EmailDispatchAccounts.key)throw new EmailDispatchUi.UserError("This email belongs to another mailbox. Open that mailbox from Accounts.");
    return email;
   }
-  async function readEmail(key) { return selectedMailboxEmail(await request(EmailObservations,"GetEmail",{ObservationKey:key})); }
+   async function readEmail(key) {
+    const email=selectedMailboxEmail(await request(EmailObservations,"GetEmail",{ObservationKey:key}));
+    if(mailReview&&isCurrentEmail(key)){
+     try{validateMailEmail(email,mailReview.Source);}
+     catch(error){clearMailReview();document.getElementById("mail-message-dispatch").textContent="The dispatch source changed. Reopen this email before acting.";throw error;}
+    }
+    return email;
+   }
   async function load(key) { selectedEmail=await readEmail(key); }
      async function openEmail(key,thread=null,conversationVersion=null,presentation=null,action=null) {
     const expectedHash=location.hash;
@@ -186,7 +193,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  // Larger mail scrolls inside the frame; saturation ends the feedback without discarding content.
  // The opaque-origin frame can report its size only, never commands or arbitrary DOM mutations.
   const emailBody=EmailDispatchUi.bindEmailFrame($("body-html"),$("body"));
-   async function reload(focus) { const key=selectedEmail.Email.ObservationKey,hash=emailHash; const updated=await readEmail(key); if(emailHash!==hash||!isCurrentEmail(key))return; selectedEmail=updated;works(); schedule(); if(focus) $("works").querySelector(".ed-decision")?.focus({preventScroll:true}); }
+    async function reload(focus) { const key=selectedEmail.Email.ObservationKey,hash=emailHash; const updated=await readEmail(key); if(emailHash!==hash||!isCurrentEmail(key))return; selectedEmail=updated;works(); schedule(); if(focus) (mailReview?document.getElementById("mail-message-dispatch"):$("works")).querySelector(".ed-decision")?.focus({preventScroll:true}); }
   // The feed worker and other tabs can change an open decision. While it is actionable or learning is pending the email
  // is re-read every 10 seconds (one bounded GetEmail read), never while a dialog is open, so no Refresh command is needed.
  function schedule() {
@@ -195,18 +202,21 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   const key=selectedEmail.Email.ObservationKey;
    pollTimer=setTimeout(()=>run(null,async()=>{ if(!isCurrentEmail(key)) return; if(document.querySelector("dialog[open]")) { schedule(); return; } await reload(false); }),10000);
  }
- function works() {
-    $("works").replaceChildren();
+  function works() {
+     const host=mailReview?document.getElementById("mail-message-dispatch"):$("works");
+     host.replaceChildren();
+     if(mailReview)mailReview.Commands.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());
   // Only current decisions. A decision the requeue replaced (Superseded) is history: the evidence view shows it with what
   // it held, never as a second "Send to" beside the new decision (UI-STD-01 Principle 13).
    const current=selectedEmail.Works.filter(work=>work.State!=="Superseded");
-   if(!selectedEmail.Frame||selectedEmail.Email.ReviewState==="Spam"||!current.length) $("works").append(status(selectedEmail.Email.ReviewState));
-   else for(const work of current) $("works").append(decision(work));
+    if(!selectedEmail.Frame||selectedEmail.Email.ReviewState==="Spam"||!current.length) host.append(status(selectedEmail.Email.ReviewState));
+    else for(const work of current) host.append(decision(work));
   // The exact text a destination receives quotes the whole email twice inside the dispatch envelope, so it is not printed
   // under the message. Each decision links to it in the evidence view instead (UI-STD-01 Principle 4).
    const evidenceHash="#evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
-   const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search");evidence.id="email-evidence";
-   let commands=$("works").querySelector(".ed-decision:last-child .ed-actions");
+    const evidence=button("View evidence",()=>{location.hash=evidenceHash;},false,"fa-search");evidence.id="email-evidence";
+    if(mailReview){evidence.classList.add("ed-dispatch-command");mailReview.Commands.append(evidence);return;}
+    let commands=$("works").querySelector(".ed-decision:last-child .ed-actions");
    if(!commands){commands=document.createElement("div");commands.className="ed-actions";($("works").lastElementChild?.classList.contains("ed-decision")?$("works").lastElementChild:$("works")).append(commands);}
    if(conversationThread)EmailConversations.appendArchive(commands);
     commands.append(evidence);
@@ -234,18 +244,48 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      actions.append(button("Ask the agent to reconsider",control=>openNote(work,control),work.State==="Error"));
    }
    if(work.LocalDisposition) actions.append(button("Restore to review",()=>setDisposition(work,null),true,"fa-undo"));
-   else if(!conversationThread) actions.append(button("Archive",()=>setDisposition(work,"Archived"),processed&&!actions.querySelector(".btn-primary"),"fa-archive"));
+    else if(!conversationThread&&!mailReview) actions.append(button("Archive",()=>setDisposition(work,"Archived"),processed&&!actions.querySelector(".btn-primary"),"fa-archive"));
    if(work.LearningState) section.append(text("p",describe("learningState",work.LearningState),"ed-meta"));
-   if(actions.childElementCount) section.append(actions);
-  return section;
- }
+    if(mailReview){
+     // Mail keeps Reply as primary and its native Archive. Dispatch uses the same guarded handlers.
+     for(const command of [...actions.children]){command.classList.add("ed-dispatch-command");command.classList.replace("btn-primary","btn-outline-secondary");mailReview.Commands.append(command);}
+    }else if(actions.childElementCount) section.append(actions);
+   return section;
+  }
+  function clearMailReview(){
+   if(mailReview){clearTimeout(pollTimer);selectedEmail=null;emailHash=null;mailReview.Commands.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());mailReview=null;for(const control of [confirmDialog,noteDialog,pickDialog,createDialog])control.close();}
+   document.getElementById("mail-message-dispatch").replaceChildren();
+  }
+  function validateMailEmail(email,message){
+   if(email.Email.ThreadId!==String(message.ConversationID)||email.SourceRevision!==message.ContentRevision||(email.Frame&&(email.Frame.AccountKey!==EmailDispatchAccounts.key||email.Frame.MessageId!==String(message.MessageID)||email.Frame.ThreadId!==String(message.ConversationID))))throw new EmailDispatchUi.UserError("The dispatch source changed. Check the mailbox and reopen this email before acting.");
+  }
+  async function openMailReview(message,isCurrent){
+   clearMailReview();
+   $("works").replaceChildren();
+   const host=document.getElementById("mail-message-dispatch");
+   host.textContent="Loading dispatch status…";
+   try{
+    // Resolve the exact account/message/conversation through the existing server owner. Reading never captures or dispatches it.
+    const body=await request(EmailObservations,"GetConversationBody",{AccountKey:EmailDispatchAccounts.key,ThreadId:String(message.ConversationID),MessageId:String(message.MessageID)});
+    if(!isCurrent())return;
+    if(body.Message.MessageId!==String(message.MessageID)||body.Message.Direction!=="Received")throw new EmailDispatchUi.UserError("The dispatch source does not match this email. Reopen it before acting.");
+    if(!body.ObservationKey){host.textContent="Dispatch status is waiting for the mailbox check.";return;}
+    const updated=await readEmail(body.ObservationKey);
+    if(!isCurrent())return;
+    validateMailEmail(updated,message);
+    selectedEmail=updated;emailHash=location.hash;conversationThread=null;
+    mailReview={Source:message,IsCurrent:isCurrent,Commands:document.getElementById("mail-message-commands")};works();schedule();
+   }catch(error){if(isCurrent()){host.textContent="Dispatch status could not be loaded. Check the mailbox and reopen this email.";throw error;}}
+  }
+  // Both readers share decisions, dialogs and guarded submission; native Mail retains its own body and draft editor.
+  window.EmailDispatchReview={openMail:openMailReview,clearMail:clearMailReview,renderMail:()=>{if(mailReview){if(mailReview.IsCurrent())works();else clearMailReview();}}};
   async function setDisposition(work,disposition) {
    await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:disposition});
    inboxGrid.invalidate();
     if(disposition) { if(conversationThread){location.hash="#thread/"+encodeURIComponent(conversationThread);return;} location.hash="#inbox"; }
    else { await reload(true); notify("Restored to review."); }
   }
-  function openConfirm(work,control,repeat=false) { actingWork=work; confirmMethod=repeat?"SendAgain":"ConfirmDispatch"; confirmSourceRevision=selectedEmail.SourceRevision; $("confirm-title").textContent=repeat?"Send again":"Confirm dispatch"; $("confirm-send").lastChild.textContent=repeat?"Send again":"Send"; $("confirm-send-archive").lastChild.textContent=repeat?"Send again and archive":"Send and archive"; $("confirm-subject").textContent=selectedEmail.Email.Subject||"No subject"; $("confirm-sentence").textContent=(repeat?"Sends your follow-up and this email to ":"Sends this email to ")+work.Destination+"."; document.querySelector('label[for="confirm-note"]').textContent=repeat?"Follow-up instructions":"Note to the agent (optional)"; $("confirm-note").value=failedInstructions.get(confirmMethod+":"+work.WorkKey)?.Note??""; confirmDialog.open(control); }
+   function openConfirm(work,control,repeat=false) { $("confirm-send-archive").hidden=!!mailReview; actingWork=work; confirmMethod=repeat?"SendAgain":"ConfirmDispatch"; confirmSourceRevision=selectedEmail.SourceRevision; $("confirm-title").textContent=repeat?"Send again":"Confirm dispatch"; $("confirm-send").lastChild.textContent=repeat?"Send again":"Send"; $("confirm-send-archive").lastChild.textContent=repeat?"Send again and archive":"Send and archive"; $("confirm-subject").textContent=selectedEmail.Email.Subject||"No subject"; $("confirm-sentence").textContent=(repeat?"Sends your follow-up and this email to ":"Sends this email to ")+work.Destination+"."; document.querySelector('label[for="confirm-note"]').textContent=repeat?"Follow-up instructions":"Note to the agent (optional)"; $("confirm-note").value=failedInstructions.get(confirmMethod+":"+work.WorkKey)?.Note??""; confirmDialog.open(control); }
    function openNote(work,control) { actingWork=work; $("note-text").value=failedInstructions.get("DispatchWithGuidance:"+work.WorkKey)?.Note??failedInstructions.get("AddDispatchNote:"+work.WorkKey)?.Note??""; $("note-subject").textContent=selectedEmail.Email.Subject||"No subject"; noteDialog.open(control); }
   function openPick(mode,work,control) { const failed=mode==="send"?failedInstructions.get("PickSession:"+work.WorkKey):null; pickMode=mode; actingWork=work; picked=failed?.Selection??null; $("pick-title").textContent=mode==="send"?"Choose destination and send":"Choose the rule's session"; $("pick-subject").textContent=mode==="send"?(selectedEmail.Email.Subject||"No subject"):selectedRule.EntityName; $("pick-note-field").hidden=mode!=="send"; $("pick-note").value=failed?.Note??""; $("pick-search").value=""; $("pick-confirm").lastChild.textContent=mode==="send"?"Send to selected session":"Use this session"; pickSelection(); pickDialog.open(control); pickGrid.reset(); }
   function pickSelection() { $("pick-count").textContent=picked?"Selected: "+picked.Name:"No session selected"; $("pick-confirm").disabled=!picked; }
@@ -397,10 +437,11 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     $("search").value=reviewPosition.Query.Search;$("state").value=reviewPosition.Query.State;inboxGrid.skip=reviewPosition.Query.SkipRows;
     reviewPosition=null;
    }
-   async function route() {
-     if(!accountsAt)await accounts();
-     if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
-     if(!EmailMail.canLeave())return;
+  async function route() {
+      if(!accountsAt)await accounts();
+      if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
+      if(!location.hash&&EmailDispatchAccounts.current?.Provider==="IF.Mail"){location.hash="#mail/Inbox";return;}
+      if(!EmailMail.canLeave())return;
      EmailDispatchUi.clearNotice(); clearTimeout(pollTimer); clearTimeout(inboxTimer);
     emailNavigation.clear();
    if(!inboxSelection.running)inboxSelection.clear();

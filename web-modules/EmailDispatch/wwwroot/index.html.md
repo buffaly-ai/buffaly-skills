@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-02 — Dispatcher functionality in the native Mail reader
+Adds the dispatch-status host above the existing subject and advances email-mail.js to0.6.2 and email-dispatch.js to0.7.0 together. Existing Mail navigation, native reply/draft fields, formatted-body frame and single shared command row remain. No generated client, stylesheet, backend, core or schema changes. The shared Review owner now mounts its existing decisions and guarded dialogs in Mail; Mail retains Reply as primary and owns Archive. Source controller/regression and installed screenshot evidence are recorded in the mail-dispatch-consolidation task, not inferred from markup alone.
+
 ## 2026-12-01 — Gmail-style recipient assets
 Advances shared CSS0.8.0, helper0.5.9 and Review controller0.6.9 coherently for Matt's Gmail-format correction. Preserves the newly committed account-controller0.5.2 and all existing markup/commands. No generated client or backend change. Full source build and isolated26/26 recipient/inline/account-switcher checks pass; companion sources own layout and behavior.
 

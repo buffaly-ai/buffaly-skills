@@ -32,7 +32,7 @@ window.EmailMail=(()=>{
   function dirty(){if(!draft)return false;const edited=fields(),saved=draft.Content;return ["MailboxAddressID","Subject","Text","Html"].some(key=>edited[key]!==saved[key])||["To","Cc","Bcc","AttachmentIDs"].some(key=>edited[key].length!==saved[key].length||edited[key].some((value,index)=>value!==saved[key][index]));}
    function mountDraft(inline){const node=document.getElementById("view-mail-draft");node.classList.toggle("ed-inline-compose",inline);(inline?document.getElementById("view-mail-message"):document.querySelector(".ed-workspace-content")).append(node);if(inline)node.hidden=false;}
    function canLeave(){if(selection.running){history.replaceState(history.state,"","#mail/"+folder);notify("Wait for the selected mail changes to finish.","Warning");return false;}if(!draft||(!dirty()&&!saveFlight&&!attachmentBusy))return true;history.replaceState(history.state,"","#mail-draft/"+draft.DraftID);mountDraft(false);showView("mail-draft");schedule();notify("Save your draft before leaving. Your edits are still here.","Warning");return false;}
-    function cancel(){++version;++readerGeneration;clearTimeout(timer);optionsDialog.close();labelDialog.close();list.cancelSearch();threads.cancelSearch();attachments.cancelSearch();Object.values(recipients).forEach(control=>control.clearSuggestions());preview.reset();}
+    function cancel(){++version;++readerGeneration;EmailDispatchReview.clearMail();clearTimeout(timer);optionsDialog.close();labelDialog.close();list.cancelSearch();threads.cancelSearch();attachments.cancelSearch();Object.values(recipients).forEach(control=>control.clearSuggestions());preview.reset();}
   function schedule(){clearTimeout(timer);if(!draft||paused||pending||draft.State!=="Editable")return;timer=setTimeout(()=>{if(saveFlight||attachmentBusy||commandBusy){schedule();return;}if(Object.values(recipients).some(control=>control.input.value.length>0))return;if(dirty())run(null,()=>save(true));},1000);}
  async function save(automatic=false){
   if(pending)throw new UserError("Check the pending send before editing.");
@@ -72,7 +72,7 @@ window.EmailMail=(()=>{
   const context=document.getElementById("mail-thread-context");context.append(text("h2","Messages in this conversation"),document.getElementById("mail-thread-messages"),document.getElementById("mail-thread-pager"));document.getElementById("view-mail-message").append(context);
  const attachments=new PagedGrid("mail-attachments","mail-attachment-pager","mail-search",args=>call("GetMailAttachments",{MessageID:message.MessageID,SkipRows:args.SkipRows,NumRows:args.NumRows}),items=>table(["File","Size"],items.map(item=>[`<a href="#mail-file/${message.MessageID}/${item.AttachmentID}">${escape(item.FileName)}</a>`,escape(item.ByteLength.toLocaleString()+" bytes")])),"No attachments.");
   function beginReader(loading){
-   const generation=++readerGeneration;message=null;frame.reset();attachments.cancelSearch();
+   const generation=++readerGeneration;EmailDispatchReview.clearMail();message=null;frame.reset();attachments.cancelSearch();
    $("mail-message-title").textContent="Conversation";$("mail-text").textContent=loading;
      $("mail-message-facts").replaceChildren();$("mail-message-commands").replaceChildren();$("mail-attachments").replaceChildren();
    $("mail-attachment-pager").replaceChildren();$("mail-attachment-pager").hidden=true;
@@ -155,7 +155,7 @@ window.EmailMail=(()=>{
    function messageCommands(){
     const host=$("mail-message-commands");host.replaceChildren();
      if(account.CanDraft)host.append(button("Reply",()=>create("Reply"),true,"fa-reply"),button("Quick reply",quickReply,false,"fa-reply"),button("Reply all",()=>create("ReplyAll"),false,"fa-reply-all"),button("Forward",()=>create("Forward"),false,"fa-share"));
-    host.append(button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope",true,true),button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive",true,true),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,true),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban",true,true),button("Save labels",()=>state({Labels:lines($("mail-message-labels").value)}),false,"fa-check"));frame.mount(host);
+     host.append(button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope",true,true),button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive",true,true),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,true),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban",true,true),button("Save labels",()=>state({Labels:lines($("mail-message-labels").value)}),false,"fa-check"));frame.mount(host);EmailDispatchReview.renderMail();
    }
    // UI-STD-01 Rule 1 / Principle 5: read-only message facts use the shared Inputs details table.
    function messageHeader(result){
@@ -168,8 +168,9 @@ window.EmailMail=(()=>{
    if(conversation!==result.ConversationID)context.hidden=true;
    message=result;conversation=result.ConversationID;$("mail-message-title").textContent=result.Subject||"No subject";$("mail-message-back").href="#mail/"+folder;$("mail-message-back").textContent="Back to "+folder;
    context.querySelectorAll("a").forEach(anchor=>{if(anchor.hash==="#mail-message/"+id)anchor.setAttribute("aria-current","true");else anchor.removeAttribute("aria-current");});
-    messageHeader(result);$("mail-message-labels").value=result.Labels.join("\n");$("mail-label-form").hidden=false;$("mail-text").textContent=result.Text??"No text alternative.";messageCommands();attachments.reset();
-   if(!result.IsRead){await state({IsRead:true});if(!readerActive(token,generation))return;}
+     messageHeader(result);$("mail-message-labels").value=result.Labels.join("\n");$("mail-label-form").hidden=false;$("mail-text").textContent=result.Text??"No text alternative.";messageCommands();attachments.reset();
+    if(result.Direction==="Incoming"&&!result.IsTrashed&&!result.IsSpam&&!result.IsArchived)run(null,()=>EmailDispatchReview.openMail(result,()=>readerActive(token,generation)&&message?.MessageID===result.MessageID&&!message.IsTrashed&&!message.IsSpam&&!message.IsArchived));
+    if(!result.IsRead){await state({IsRead:true});if(!readerActive(token,generation))return;}
    if(result.Html!==null){const body=await call("GetMailFormattedBody",{MessageID:id});if(readerActive(token,generation))frame.show(body);}
  }
  function bindDraft(value){
