@@ -139,3 +139,8 @@ Validation: focused Release21/21,0failed/0skipped in26seconds, including all thr
 
 ## 2026-12-02 — compact selection actions, opt-in
 GridSelection accepts a trailing compact=false presentation option. When opted in, secondary commands and Clear selection reuse the shared accessible icon-button factory; the primary command keeps its label. Selection identity, folder capability guards, running/loading locks, partial-failure retention and callbacks are unchanged. Review and Conversations retain their existing presentation.
+
+
+## 2026-12-02 — Exact native participant presentation
+Adds shared mailParticipants using the bounded summary's explicit ReplyAddress and selected MailboxView.Address/Addresses only. Exact case-insensitive conversation-route matches are omitted from the list, all owned aliases (including non-sending aliases) collapse to one `me`, other addresses/order remain intact, and decorative initials prefer the other participant. No generic reply+ stripping, inferred contact names, N+1 lookups, source-envelope rewriting or command changes. IF.Mail Contracts.cs75–103/MailRecords.cs174–178 and MailVisibleAddresses.cs51 establish these source semantics; summaries currently have no participant display names.
+Validation: source focused Release76/76,0fail/skip95sec in artifacts/mail-polish/source-76.trx, including new1440/390 exact-route/foreign-route/alias/case/empty/injection/distinct-domain/no-detail-read assertions and retained sibling workspace/account/bulk/draft protections. This is controller evidence with synthetic HTTP; installed live proof follows separately.

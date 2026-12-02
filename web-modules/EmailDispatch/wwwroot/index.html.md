@@ -331,3 +331,7 @@ Keeps heading/search/filters above the shared grid; selection-only commands now 
 
 ## 2026-12-02 — Gmail-reference search-first inbox
 Matt compared the current inbox to Gmail. Search now leads above the folder heading. Label/date options use the existing shared short-form dialog owner, with the same labeled fields and server query. Bulk labeling gets a separate focused dialog rather than borrowing the search-filter input. Conversation lists retain Grid/PagedGrid/selection ownership. All input labels remain visible; every command uses the existing shared buttons/icons. CSS/mail-controller cache versions advance together. No account/provider/business approval change. Source focused74/74 passed; real installed acceptance is recorded in docs/EmailDispatch-Gmail-Hierarchy.md after canonical publication.
+
+
+## 2026-12-02 — Participant and row-polish cache identities
+Advances only shared CSS0.10.1, shared UI0.6.1 and native mail0.6.1 coherently for explicit native-identity display and tighter conversation rows. No markup, generated contracts, authorization, account or business-command change. Final source focused76/76 passes,0fail/skip95sec; package and private installed read-only verification follow in EmailDispatch-Mail-Polish.md.

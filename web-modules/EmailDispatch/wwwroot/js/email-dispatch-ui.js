@@ -163,6 +163,19 @@ window.EmailDispatchUi = (() => {
   // Shared read-only record details use the standard Inputs table, not a page-specific facts layout.
   // A value may be a DOM node, such as the shared status element, which is appended as-is; any other value is written as text.
   function details(values) { const table = text("table", "", "Inputs table table-condensed"); const body = document.createElement("tbody"); for (const [label,value] of values) { const row = document.createElement("tr"); if (body.childElementCount % 2 === 0) row.className = "table-light"; const cell = document.createElement("td"); if (value instanceof Node) cell.append(value); else cell.textContent = value; row.append(text("td",label,"InputLabel"),cell); body.append(row); } table.append(body); return table; }
+  // IF.Mail's summary producer joins visible address identities with ", ". Its explicit ReplyAddress is
+  // a conversation route, not a person. Only exact native metadata matches are changed for display;
+  // other reply+ addresses, original envelopes and every command payload remain untouched.
+  function mailParticipants(values,replyAddress,mailbox) {
+   const own=new Set([mailbox.Address,...mailbox.Addresses.map(value=>value.Address)].map(value=>value.toLowerCase()));
+   const route=replyAddress?.toLowerCase(),labels=[];let hasSelf=false,firstOther=null;
+   for(const address of values){
+    const identity=address.toLowerCase();if(identity===route)continue;
+    if(own.has(identity)){if(!hasSelf)labels.push("me");hasSelf=true;}
+    else{labels.push(address);if(firstOther===null)firstOther=address;}
+   }
+   return {label:labels.join(", ")||"No participants",initial:Array.from(firstOther??mailbox.DisplayName??mailbox.Address)[0]?.toUpperCase()||"?"};
+  }
   // Matt requested Gmail's compact envelope header rather than a striped record-details table.
   // Keep every captured role visible; header text is never parsed into HTML or inferred from mailbox ownership.
   function recipientHeader(recipients) {
@@ -319,5 +332,5 @@ window.EmailDispatchUi = (() => {
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,clearNotice,run,request,button,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,mailParticipants,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();
