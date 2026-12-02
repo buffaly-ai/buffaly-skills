@@ -321,3 +321,7 @@ Validation actually performed: SDK-bound Release graph build succeeds; final foc
 ## 2026-12-01 — P2 same-account reconnect controller cache identity
 Advance only email-accounts.js0.5.1->0.5.2 so normal page loads receive the fix for same-key fragment navigation after Add/Reconnect. No markup, styles, sibling assets, server or authentication change belongs to this account-switcher batch. Unrelated recipient edits in the shared worktree are preserved and excluded from its commit.
 Actual validation: account Node15/15 and syntax2/2 pass; focused SDK-bound Release suite49/49 passes0fail0skip; baseline tracked UI assets with this controller/asset-key change separately pass34/34 controlled browser regressions. The six same-key cases failed before the controller fix and pass after. No deployed-runtime, real-provider or full-suite validation is claimed.
+
+
+## 2026-12-02 — native account indicators
+Existing account select gains one described, polite other-account status line. Source asset versions: CSS0.8.1, generated accounts0.5.0, awareness0.2.0, accounts0.6.0, nativeMail0.4.5, Review0.6.10. No new account control, command or notification permission. See docs/EmailDispatch-AccountAwareness.md for contract/UI walkthrough and verification boundaries.

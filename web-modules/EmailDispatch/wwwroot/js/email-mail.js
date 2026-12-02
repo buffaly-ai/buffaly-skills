@@ -5,7 +5,7 @@ window.EmailMail=(()=>{
  let commandBusy=false;
  async function command(action,control){if(commandBusy)return;commandBusy=true;try{return await action(control);}finally{commandBusy=false;}}
   function button(label,action,primary=false,icon="",busy=true,compact=false){return EmailDispatchUi.button(label,control=>command(action,control),primary,icon,busy,compact);}
- const call=(method,args={})=>request(EmailObservations,method,{AccountKey:EmailDispatchAccounts.key,...args});
+ const call=async(method,args={})=>{const result=await request(EmailObservations,method,{AccountKey:EmailDispatchAccounts.key,...args});if(method==="SaveMailState")document.dispatchEvent(new Event("email-mail-state"));return result;};
  let account=null,folder="Inbox",conversation=0,message=null,draft=null,version=0,readerGeneration=0,showView=null;
  let timer=0,paused=false,editing=false,baseline="",converted=false,saveFlight=null,attachmentBusy=false,pending=null;
   const storage=new LocalStorage2(),pendingKey="EmailDispatch.Mail.Pending."+EmailDispatchAccounts.key;
@@ -115,7 +115,8 @@ window.EmailMail=(()=>{
    if(!location.hash.startsWith("#mail/")||folder==="Drafts"||document.hidden||selection.running||selection.selected.size||commandBusy||document.getElementById("mail-list").getAttribute("aria-busy")==="true"||document.activeElement?.closest("#mail-search-form"))return;
    list.Refresh(true);
   }
-  const refreshedList=list.OnComplete;list.OnComplete=()=>{refreshedList();refreshStatus.textContent="Mail updated";};
+   const refreshedList=list.OnComplete;list.OnComplete=()=>{refreshedList();refreshStatus.textContent="Mail updated";};
+   EmailDispatchAccounts.watchInbox(list,args=>location.hash==="#mail/Inbox"&&!document.getElementById("view-mail").hidden&&folder==="Inbox"&&!args.Label&&!args.FromUtc&&!args.BeforeUtc&&!args.UnreadOnly);
     async function checkMail(){if(account&&location.hash.startsWith("#mail")){await awareness.check();await refreshCounts();await refreshMail();}}
    setInterval(()=>run(null,checkMail),30000);
    document.addEventListener("visibilitychange",()=>{if(!document.hidden)run(null,checkMail);});

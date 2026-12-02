@@ -259,3 +259,7 @@ Actual validation: Release graph compiles using the existing Host SDK binding; 4
 ## 2026-11-29 — Preserve mailbox shell across native task routes
 The existing show owner now toggles the shared mailbox workspace for native list/reader/draft routes and marks the existing Mail navigation link current across those routes. Review, Conversations, Rules and Accounts remain in the existing routing owner, outside that workspace. Dirty/in-flight draft guard, cancellation tokens, dialogs, account checks and all business calls are unchanged.
 Validation: focused Release8/8 passes including direct conversation-to-reader navigation, save-before-close, delayed/stale draft retention, exact pending-send recovery and existing selected-mailbox isolation at desktop/phone. Managed CDP real Inbox, one-click reader and saved draft37 retain the same persistent folder navigation. No API, permission, worker/core or production changes.
+
+
+## 2026-12-02 — existing Gmail Inbox acknowledgment
+Gmail's existing stored #inbox (Email review) acknowledges captured durable arrivals only after visible successful unfiltered All email first-page render. IF.Mail Review and all filtered/paged/message/Conversations views do not acknowledge. No dispatch, mark-read, source ownership or command change. Clarifies provider surface reconciliation in docs/EmailDispatch-AccountAwareness.md; shared watcher preserves racing arrivals.

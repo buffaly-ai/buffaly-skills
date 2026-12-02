@@ -195,6 +195,39 @@ class EmailSyncAccountsService {
         );
     }
 
+    GetMailboxSummaries(Callback) {
+        return this.GetMailboxSummariesObject({  }, Callback);
+    }
+
+    GetMailboxSummariesObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.GetMailboxSummaries, this.GetMailboxSummaries.onValidationError);
+
+        var pageUrl = this.Url + "/get-mailbox-summaries";
+        return this._invoke(
+            pageUrl,
+            "GetMailboxSummaries",
+            {  },
+            this.GetMailboxSummaries,
+            Callback
+        );
+    }
+
+    async GetMailboxSummariesAsync() {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailboxSummaries,
+            [  ]
+        );
+    }
+
+    async GetMailboxSummariesObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetMailboxSummariesObject,
+            [ oObject ]
+        );
+    }
+
     ReconnectIfMail(AccountKey, Email, Password, Callback) {
         return this.ReconnectIfMailObject({ AccountKey:AccountKey,Email:Email,Password:Password }, Callback);
     }
@@ -307,6 +340,9 @@ var EmailSyncAccountsValidators = {
     },
 
     GetAccounts : {
+    },
+
+    GetMailboxSummaries : {
     },
 
     ReconnectIfMail : {

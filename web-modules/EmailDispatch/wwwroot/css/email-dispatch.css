@@ -58,7 +58,8 @@ html[data-keyboard=false] h1[tabindex="-1"]:focus{outline:none}
 .ed-nav a:hover{background:rgba(68,71,70,.08);text-decoration:none}
 .ed-nav a[aria-current=page]{background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-weight:600}
 /* The labelled mailbox selector may wrap, never widen the page. */
-.ed-account{display:flex;align-items:center;gap:.5rem;flex:0 1 22rem;margin-left:auto;min-width:0;max-width:100%;color:var(--ed-muted);font-size:var(--ed-text-sm)}
+.ed-account{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.25rem .5rem;flex:0 1 32rem;margin-left:auto;min-width:0;max-width:100%;color:var(--ed-muted);font-size:var(--ed-text-sm)}
+.ed-account #account-new-mail{grid-column:2;margin:0;color:var(--ed-accent-ink)}
 .ed-account label{margin:0;white-space:nowrap;color:var(--ed-muted)}
 .ed-account .form-select{min-width:0;width:100%;border-color:transparent;border-radius:var(--ed-pill);background-color:var(--ed-field);padding-left:1rem}
 

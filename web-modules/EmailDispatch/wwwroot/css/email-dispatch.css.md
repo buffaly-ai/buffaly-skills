@@ -144,3 +144,7 @@ Validation: initial actual-shell test timed out because a status td intercepted 
 ## 2026-11-30 — Shared native unread and summary presentation
 The existing sole visual owner adds unread row weight and ordinary snippet/count spacing, attachment marker alignment and folder badge layout. No page stylesheet, font-size/icon library/button style or hidden required detail. Full participants remain accessible via existing title/details rather than removed. Shared Grid/Inputs/command owners and prior phone geometry remain.
 Validation: final actual-controller40/40 includes previous desktop/390 layout/label/draft status/reader tests and new unread/attachment summary rendering. Real managedCDP summary and recipient/draft screenshots inspected at1013px; badges98 and escaped snippet are native server values, not painted fixtures. Browser screenshot tool timed out on two captures without navigation; fresh document capture succeeds, with no alternate browser or fabricated image. No normal installed/production publication.
+
+
+## 2026-12-02 — shared account-selector status wrapping
+Existing shared shell account block uses labelled two-column grid with minmax width and a wrapping other-account notice below its selector. Existing font tokens, colors and controls reused; no new page-local visual system or commands. AccountSwitcher tests prove1440/390 no horizontal overflow and stable keyboard selection. Actual installed screenshots required separately. See docs/EmailDispatch-AccountAwareness.md.

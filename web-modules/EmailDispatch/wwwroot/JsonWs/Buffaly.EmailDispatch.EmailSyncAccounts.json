@@ -102,6 +102,17 @@
 			"ReturnType":"EmailAccountView"
 		},
 		{
+			"Parameters":[],
+			"Name":"GetMailboxSummaries",
+			"UrlName":"",
+			"KebabName":"get-mailbox-summaries",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"Task`1"
+		},
+		{
 			"Parameters":[{
 					"Name":"AccountKey",
 					"IsNullable":"true",

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Email Dispatch</title>
-<link rel="stylesheet" href="/css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="/css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="/css/email-dispatch.css?v=0.8.0">
+<link rel="stylesheet" href="/css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="/css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="/css/email-dispatch.css?v=0.8.1">
 <script src="/js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="/js/kcs/grid4.js?v=0.2.0"></script>
-<script src="/JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.1"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.4.0"></script>
-  <script defer src="/js/email-dispatch-ui.js?v=0.5.9"></script><script defer src="/js/email-compose-controls.js?v=0.1.2"></script><script defer src="/js/email-mail-awareness.js?v=0.1.0"></script><script defer src="/js/email-accounts.js?v=0.5.2"></script><script defer src="/js/email-conversations.js?v=0.4.1"></script><script defer src="/js/email-mail.js?v=0.4.4"></script><script defer src="/js/email-dispatch.js?v=0.6.9"></script>
+<script src="/JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.1"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.5.0"></script>
+  <script defer src="/js/email-dispatch-ui.js?v=0.5.9"></script><script defer src="/js/email-compose-controls.js?v=0.1.2"></script><script defer src="/js/email-mail-awareness.js?v=0.2.0"></script><script defer src="/js/email-accounts.js?v=0.6.0"></script><script defer src="/js/email-conversations.js?v=0.4.1"></script><script defer src="/js/email-mail.js?v=0.4.5"></script><script defer src="/js/email-dispatch.js?v=0.6.10"></script>
 </head>
 <body>
 <a class="ed-skip" href="#main">Skip to content</a>
-<header class="ed-header"><div class="ed-shell ed-header-inner"><a class="ed-brand" href="#inbox"><i class="fas fa-envelope-open-text" aria-hidden="true"></i>Email Dispatch</a><nav class="ed-nav" aria-label="Main"><a href="#mail/Inbox" id="mail-nav" hidden>Mail</a><a href="#inbox">Review</a><a href="#conversations">Conversations</a><a href="#rules">Rules</a><a href="#accounts">Accounts</a></nav><div class="ed-account"><label for="mailbox-select">Account</label><select id="mailbox-select" class="form-select" aria-label="Account"></select></div></div></header>
+<header class="ed-header"><div class="ed-shell ed-header-inner"><a class="ed-brand" href="#inbox"><i class="fas fa-envelope-open-text" aria-hidden="true"></i>Email Dispatch</a><nav class="ed-nav" aria-label="Main"><a href="#mail/Inbox" id="mail-nav" hidden>Mail</a><a href="#inbox">Review</a><a href="#conversations">Conversations</a><a href="#rules">Rules</a><a href="#accounts">Accounts</a></nav><div class="ed-account"><label for="mailbox-select">Account</label><select id="mailbox-select" class="form-select" aria-label="Account" aria-describedby="account-new-mail"></select><span id="account-new-mail" class="ed-meta" role="status" aria-live="polite" hidden></span></div></div></header>
 <main class="ed-shell" id="main">
 <div id="status" class="ed-message" role="status" aria-live="polite" hidden></div>
 <div id="mail-workspace" class="ed-workspace" hidden>

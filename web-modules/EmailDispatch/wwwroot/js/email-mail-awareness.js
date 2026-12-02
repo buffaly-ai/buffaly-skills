@@ -36,5 +36,53 @@ window.EmailMailAwareness=(()=>{
    try{await this.flight;}finally{this.flight=null;}
   }
  }
- return {Controller};
+  // Account indicators consume only authoritative summaries; they never read mail or change read state.
+  class AccountController{
+   constructor(read,changed){this.read=read;this.changed=changed;this.storage=new LocalStorage2();this.items=new Map();this.flight=null;this.lastRead=0;this.failed=false;this.loaded=false;this.delay=60000;this.timer=0;}
+   stateKey(arrival){return "EmailDispatch.AccountArrival."+arrival.Scope+"."+arrival.Epoch;}
+   sequence(value){if(typeof value!=="string"||!/^(0|[1-9][0-9]*)$/.test(value))throw new EmailDispatchUi.UserError("Mailbox arrival information could not be read.");return BigInt(value);}
+   validate(arrival){if(!arrival||!arrival.AccountKey||!arrival.Scope||!arrival.Epoch)throw new EmailDispatchUi.UserError("Mailbox arrival information is incomplete.");this.sequence(arrival.Cursor);}
+   apply(items){
+    const next=new Map();
+    for(const item of items){
+     this.validate(item.Arrival);
+     if(item.AccountKey!==item.Arrival.AccountKey||item.InboxUnreadConversationCount!==null&&(!Number.isInteger(item.InboxUnreadConversationCount)||item.InboxUnreadConversationCount<0)||item.InboxUnreadConversationCount!==null&&!Number.isFinite(Date.parse(item.CountsAsOfUtc)))throw new EmailDispatchUi.UserError("Mailbox counts could not be read.");
+     const key=this.stateKey(item.Arrival),prior=this.storage.get(key);
+     // Establish a browser-specific baseline once, without calling historical mail New.
+     if(prior===null||prior===undefined)this.storage.set(key,item.Arrival.Cursor);else this.sequence(prior);
+     next.set(item.AccountKey,item);
+    }
+    this.items=next;this.failed=false;this.loaded=true;this.changed();
+   }
+   hasNew(key){const item=this.items.get(key);return !!item&&this.sequence(item.Arrival.Cursor)>this.sequence(this.storage.get(this.stateKey(item.Arrival)));}
+   capture(key){const arrival=this.items.get(key)?.Arrival;return arrival?{...arrival}:null;}
+   acknowledge(arrival){
+    if(document.hidden||!arrival)return;
+    this.validate(arrival);const current=this.items.get(arrival.AccountKey)?.Arrival;
+    if(!current||current.Scope!==arrival.Scope||current.Epoch!==arrival.Epoch)return;
+    const key=this.stateKey(arrival),prior=this.storage.get(key);
+    if(this.sequence(arrival.Cursor)>this.sequence(prior))this.storage.set(key,arrival.Cursor);
+    this.changed();
+   }
+   label(account){
+    if(!account.Available)return account.Email+" — Reconnect needed";
+    const item=this.items.get(account.AccountKey);let suffix;
+    if(!item)suffix=this.failed?"Count unavailable":this.loaded?"Account unavailable":"Checking…";
+    else if(item.ReconnectNeeded)suffix="Reconnect needed";
+    else if(item.InboxUnreadConversationCount===null)suffix="Count unavailable";
+    else if(this.failed||Date.now()-Date.parse(item.CountsAsOfUtc)>120000)suffix="Count out of date";
+    else suffix=item.InboxUnreadConversationCount>0?item.InboxUnreadConversationCount+" unread":"";
+    return account.Email+(suffix?" — "+suffix:"")+(this.hasNew(account.AccountKey)?" — New":"");
+   }
+   schedule(){clearTimeout(this.timer);if(!document.hidden)this.timer=setTimeout(()=>this.refresh(true),this.delay+Math.floor(Math.random()*3000));}
+   async refresh(force=false){
+    if(document.hidden){clearTimeout(this.timer);return;}
+    if(this.flight)return this.flight;
+    if(!force&&Date.now()-this.lastRead<55000){this.schedule();return;}
+    this.flight=(async()=>{try{this.apply(await this.read());this.lastRead=Date.now();this.delay=60000;}catch(error){this.failed=true;this.delay=Math.min(300000,this.delay*2);this.changed();console.error("Account summaries could not be refreshed",error);}finally{this.flight=null;this.schedule();}})();
+    return this.flight;
+   }
+   visibility(){if(document.hidden)clearTimeout(this.timer);else if(Date.now()-this.lastRead>5000)this.refresh(true);else this.schedule();}
+  }
+  return {Controller,AccountController};
 })();

@@ -98,6 +98,8 @@
       group.append(actions);
      });
     };
+   // Gmail's existing inbox is the stored Email review list; IF.Mail acknowledges only its native Inbox.
+   EmailDispatchAccounts.watchInbox(inboxGrid,args=>EmailDispatchAccounts.current?.Provider==="Gmail"&&!$("view-inbox").hidden&&(location.hash==="#inbox"||!location.hash)&&args.State==="");
    document.addEventListener("email-archive",()=>inboxGrid.invalidate());
    const archiveOlderDialog=dialog("archive-older-dialog");let archiveBefore=0;
    document.getElementById("review-commands").append(button("Archive older emails",control=>{
