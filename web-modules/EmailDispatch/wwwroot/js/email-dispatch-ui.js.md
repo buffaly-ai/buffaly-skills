@@ -136,3 +136,6 @@ Validation: focused Release 9/9 including native cancel/confirm and retained sel
 ## 2026-11-29 — Native draft-state vocabulary
 Added exact Editable, Submitted and Discarded labels to the existing stateNames/status formatter, using existing info/neutral status elements rather than page-owned badge markup. Native Drafts now discloses the server's state so a closed record is not mistaken for an editable draft. No existing token mapping, default, transport, permission or command changes.
 Validation: focused Release21/21,0failed/0skipped in26seconds, including all three rendered status values, editable reopen/save and unchanged submitted/discarded guards, existing shared confirmation and selected-account regressions. No new styles or formatter layer. Actual-account persistence and separate local package activation are documented in the source session report; fixture transport does not establish delivery.
+
+## 2026-12-02 — compact selection actions, opt-in
+GridSelection accepts a trailing compact=false presentation option. When opted in, secondary commands and Clear selection reuse the shared accessible icon-button factory; the primary command keeps its label. Selection identity, folder capability guards, running/loading locks, partial-failure retention and callbacks are unchanged. Review and Conversations retain their existing presentation.

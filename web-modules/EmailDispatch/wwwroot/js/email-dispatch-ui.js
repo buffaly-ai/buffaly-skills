@@ -236,10 +236,10 @@ window.EmailDispatchUi = (() => {
   }
    // Opt-in page selection, owned beside paging so no view copies checkbox or lifecycle handling.
     class GridSelection {
-     constructor(grid,commands,key,label,actionLabel,action,icon=""){
-      this.grid=grid;this.key=key;this.label=label;this.selected=new Map();this.running=false;this.loading=true;this.retain=false;this.retained=new Set();
+     constructor(grid,commands,key,label,actionLabel,action,icon="",compact=false){
+      this.grid=grid;this.key=key;this.label=label;this.compact=compact;this.selected=new Map();this.running=false;this.loading=true;this.retain=false;this.retained=new Set();
        this.commands=commands;this.actions=[];this.handlers=new Map();this.busyControls=[];this.count=text("span","","ed-page-range");commands.append(this.count);this.command=this.addAction(actionLabel,action,icon,true);
-      this.clearCommand=button("Clear selection",()=>this.clear(),false,"fa-times");commands.append(this.clearCommand);
+      this.clearCommand=button("Clear selection",()=>this.clear(),false,"fa-times",true,compact);commands.append(this.clearCommand);
      const before=grid.OnBeforeRefresh,complete=grid.OnComplete,busy=grid.busy.bind(grid);
      grid.busy=value=>{busy(value);this.loading=value;this.update();};
       grid.OnBeforeRefresh=()=>{if(!this.retain){this.selected.clear();this.retained.clear();}this.retain=false;before();this.update();};
@@ -248,7 +248,7 @@ window.EmailDispatchUi = (() => {
      }
      addAction(label,action,icon="",primary=false){
       if(primary)for(const command of this.actions){command.classList.remove("btn-primary");command.classList.add("btn-outline-secondary");}
-       const command=button(label,()=>this.execute(action),primary,icon);this.actions.push(command);this.handlers.set(command,action);this.commands.append(command);this.update();return command;
+       const command=button(label,()=>this.execute(action),primary,icon,true,this.compact&&!primary);this.actions.push(command);this.handlers.set(command,action);this.commands.append(command);this.update();return command;
      }
       // Query controls stay visible without a selection but share the owning grid/action busy lock.
       addBusyControl(control){this.busyControls.push(control);this.update();return control;}

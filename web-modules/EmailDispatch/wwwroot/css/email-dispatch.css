@@ -49,16 +49,16 @@ html[data-keyboard=false] h1[tabindex="-1"]:focus{outline:none}
 /* 3. Application header: canvas-colored bar, section links as pills, mailbox chooser as a filled pill. */
 .ed-shell{width:100%;margin:0 auto;padding:0 1rem;min-width:0}
 .ed-header{background:var(--ed-canvas)}
-.ed-header-inner{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.5rem;min-height:4rem;padding-top:.5rem;padding-bottom:.5rem}
+.ed-header-inner{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(15rem,24rem);align-items:center;gap:.5rem 1rem;min-height:4rem;padding-top:.5rem;padding-bottom:.5rem}
 .ed-header-inner>form{margin:0}
 .ed-brand{display:inline-flex;align-items:center;gap:.75rem;padding:0 .5rem;font-size:var(--ed-text-lg);font-weight:400;color:var(--ed-text-2);white-space:nowrap}
 .ed-brand:hover{text-decoration:none}.ed-brand .fas{color:var(--ed-accent)}
 .ed-nav{display:flex;flex-wrap:wrap;gap:.25rem;min-width:0}
-.ed-nav a{display:flex;align-items:center;min-height:2.5rem;padding:0 1rem;border-radius:var(--ed-pill);color:var(--ed-text-2);font-weight:500;white-space:nowrap}
+.ed-nav a{display:flex;align-items:center;min-height:2.5rem;padding:0 .75rem;border-radius:var(--ed-pill);color:var(--ed-text-2);font-weight:500;white-space:nowrap}
 .ed-nav a:hover{background:rgba(68,71,70,.08);text-decoration:none}
 .ed-nav a[aria-current=page]{background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-weight:600}
 /* The labelled mailbox selector may wrap, never widen the page. */
-.ed-account{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.25rem .5rem;flex:0 1 32rem;margin-left:auto;min-width:0;max-width:100%;color:var(--ed-muted);font-size:var(--ed-text-sm)}
+.ed-account{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.125rem .5rem;min-width:0;width:100%;color:var(--ed-muted);font-size:var(--ed-text-sm)}
 .ed-account #account-new-mail{grid-column:2;margin:0;color:var(--ed-accent-ink)}
 .ed-account label{margin:0;white-space:nowrap;color:var(--ed-muted)}
 .ed-account .form-select{min-width:0;width:100%;border-color:transparent;border-radius:var(--ed-pill);background-color:var(--ed-field);padding-left:1rem}
@@ -242,30 +242,40 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 
 /* 11. Mailbox workspace: a persistent left rail (Compose and folders) beside one white task surface.
    Navigation is not a tab widget. Records remain shared Grid tables and all commands remain buttons. */
-.ed-workspace{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:0 1rem;margin-left:-1rem;min-height:calc(100vh - 5.5rem)}
+.ed-workspace{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:0 1rem;margin-left:-1rem;min-height:calc(100vh - 5.5rem)}
 .ed-workspace-nav{position:sticky;top:.5rem;align-self:start;min-width:0;padding:0 .5rem 1rem 0}
 .ed-workspace-nav>.ed-actions{margin:0 0 1rem .5rem}
 .ed-workspace-nav .btn-primary{min-height:3.5rem;padding:0 1.5rem 0 1.25rem;border:0;border-radius:var(--ed-radius-lg);background-color:var(--ed-compose);color:var(--ed-compose-ink);font-weight:600;box-shadow:none}
 .ed-workspace-nav .btn-primary:hover,.ed-workspace-nav .btn-primary:focus{background-color:var(--ed-compose);color:var(--ed-compose-ink);box-shadow:var(--ed-shadow-1)}
 .ed-workspace-nav .btn-primary .fas{margin-right:.875rem}
 .ed-folder-nav{display:flex;flex-direction:column}
-.ed-folder-nav a{display:flex;align-items:center;gap:1.125rem;min-height:2rem;padding:0 1rem 0 1.625rem;border-radius:0 var(--ed-pill) var(--ed-pill) 0;color:var(--ed-text);font-size:var(--ed-text-sm);text-decoration:none}
+.ed-folder-nav a{display:flex;align-items:center;gap:1rem;min-height:2.5rem;padding:0 1rem 0 1.25rem;border-radius:0 var(--ed-pill) var(--ed-pill) 0;color:var(--ed-text);font-size:var(--ed-text-sm);text-decoration:none}
 .ed-folder-nav a:hover{background:#e8eaed;text-decoration:none}
 .ed-folder-nav a[aria-current=page]{background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-weight:700}
 .ed-folder-nav .fas{width:1.25rem;text-align:center;color:var(--ed-text-2)}
 .ed-folder-nav a[aria-current=page] .fas{color:var(--ed-accent-ink)}
 .ed-workspace-content{min-width:0;background:#fff;border-radius:var(--ed-radius-lg);padding:1rem 1.5rem 1.25rem}
 .ed-mail-search{margin-bottom:1rem}
-.ed-filter-row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-top:.75rem}
-.ed-filter-row .ed-filter{flex:0 1 15rem;min-width:0}
+.ed-mail-search>.ed-search{max-width:none}
+.ed-filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.5rem}
+.ed-filter-row .ed-filter{flex:1 1 10rem;min-width:0}
 .ed-filter-row label{color:var(--ed-muted);font-size:var(--ed-text-sm)}
-.ed-filter-row .form-control{min-width:0;width:100%;min-height:2.25rem;padding:.25rem .75rem;border-radius:var(--ed-pill)}
-.ed-mail-list .ed-mail-people{width:14rem}
+.ed-filter-row .form-control{min-width:0;width:100%;min-height:2.25rem;padding:.25rem .5rem}
+.ed-filter-row>.ed-actions{margin:0}
+.ed-selection-commands{margin:0 0 .75rem;gap:.25rem;min-height:2.5rem}
+.ed-selection-commands:not(:has(>button:not([hidden]))){display:none}
+.ed-selection-commands .ed-page-range{margin-right:.5rem}
+.ed-selection-commands>.btn-primary{margin-right:.25rem}
+.ed-mail-list .ed-mail-people{width:12rem}
 .ed-mail-list .ed-mail-time{width:7rem;text-align:right}
 .ed-mail-list .ed-mail-state{width:7rem}
 .ed-mail-list td{padding:.625rem .75rem}
 .ed-mail-people>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .ed-mail-list a{font-weight:400}
+.ed-mail-subject{display:flex;align-items:center;gap:.375rem;min-width:0}
+.ed-mail-subject a{min-width:0}
+.ed-mail-count{flex-shrink:0;color:var(--ed-muted);font-size:var(--ed-text-sm);white-space:nowrap}
+.ed-mail-subject>.fas{flex-shrink:0;color:var(--ed-muted)}
 .ed-mail-list .ed-mail-unread a,.ed-mail-list .ed-mail-unread .ed-mail-people>span{font-weight:700}
 .ed-mail-snippet{color:var(--ed-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40rem}
 .ed-unread-count{margin-left:auto;font-weight:700}
@@ -315,12 +325,13 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-dialog-picker{height:min(52rem,calc(100% - 2rem));max-height:calc(100% - 2rem)}.ed-dialog-picker .ed-dialog-frame{height:100%;max-height:100%}.ed-dialog-picker .ed-dialog-body{flex:1;scrollbar-gutter:stable}.ed-dialog-picker .ed-dialog-footer{flex-shrink:0;min-height:6.5rem}.ed-dialog-picker .ed-dialog-count{flex-basis:100%;margin-right:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-dialog-picker .ed-pick-grid{height:20rem;overflow:auto;scrollbar-gutter:stable}.ed-dialog-picker .ed-pager{min-height:2.7rem}.ed-dialog-picker .ed-pager[hidden]{display:flex!important;visibility:hidden}
 
 /* 13. Medium widths: a narrower rail and columns. */
+@media(max-width:1200px){.ed-header-inner{grid-template-columns:minmax(0,1fr) minmax(15rem,24rem)}.ed-header-inner>.ed-nav{grid-column:1/-1;grid-row:2}.ed-header-inner>.ed-account{grid-column:2;grid-row:1}}
 @media(max-width:900px){.ed-workspace{grid-template-columns:12rem minmax(0,1fr)}.ed-folder-nav a{padding-left:1.25rem;gap:.875rem}.ed-workspace-content{padding:1rem}.ed-mail-list .ed-mail-people{width:10rem}.ed-mail-list .ed-mail-time{width:6rem}}
 
 /* 14. Narrow widths: section and folder chips wrap, mail rows stack sender/time over subject, readers go edge to edge. */
 @media(max-width:700px){
  .ed-shell{padding-left:.5rem;padding-right:.5rem}
- .ed-header-inner{gap:.5rem;min-height:0}
+ .ed-header-inner{display:flex;flex-wrap:wrap;gap:.5rem;min-height:0}
  .ed-brand{font-size:var(--ed-text-md);padding:0 .25rem}
   .ed-account{flex:1 1 100%;min-width:0}.ed-account .form-select{flex:1 1 auto;min-width:0;max-width:none}
  .ed-nav{width:100%;order:3}
@@ -343,7 +354,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-folder-nav a{gap:.375rem;padding:0 .75rem;border-radius:var(--ed-pill);background:#fff;border:1px solid var(--ed-border)}
  .ed-folder-nav a[aria-current=page]{border-color:var(--ed-accent-soft)}
  .ed-workspace-content{padding:.75rem;border-radius:var(--ed-radius)}
- .ed-filter-row{gap:.5rem}.ed-filter-row .ed-filter{flex:1 1 100%;margin:0}.ed-filter-row .ed-filter label{flex:0 0 5.5rem}
+ .ed-filter-row{gap:.5rem}.ed-filter-row .ed-filter{flex:1 1 calc(50% - .5rem);margin:0}.ed-filter-row .ed-filter:first-child{flex-basis:100%}.ed-filter-row .ed-filter label{flex:0 0 auto}.ed-filter-row>.ed-actions{flex-basis:100%}
  .ed-mail-list,.ed-mail-list tbody{display:block}
  .ed-mail-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .ed-mail-list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem;row-gap:.125rem;padding:.625rem .5rem;border-bottom:1px solid var(--ed-line)}
@@ -351,7 +362,12 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-mail-list td.ed-mail-people{grid-column:1;grid-row:1}
  .ed-mail-list td.ed-mail-time{grid-column:2;grid-row:1;width:auto}
  .ed-mail-list td.ed-mail-state{grid-column:2;grid-row:1;width:auto}
-  .ed-mail-list td:not(.ed-mail-people):not(.ed-mail-time):not(.ed-mail-state){grid-column:1/-1;grid-row:2}
+  .ed-mail-list td:not(.ed-mail-people):not(.ed-mail-time):not(.ed-mail-state):not(.ed-pick-cell){grid-column:1/-1;grid-row:2;min-width:0}
+  .ed-mail-list tr:has(>[data-selection-cell]){grid-template-columns:3rem minmax(0,1fr) auto}
+  .ed-mail-list tr:has(>[data-selection-cell])>.ed-pick-cell{grid-column:1;grid-row:1/span 2;align-self:center}
+  .ed-mail-list tr:has(>[data-selection-cell])>.ed-mail-people{grid-column:2;min-width:0}
+  .ed-mail-list tr:has(>[data-selection-cell])>.ed-mail-time{grid-column:3}
+  .ed-mail-list tr:has(>[data-selection-cell])>td:not(.ed-mail-people):not(.ed-mail-time):not(.ed-pick-cell){grid-column:2/-1}
   /* Conversation messages stack like mail rows: sender and time over the subject link. */
   #mail-thread-messages table,#mail-thread-messages tbody{display:block}
   #mail-thread-messages thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

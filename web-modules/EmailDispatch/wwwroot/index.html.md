@@ -325,3 +325,6 @@ Actual validation: account Node15/15 and syntax2/2 pass; focused SDK-bound Relea
 
 ## 2026-12-02 — native account indicators
 Existing account select gains one described, polite other-account status line. Source asset versions: CSS0.8.1, generated accounts0.5.0, awareness0.2.0, accounts0.6.0, nativeMail0.4.5, Review0.6.10. No new account control, command or notification permission. See docs/EmailDispatch-AccountAwareness.md for contract/UI walkthrough and verification boundaries.
+
+## 2026-12-02 — focused mail task layout
+Keeps heading/search/filters above the shared grid; selection-only commands now have a stable dedicated host immediately before the list. Unread filtering has its own query command host. Bumps shared asset versions. No account, contract or operation changes.

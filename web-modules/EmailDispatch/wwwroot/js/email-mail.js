@@ -47,7 +47,7 @@ window.EmailMail=(()=>{
     const page=await call("GetMailFolderOverview",{Folder:folder,Label:args.Label,Search:args.Search,FromUtc:args.FromUtc,BeforeUtc:args.BeforeUtc,SkipRows:args.SkipRows,NumRows:args.NumRows,UnreadOnly:args.UnreadOnly});
   return {...page,HasMore:args.SkipRows+page.Items.length<page.Total};
   },items=>folder==="Drafts"?mailRows(items,true):mailRows(items,false),"No messages match. Compose an email or change the search.");
-    function mailRows(items,isDraft){return `<table class="ed-grid Grid ed-mail-list"><thead><tr><th class="ed-mail-people">${isDraft?"To":"People"}</th><th>Subject</th>${isDraft?'<th class="ed-mail-state">Status</th>':'<th class="ed-mail-time">Last active</th>'}</tr></thead><tbody>${items.map(item=>{const href=isDraft?`#mail-draft/${item.DraftID}`:`#mail-thread/${item.ConversationID}`,people=isDraft?item.Content.To.join(", "):item.Participants,subject=isDraft?item.Content.Subject:item.Subject;return `<tr data-row-href="${href}"${!isDraft&&item.UnreadCount>0?' class="ed-mail-unread"':''}><td class="ed-mail-people"><span title="${escape(people)}">${escape(people|| (isDraft?"Draft":""))}</span></td><td><a href="${href}">${escape(subject||"No subject")}</a>${isDraft?'':` <span class="ed-meta">(${item.ThreadCount})</span>${item.UnreadCount>0?` <span class="ed-meta">${item.UnreadCount} unread</span>`:''}${item.HasAttachments?' <i class="fas fa-paperclip" aria-label="Attachments" role="img"></i>':''}<div class="ed-mail-snippet">${escape(item.Snippet)}</div>`}</td>${isDraft?`<td class="ed-mail-state">${status(item.State).outerHTML}</td>`:`<td class="ed-mail-time" title="${escape(date(item.LatestMessageUtc))}">${escape(date(item.LatestMessageUtc,true))}</td>`}</tr>`;}).join("")}</tbody></table>`;}
+    function mailRows(items,isDraft){return `<table class="ed-grid Grid ed-mail-list"><thead><tr><th class="ed-mail-people">${isDraft?"To":"People"}</th><th>Subject</th>${isDraft?'<th class="ed-mail-state">Status</th>':'<th class="ed-mail-time">Last active</th>'}</tr></thead><tbody>${items.map(item=>{const href=isDraft?`#mail-draft/${item.DraftID}`:`#mail-thread/${item.ConversationID}`,people=isDraft?item.Content.To.join(", "):item.Participants,subject=isDraft?item.Content.Subject:item.Subject;return `<tr data-row-href="${href}"${!isDraft&&item.UnreadCount>0?' class="ed-mail-unread"':''}><td class="ed-mail-people"><span title="${escape(people)}">${escape(people|| (isDraft?"Draft":""))}</span></td><td><div class="ed-mail-subject"><a href="${href}" title="${escape(subject||"No subject")}">${escape(subject||"No subject")}</a>${isDraft?'':`<span class="ed-mail-count">(${item.ThreadCount})</span>${item.UnreadCount>0?`<span class="ed-mail-count">${item.UnreadCount} unread</span>`:''}${item.HasAttachments?'<i class="fas fa-paperclip" aria-label="Attachments" role="img"></i>':''}`}</div>${isDraft?'':`<div class="ed-mail-snippet">${escape(item.Snippet)}</div>`}</td>${isDraft?`<td class="ed-mail-state">${status(item.State).outerHTML}</td>`:`<td class="ed-mail-time" title="${escape(date(item.LatestMessageUtc))}">${escape(date(item.LatestMessageUtc,true))}</td>`}</tr>`;}).join("")}</tbody></table>`;}
   list.parameters=()=>appliedFilters;
   list.extraKey=()=>[folder,appliedFilters];
  function table(head,rows){return `<table class="ed-grid Grid"><thead><tr>${head.map(value=>`<th>${escape(value)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;}
@@ -72,10 +72,10 @@ window.EmailMail=(()=>{
   }
   async function ensureAccount(){if(EmailDispatchAccounts.current?.Provider!=="IF.Mail"||!EmailDispatchAccounts.current?.Connected)throw new UserError("Choose a connected IF.Mail account in Accounts.");if(!account)account=await call("GetMailAccount");return account;}
   function listCommands(){const host=$("mail-commands");host.replaceChildren();if(account.CanDraft)host.append(button("Compose",()=>create("New"),true,"fa-plus"));}
-   const bulkHost=document.createElement("div");bulkHost.className="ed-actions";bulkHost.id="mail-bulk-commands";document.getElementById("view-mail").querySelector(".ed-heading").append(bulkHost);
+   const bulkHost=document.getElementById("mail-bulk-commands");
     // GridSelection owns this query control's lock through both bulk work and the asynchronous list refresh.
     const unreadButton=button("Unread only",()=>{if(selection.running||selection.loading)return;appliedFilters={...appliedFilters,UnreadOnly:!appliedFilters.UnreadOnly};unreadButton.setAttribute("aria-pressed",String(appliedFilters.UnreadOnly));unreadButton.classList.toggle("active",appliedFilters.UnreadOnly);list.reset();},false,"fa-envelope",false);
-   unreadButton.setAttribute("aria-pressed","false");bulkHost.append(unreadButton);
+   unreadButton.setAttribute("aria-pressed","false");document.getElementById("mail-filter-commands").append(unreadButton);
    let countsGeneration=0;
    async function refreshCounts(){const generation=++countsGeneration;const counts=await call("GetMailFolderUnreadCounts");if(generation!==countsGeneration)return;for(const count of counts){const anchor=document.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;}}
   async function bulk(items,selection,changes){
@@ -98,7 +98,7 @@ window.EmailMail=(()=>{
      notify(failed.length?`${completed} conversations updated. Could not finish: ${failed.join("; ")}. These remain selected; retry to finish.`:`${completed} ${completed===1?"conversation":"conversations"} updated.`,failed.length?"Error":"Success");selection.refresh(failedIDs);
      await refreshCounts();
   }
-  const selection=new EmailDispatchUi.GridSelection(list,bulkHost,item=>item.ConversationID,item=>item.Subject||"No subject","Archive",(items,control)=>bulk(items,control,{IsArchived:true}),"fa-archive");
+  const selection=new EmailDispatchUi.GridSelection(list,bulkHost,item=>item.ConversationID,item=>item.Subject||"No subject","Archive",(items,control)=>bulk(items,control,{IsArchived:true}),"fa-archive",true);
     selection.addBusyControl(unreadButton);
   const bulkFolders=new Map([[selection.command,["Inbox","Sent","All"]]]);
   [["Mark read",{IsRead:true},"fa-envelope-open",null],["Mark unread",{IsRead:false},"fa-envelope",null],["Move to trash",{IsTrashed:true},"fa-trash",["Inbox","Sent","Spam","Archive","All"]],["Restore",{IsTrashed:false},"fa-undo",["Trash"]],["Mark spam",{IsSpam:true},"fa-ban",["Inbox","Sent","Archive","All"]],["Not spam",{IsSpam:false},"fa-inbox",["Spam"]],["Move to inbox",{IsArchived:false},"fa-inbox",["Archive"]]].forEach(([label,changes,icon,folders])=>bulkFolders.set(selection.addAction(label,(items,control)=>bulk(items,control,changes),icon),folders));
@@ -107,15 +107,13 @@ window.EmailMail=(()=>{
    const awareness=new EmailMailAwareness.Controller(EmailDispatchAccounts.key,
     ()=>call("GetMailFolderConversations",{Folder:"Inbox",Label:null,Search:"",FromUtc:null,BeforeUtc:null,SkipRows:0,NumRows:25}),
     ()=>{if(canLeave())location.hash="#mail/Inbox";});
-   awareness.mount(bulkHost);
+   const notificationHost=text("div","","ed-secondary-actions");notificationHost.id="mail-notification-settings";document.getElementById("view-accounts").append(notificationHost);awareness.mount(notificationHost);
   const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder==="Drafts"){bulkHost.hidden=true;document.getElementById("mail-list").querySelectorAll("[data-selection-cell]").forEach(cell=>cell.remove());}else bulkHost.hidden=false;};
   // Refresh only the current bounded page. Never replace an editor, an active selection or a filter being entered.
-  const refreshStatus=text("span","","ed-result");refreshStatus.id="mail-refresh-status";document.getElementById("view-mail").querySelector(".ed-heading").append(refreshStatus);
   async function refreshMail(){
    if(!location.hash.startsWith("#mail/")||folder==="Drafts"||document.hidden||selection.running||selection.selected.size||commandBusy||document.getElementById("mail-list").getAttribute("aria-busy")==="true"||document.activeElement?.closest("#mail-search-form"))return;
    list.Refresh(true);
   }
-   const refreshedList=list.OnComplete;list.OnComplete=()=>{refreshedList();refreshStatus.textContent="Mail updated";};
    EmailDispatchAccounts.watchInbox(list,args=>location.hash==="#mail/Inbox"&&!document.getElementById("view-mail").hidden&&folder==="Inbox"&&!args.Label&&!args.FromUtc&&!args.BeforeUtc&&!args.UnreadOnly);
     async function checkMail(){if(account&&location.hash.startsWith("#mail")){await awareness.check();await refreshCounts();await refreshMail();}}
    setInterval(()=>run(null,checkMail),30000);

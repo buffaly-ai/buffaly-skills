@@ -148,3 +148,6 @@ Validation: final actual-controller40/40 includes previous desktop/390 layout/la
 
 ## 2026-12-02 — shared account-selector status wrapping
 Existing shared shell account block uses labelled two-column grid with minmax width and a wrapping other-account notice below its selector. Existing font tokens, colors and controls reused; no new page-local visual system or commands. AccountSwitcher tests prove1440/390 no horizontal overflow and stable keyboard selection. Actual installed screenshots required separately. See docs/EmailDispatch-AccountAwareness.md.
+
+## 2026-12-02 — less scattered mail workspace
+Shared header uses an intentional one-row wide / two-row medium structure, narrower mailbox rail, compact always-visible filters, and a selection-only action row. Subject/count/attachment stay on one line with the existing snippet beneath. Mobile selection cells no longer share the subject's grid position. Existing tokens, icon-button geometry, focus, touch and zoom owners remain authoritative; no per-page stylesheet or collapsible was introduced.

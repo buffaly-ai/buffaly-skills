@@ -77,3 +77,6 @@ Validation: final focused40/40 zero failures/skips50s, including unread paramete
 
 ## 2026-12-02 — acknowledge actual unfiltered native Inbox
 Use shared account-awareness watcher only for visible successful first-page #mail/Inbox with no label/search/date/unread-only filter. Captured pre-read boundary retains racing arrivals; failed/hidden/filtered loads never clear New. Successful SaveMailState emits debounced summary-refresh event without fabricating arrivals. Existing editor, selection, navigation, provider commands and notification behavior unchanged. See docs/EmailDispatch-AccountAwareness.md.
+
+## 2026-12-02 — inbox structure cleanup
+Mounts unread filtering beside label/date filters and selection commands in their dedicated list toolbar, opting into shared compact secondary actions. Desktop notification preference moves to Accounts. Removes the duplicate automatic 'Mail updated' sentence, retaining explicit operation feedback. Subject/count/attachment markup shares one line with full subject title. Generated requests, applied query ownership, busy lock, full-state read/merge/save, failures and send approval/recovery paths are unchanged.
