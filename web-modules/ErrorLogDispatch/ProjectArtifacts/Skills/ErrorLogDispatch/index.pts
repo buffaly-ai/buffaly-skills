@@ -43,12 +43,13 @@ prototype ToGetErrorDispatchSession : ErrorLogDispatchSkillAction, DispatchAgent
 [SemanticProgram.InfinitivePhrase("to queue a diagnostic assignment")]
 prototype ToDispatchErrorToSession : ErrorLogDispatchSkillAction, DispatchAgentCuratedActionRoot
 {
-	Description = @"Deliver saved guidance and original source selected by required sourceMessageKey from this coordinator's persisted history, including an earlier turn. Use the same key as destination resolution. Recheck the exact tree attachment and working-session evidence/recency or prior researcher identity. Required errorTitle is a plain readable incident title (max160). assignedFrame is the readable reported-error summary (max2000); routingReason is max2000. Do not paste the full alarm into these fields. Code supplies the action, recipient owner and read-only scope for the summary card. Original evidence and full diagnostic instructions are preserved separately unchanged. No model-authored assignment or existing-session reconfiguration. Return provenance/kind and actual queue receipt. BuildOnly fails closed.";
+	Description = @"Deliver saved guidance with required errorEvidence: an exact contiguous excerpt for the assigned error from sourceMessageKey in this coordinator's persisted history. Use the same sourceMessageKey as destination resolution. Code validates the excerpt against the saved original and bounds it to MaximumEvidenceCharacters and the complete assignment budget, marking truncation. Retain source provenance for retrieving the rest. Recheck the exact tree attachment and working-session evidence/recency or prior researcher identity. Required errorTitle is a plain readable incident title (max160). assignedFrame is the readable reported-error summary (max2000); routingReason is max2000. Do not paste the full alarm into these routing fields. Code supplies the action, recipient owner and read-only scope for the summary card. Full diagnostic instructions remain unchanged. No model-authored assignment or existing-session reconfiguration. Return provenance/kind and actual queue receipt. BuildOnly fails closed.";
 
-	function Execute(string sessionKey, string sourceMessageKey, string assignedFrame, string dispatchNodePrototypeName, string attachmentName, string routingReason, string errorTitle, string evaluationScope = "Live") : ErrorDispatchDeliveryReceipt
+	function Execute(string sessionKey, string sourceMessageKey, string assignedFrame, string dispatchNodePrototypeName, string attachmentName, string routingReason, string errorTitle, string errorEvidence, string evaluationScope = "Live") : ErrorDispatchDeliveryReceipt
 	{
 		ErrorDispatchDeliveryRequest request = new ErrorDispatchDeliveryRequest();
 		request.ErrorTitle = errorTitle;
+		request.ErrorEvidence = errorEvidence;
 		request.SourceMessageKey = sourceMessageKey;
 		request.SessionKey = sessionKey;
 		request.AssignedFrame = assignedFrame;

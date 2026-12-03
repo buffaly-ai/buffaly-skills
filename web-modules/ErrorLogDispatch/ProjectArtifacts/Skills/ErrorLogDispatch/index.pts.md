@@ -30,3 +30,12 @@ Validation: serial Release focused tests 13/13 and full package solution tests 3
 ## 2026-11-18 — Explicit error-assignment title on the thin delivery action
 ToDispatchErrorToSession requires errorTitle and forwards request.ErrorTitle; description identifies AssignedFrame as readable reported-error summary and code-owned action/owner/read-only scope, with unchanged separate full evidence/instructions. Retains exactly two thin actions and original SourceMessageKey contract. Source-only scoped patch used because active-root typed authoring cannot target this external package without installed mutation.
 Validation: full serial Release package35/35passed. New test compiles the complete actual skill source in a disposable isolated project against current native facade/signatures with zero compiler diagnostics (only expected missing optional Service root notice). No activation or method execution. This also resolves the earlier owning-source compilation evidence gap; it does not claim installed runtime acceptance. Existing valid Version1sidecar has ownership/phrases only, no stale signature field to regenerate. No live dispatch/replay/deployment.
+
+## 2026-12-03 — Configurable Buffaly investigator and bounded individual evidence
+- New investigators use the configured registered agent (default buffaly-agent) and profile capability roots, with an explicit persisted automatic-companion policy defaulting off before initialization. Dedicated historical researchers remain valid without migration or setters.
+- Delivery requires an exact source-bound ErrorEvidence excerpt, clips evidence only with safe fences/Unicode, and reserves the destination notice inside the full message budget. Local oversized groups get representative evidence without changing full-message hashes, counters or cooldown.
+- Diagnostic research/report instructions, two thin actions, DispatchTree ownership and queue admission safeguards remain. Validation results follow with the completed batch.
+
+
+### 2026-12-03 validation receipt
+Serial Release Examples/Host build passed. Package suite40/40 and focused core collector/companion eligibility19/19 passed; full adjacent selection25/26 with one unrelated stale UI assertion (data-companion-enabled) failed. Complete owning two-action ProtoScript compilation is included in package tests. No staging/runtime/queue acceptance is implied by these unit results. Existing ImageSharp advisories and unrelated compiler warnings remain.
