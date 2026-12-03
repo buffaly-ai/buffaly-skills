@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-12-03 - Gmail Reply from the shared reader
+Add a primary Reply next to Archive for readable, non-Spam Gmail observations. Pass the exact selected source and current-route guard to the Gmail reply controller; IF.Mail keeps its existing numeric-draft composer. The controller uses the existing protected source/prepare/readback/status/send service, not a new endpoint or core change. UI-STD-01 Rule10: read this email and reply or dispatch; Reply opens the existing shared dialog pattern and dispatch commands remain in Buffaly. No reply is submitted until the separate Send reply action. Focused validation and real unsent-draft proof are recorded separately from navigation-only acceptance.
+
 ## 2026-12-02 - Gmail shares the Mail entry and grouped dispatch reader
 Connected Gmail selects the existing stored Inbox from Mail instead of exposing competing Review and Conversations entries. Existing #conversations links normalize to Inbox; #thread/#message context deep links retain the same exact-message reader. The selected Gmail reader shares the Buffaly menu, decision/status renderer and guarded dialogs with IF.Mail, while More holds conversation context and body-format choice. Archive explicitly retains dispatcher-local thread disposition; no Gmail mailbox mutation or IF.Mail lookup is substituted. Polling clears/replaces only its command owner and stale/cross-account opens clear both commands and content before refusal. IF.Mail #inbox opens its existing native Mail workspace. Native compose and provider bindings remain unchanged; no Gmail composer, mailbox mapping, backend or core code is introduced.
 

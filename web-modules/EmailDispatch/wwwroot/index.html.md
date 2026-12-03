@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-03 - Gmail source-bound Reply dialog
+Load email-gmail-reply.js0.1.0 before dispatcher0.8.2. Add a single shared large dialog with From/To/Cc/Subject facts, labelled message input and phase-dependent Save and review / Send reply commands, Close, status lookup and Gmail draft navigation. Existing shared dialog/focus, Inputs, messages, buttons, icons and stylesheet own presentation. No new style, generated client, backend, provider/account mapping or core change. Closing preserves current text; preparation is a Gmail draft write, while sending remains a separate explicit action. Real unsent-draft verification must pass before calling Gmail consolidation complete.
+
 ## 2026-12-02 - One Mail entry for Gmail and IF.Mail
 Matt's work-main Gmail screenshot exposed the provider-specific Review/Conversations split missed by the IF.Mail proof. Replace the competing navigation entries with Mail, Rules and Accounts. Gmail's existing stored inbox and exact-message dispatch reader now use the shared grouped command/status hosts; conversation context stays reachable from the selected email and returns to Inbox. IF.Mail keeps its existing native workspace and guarded composer. Advance CSS0.11.1, conversations0.4.2 and dispatcher0.8.1 cache keys. No account/owner mapping, provider authorization, core or backend change. Actual Gmail installation and screenshot evidence are recorded separately from source tests.
 

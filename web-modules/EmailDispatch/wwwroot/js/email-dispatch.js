@@ -173,6 +173,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     const recipients=selectedEmail.Recipients??selectedEmail.Frame??{};
     $("email-recipients").replaceChildren(EmailDispatchUi.recipientHeader(recipients));
     const commands=$("email-commands"),source=selectedEmail;
+    if(EmailDispatchAccounts.current?.Provider==="Gmail"&&source.Frame&&source.Email.ReviewState!=="Spam")commands.append(button("Reply",control=>EmailGmailReply.open(source,control,()=>isCurrentEmail(key)),true,"fa-reply"));
     commands.append(button("Archive in Email Dispatch",async()=>{await request(EmailObservations,"ArchiveConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:source.Email.ThreadId});inboxGrid.invalidate();EmailConversations.invalidate();document.dispatchEvent(new Event("email-archive"));if(isCurrentEmail(key))location.hash="#inbox";},false,"fa-archive",true,false,"Archive"));
     const more=EmailDispatchUi.dropdown("email-more-menu","More");
     if(!thread&&source.Email.ThreadId)more.items.append(link("Messages in this conversation","#thread/"+encodeURIComponent(source.Email.ThreadId)));
