@@ -451,7 +451,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      EmailDispatchUi.clearNotice(); clearTimeout(pollTimer); clearTimeout(inboxTimer);
     emailNavigation.clear();
    if(!inboxSelection.running)inboxSelection.clear();
-    emailHash=null;conversationThread=null;EmailConversations.cancel();EmailMail.cancel();++bodyRequest;
+     emailHash=null;conversationThread=null;EmailConversations.cancel();EmailMail.cancel();EmailGmailReply.cancel();++bodyRequest;
   for(const open of document.querySelectorAll("dialog[open]")) open.close();
   const [name,id,part]=location.hash.slice(1).split("/");
     if(["mail","mail-thread","mail-message","mail-draft","mail-reply","mail-file"].includes(name)) await EmailMail.route(show);

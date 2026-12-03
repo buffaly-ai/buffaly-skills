@@ -1,5 +1,8 @@
 # Email Dispatch standalone milestone
 
+## 2026-12-03 — Consolidated inline composer template
+Move the existing native draft form unchanged into one mail-compose-template consumed by both provider adapters; remove the separate Gmail reply dialog entirely. Native full/inline draft host remains, with prefixed identities cloned by the shared Composer. Advance compose0.2.0, Mail0.8.0, GmailReply0.2.0 and dispatcher0.8.3 coherently; no new CSS, generated client, provider/backend or core change. Common controls and explicit send confirmation now serve both provider paths, retaining native IF.Mail rich/recipient/attachment capabilities and Gmail protected plain-reply safety. Final source131/131 passes including common-template desktop/phone and prior native preservation checks. Actual installed screenshots follow normal release separately.
+
 ## 2026-12-03 - Gmail source-bound Reply dialog
 Real provider MIME newline validation correction advances the reply controller cache to0.1.1; dispatcher remains0.8.2. No additional draft or test send is required: persisted protected draft references recover through readback.
 Load email-gmail-reply.js0.1.0 before dispatcher0.8.2. Add a single shared large dialog with From/To/Cc/Subject facts, labelled message input and phase-dependent Save and review / Send reply commands, Close, status lookup and Gmail draft navigation. Existing shared dialog/focus, Inputs, messages, buttons, icons and stylesheet own presentation. No new style, generated client, backend, provider/account mapping or core change. Closing preserves current text; preparation is a Gmail draft write, while sending remains a separate explicit action. Real unsent-draft verification must pass before calling Gmail consolidation complete.

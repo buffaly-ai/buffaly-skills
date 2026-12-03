@@ -1,5 +1,8 @@
 # email-dispatch.js history
 
+## 2026-12-03 — Cancel inline Gmail reply on route changes
+Route cancellation now calls the shared-composer Gmail adapter's cancel, hiding stale inline controls before any other email/account/view is shown. Stored text/protected draft reference remain under their exact original account/observation/revision; no prepare, send or dispatch is caused by navigation. Actual owning backend and reader/dispatch guards remain unchanged. Final focused source131/131 passes, including both inline providers, Gmail unsent reload and no-repeat-send outcomes, stale/cross-account native reader and IF.Mail rich/attachment preservation.
+
 ## 2026-12-03 - Gmail Reply from the shared reader
 Add a primary Reply next to Archive for readable, non-Spam Gmail observations. Pass the exact selected source and current-route guard to the Gmail reply controller; IF.Mail keeps its existing numeric-draft composer. The controller uses the existing protected source/prepare/readback/status/send service, not a new endpoint or core change. UI-STD-01 Rule10: read this email and reply or dispatch; Reply opens the existing shared dialog pattern and dispatch commands remain in Buffaly. No reply is submitted until the separate Send reply action. Focused validation and real unsent-draft proof are recorded separately from navigation-only acceptance.
 

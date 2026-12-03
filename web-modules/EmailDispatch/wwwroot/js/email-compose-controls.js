@@ -1,7 +1,8 @@
 "use strict";
 // Shared composition controls. The native versioned draft remains the only saved document.
 window.EmailComposeControls=(()=>{
- const {text,button,UserError}=EmailDispatchUi;
+  const {text,button,UserError}=EmailDispatchUi;
+  const confirm=EmailDispatchUi.confirmation("mail-confirm-dialog");
  const tags=new Set("P DIV SPAN BR B STRONG I EM U S UL OL LI BLOCKQUOTE PRE CODE H1 H2 H3 A IMG".split(" "));
  function safeHtml(html){
   const template=document.createElement("template");template.innerHTML=html;
@@ -64,7 +65,37 @@ window.EmailComposeControls=(()=>{
   value(){return [...this.values,...this.input.value.split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean)];}
   render(){this.chips.replaceChildren();this.values.forEach((value,index)=>{const chip=text("span","","ed-recipient-chip");chip.append(text("span",value));if(this.enabled)chip.append(button("Remove "+value,()=>{this.values.splice(index,1);this.render();this.changed();},false,"fa-times",false,true));this.chips.append(chip);});}
  }
- function sender(host,changed){const select=document.createElement("select");select.className="form-select";select.id=host.id;host.replaceWith(select);select.addEventListener("change",changed);return {bind(addresses,id,enabled){select.replaceChildren();for(const address of addresses.filter(a=>a.CanSend||a.MailboxAddressID===id)){const option=text("option",address.Address);option.value=String(address.MailboxAddressID);select.append(option);}select.value=String(id);select.disabled=!enabled;},value:()=>Number(select.value)};}
+  function sender(host,changed){const select=document.createElement("select");select.className="form-select";select.id=host.id;host.replaceWith(select);select.addEventListener("change",changed);let choices=[];return {bind(addresses,id,enabled){choices=addresses.filter(a=>a.CanSend||a.MailboxAddressID===id);select.replaceChildren();for(const address of choices){const option=text("option",address.Address);option.value=String(address.MailboxAddressID);select.append(option);}select.value=String(id);select.disabled=!enabled;},value:()=>choices.find(a=>String(a.MailboxAddressID)===select.value)?.MailboxAddressID};}
+  // One form, field implementation and command vocabulary; providers supply data/capabilities and actions.
+  class Composer{
+   constructor(prefix,host,changed,search=null){
+    this.prefix=prefix;this.host=host;
+    const fragment=document.getElementById("mail-compose-template").content.cloneNode(true);
+    for(const node of fragment.querySelectorAll("[id],[for]")){if(node.id)node.id=node.id.replace("mail-draft",prefix);if(node.htmlFor)node.htmlFor=node.htmlFor.replace("mail-draft",prefix);}
+    host.replaceChildren(fragment);host.classList.add("ed-compose");
+    this.rich=new RichEditor(this.get("text"),changed);
+    this.recipients=Object.fromEntries(["to","cc","bcc"].map(name=>[name,new Recipients(this.get(name),changed)]));
+    if(search)Object.values(this.recipients).forEach(control=>control.suggest(search));
+    this.sender=sender(this.get("from"),changed);
+   }
+   get(name){return document.getElementById(this.prefix+"-"+name);}
+   mount(parent,inline){this.host.classList.toggle("ed-inline-compose",inline);parent.append(this.host);if(inline)this.host.hidden=false;}
+   bind(content,addresses,editable,{envelope=true,formatted=true,attachments=true}={}){
+    for(const name of ["to","cc","bcc"]){const values=content[{to:"To",cc:"Cc",bcc:"Bcc"}[name]];this.recipients[name].bind(values,editable&&envelope);this.get(name).disabled=!editable||!envelope;this.get(name).closest(".ed-envelope-row").hidden=!envelope&&!values.length;}
+    this.get("subject").value=content.Subject;this.get("subject").readOnly=!editable||!envelope;
+    this.get("text").value=content.Text??"";this.get("text").readOnly=!editable;
+    this.sender.bind(addresses,content.MailboxAddressID,editable&&envelope);
+    this.rich.bind(content,editable&&formatted);
+    this.get("text").readOnly=!editable||this.rich.rich;
+    this.rich.host.hidden=!formatted;
+    this.get("file").closest(".ed-compose-attachments").hidden=!attachments;
+   }
+   commands({send,save,close,check,extra=[],primary="send",control=button}){
+    const host=this.get("commands");host.replaceChildren();
+    for(const [name,label,icon,action] of [["send","Send","fa-paper-plane",send],["save","Save draft","fa-check",save],["close","Close","fa-times",close],["check","Check send status","fa-search",check]])if(action){const item=control(label,action,primary===name,icon);item.id=this.prefix+"-"+name;host.append(item);}
+    host.append(...extra);
+   }
+  }
  class AttachmentPreview{
   constructor(host){this.host=host;this.url=null;host.id="view-mail-attachment";host.className="ed-view";host.hidden=true;document.querySelector(".ed-workspace-content").append(host);}
   reset(){if(this.url)URL.revokeObjectURL(this.url);this.url=null;this.host.replaceChildren();}
@@ -80,5 +111,5 @@ window.EmailComposeControls=(()=>{
    this.host.scrollIntoView({block:"start"});
   }
  }
- return {safeHtml,RichEditor,Recipients,sender,AttachmentPreview};
+  return {safeHtml,RichEditor,Recipients,sender,Composer,confirm,AttachmentPreview};
 })();

@@ -9,17 +9,15 @@ window.EmailMail=(()=>{
  let account=null,folder="Inbox",conversation=0,message=null,draft=null,version=0,readerGeneration=0,showView=null;
  let timer=0,paused=false,editing=false,baseline="",converted=false,saveFlight=null,attachmentBusy=false,pending=null;
   const storage=new LocalStorage2(),pendingKey="EmailDispatch.Mail.Pending."+EmailDispatchAccounts.key;
-   const confirm=EmailDispatchUi.confirmation("mail-confirm-dialog");
+    const confirm=EmailComposeControls.confirm;
    const optionsDialog=EmailDispatchUi.dialog("mail-options-dialog"),labelDialog=EmailDispatchUi.dialog("mail-bulk-label-dialog");
    let labelChoice=null,labelValue=null,filterFields={Label:"",From:"",Before:""};
    function chooseLabel(){labelValue=null;labelDialog.open();return new Promise(resolve=>{labelChoice=resolve;});}
    document.getElementById("mail-bulk-label-dialog").addEventListener("close",()=>{labelChoice?.(labelValue);labelChoice=null;});
    document.getElementById("mail-bulk-label-form").addEventListener("submit",event=>{event.preventDefault();run(event.submitter,()=>{const value=$("mail-bulk-label").value;if(!value||value!==value.trim()||value.length>64)throw new UserError("Enter a label without leading or trailing spaces.");labelValue=value;labelDialog.close();});});
   const lines=value=>value.split("\n").filter(line=>line.length>0);
-  const rich=new EmailComposeControls.RichEditor(document.getElementById("mail-draft-text"),schedule);
-   const recipients=Object.fromEntries(["to","cc","bcc"].map(name=>[name,new EmailComposeControls.Recipients(document.getElementById("mail-draft-"+name),schedule)]));
-   Object.values(recipients).forEach(control=>control.suggest(Search=>call("GetMailRecipientSuggestions",{Search,NumRows:10})));
-  const sender=EmailComposeControls.sender(document.getElementById("mail-draft-from"),schedule);
+   const composer=new EmailComposeControls.Composer("mail-draft",document.getElementById("view-mail-draft"),schedule,Search=>call("GetMailRecipientSuggestions",{Search,NumRows:10}));
+   const {rich,recipients,sender}=composer;
   const frame=EmailDispatchUi.bindEmailFrame($("mail-html"),$("mail-text"));
   const preview=new EmailComposeControls.AttachmentPreview(document.createElement("section"));
  function active(token){return token===version;}
@@ -30,7 +28,7 @@ window.EmailMail=(()=>{
    return {MailboxAddressID:sender.value(),To:recipients.to.value(),Cc:recipients.cc.value(),Bcc:recipients.bcc.value(),Subject:$("mail-draft-subject").value,...content,AttachmentIDs:[...draft.Content.AttachmentIDs]};
  }
   function dirty(){if(!draft)return false;const edited=fields(),saved=draft.Content;return ["MailboxAddressID","Subject","Text","Html"].some(key=>edited[key]!==saved[key])||["To","Cc","Bcc","AttachmentIDs"].some(key=>edited[key].length!==saved[key].length||edited[key].some((value,index)=>value!==saved[key][index]));}
-   function mountDraft(inline){const node=document.getElementById("view-mail-draft");node.classList.toggle("ed-inline-compose",inline);(inline?document.getElementById("view-mail-message"):document.querySelector(".ed-workspace-content")).append(node);if(inline)node.hidden=false;}
+    function mountDraft(inline){composer.mount(inline?document.getElementById("view-mail-message"):document.querySelector(".ed-workspace-content"),inline);}
    function canLeave(){if(selection.running){history.replaceState(history.state,"","#mail/"+folder);notify("Wait for the selected mail changes to finish.","Warning");return false;}if(!draft||(!dirty()&&!saveFlight&&!attachmentBusy))return true;history.replaceState(history.state,"","#mail-draft/"+draft.DraftID);mountDraft(false);showView("mail-draft");schedule();notify("Save your draft before leaving. Your edits are still here.","Warning");return false;}
     function cancel(){++version;++readerGeneration;EmailDispatchReview.clearMail();clearTimeout(timer);optionsDialog.close();labelDialog.close();list.cancelSearch();threads.cancelSearch();attachments.cancelSearch();Object.values(recipients).forEach(control=>control.clearSuggestions());preview.reset();}
   function schedule(){clearTimeout(timer);if(!draft||paused||pending||draft.State!=="Editable")return;timer=setTimeout(()=>{if(saveFlight||attachmentBusy||commandBusy){schedule();return;}if(Object.values(recipients).some(control=>control.input.value.length>0))return;if(dirty())run(null,()=>save(true));},1000);}
@@ -176,10 +174,7 @@ window.EmailMail=(()=>{
  }
  function bindDraft(value){
   clearTimeout(timer);draft=value;paused=false;converted=false;editing=true;
-   for(const name of ["to","cc","bcc"])recipients[name].bind(value.Content[{to:"To",cc:"Cc",bcc:"Bcc"}[name]],value.State==="Editable"&&!pending);
-   $("mail-draft-subject").value=value.Content.Subject;$("mail-draft-text").value=value.Content.Text??"";baseline=$("mail-draft-text").value;
-   sender.bind(account.Addresses,value.Content.MailboxAddressID,value.State==="Editable"&&!pending);
-   rich.bind(value.Content,value.State==="Editable"&&!pending);
+    composer.bind(value.Content,account.Addresses,value.State==="Editable"&&!pending);baseline=$("mail-draft-text").value;
     $("mail-draft-title").textContent=value.State==="Editable"?"Edit draft":value.State+" draft";
   $("mail-draft-status").textContent=value.SubmissionID?"This draft has been submitted.":value.State==="Editable"?"Draft saved":"Draft closed";
   document.querySelectorAll("#mail-draft-form input,#mail-draft-form textarea").forEach(input=>input.disabled=value.State!=="Editable"||!!pending);
@@ -192,9 +187,7 @@ window.EmailMail=(()=>{
   if(pending){host.append(button("Check pending send",recover,true,"fa-search"));return;}
   if(draft.SubmissionID){host.append(button("Check send status",()=>submission(draft.SubmissionID),true,"fa-search"));return;}
   if(draft.State!=="Editable")return;
-   if(account.CanSend&&!paused)host.append(button("Send",send,true,"fa-paper-plane"));
-   host.append(button("Save draft",()=>save(),!account.CanSend||paused,"fa-check"));
-   host.append(button("Save & close",async()=>{await save();if(dirty())throw new UserError("Your latest edits are still saving. Keep this draft open.");draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},false,"fa-times"));
+    composer.commands({send:account.CanSend&&!paused?send:null,save:()=>save(),close:async()=>{await save();if(dirty())throw new UserError("Your latest edits are still saving. Keep this draft open.");draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},primary:!account.CanSend||paused?"save":"send",control:button});
   host.append(button("Add attachment",upload,false,"fa-plus"));
   if(selectedFile)host.append(button("Remove attachment",removeAttachment,false,"fa-times"));
    host.append(button("Discard draft",async control=>{const original=draft,token=version;if(!await confirm("Discard draft",original.Content.Subject||"No subject","Discard this draft and its unsaved changes?","Discard draft",control)||!active(token)||draft!==original)return;await call("DiscardMailDraft",{DraftID:original.DraftID,DraftVersion:original.DraftVersion});draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},false,"fa-trash"));
