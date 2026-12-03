@@ -38,9 +38,7 @@ prototype ToListInstalledCapabilitySkills : BuffalyCapabilityInspectionSkillActi
 
 	function Execute(bool includeDisabled = false) : string
 	{
-		JsonObject args = new JsonObject();
-		args["includeDisabled"] = includeDisabled;
-		return ToCallCapabilityInspectionService("list-installed-capability-skills", args);
+		return ProtoScriptCapabilityInspection.ListInstalledCapabilitySkills(includeDisabled);
 	}
 }
 
@@ -53,10 +51,7 @@ prototype ToListInstalledCapabilityTools : BuffalyCapabilityInspectionSkillActio
 
 	function Execute(string skillName = "", int maxResults = 100) : string
 	{
-		JsonObject args = new JsonObject();
-		args["skillName"] = skillName;
-		args["maxResults"] = maxResults;
-		return ToCallCapabilityInspectionService("list-installed-capability-tools", args);
+		return ProtoScriptCapabilityInspection.ListInstalledCapabilityTools(skillName, maxResults);
 	}
 }
 
