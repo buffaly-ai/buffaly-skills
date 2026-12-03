@@ -53,13 +53,6 @@ prototype ToPublishSkillToBuffalySkillRepository : SkillDirectorySkillAction
 	}
 }
 
-function ToCallSkillDirectoryService(string routePath, string methodName, JsonObject request) : string
-{
-	JsonObject args = new JsonObject();
-	args["request"] = request;
-	return JsonWsHelper.CallInternalJsonWsSecure(routePath, methodName, "WorkerFeature.InternalAuthToken", args);
-}
-
 [SemanticProgram.InfinitivePhrase("to search the Buffaly Skill Directory")]
 [SemanticProgram.InfinitivePhrase("to find installable Buffaly skills")]
 [SemanticProgram.InfinitivePhrase("to list remote Buffaly skills")]
@@ -69,9 +62,7 @@ prototype ToSearchBuffalySkillDirectory : SkillDirectorySkillAction
 
 	function Execute(string searchText) : string
 	{
-		JsonObject request = new JsonObject();
-		request["SearchText"] = searchText;
-		return ToCallSkillDirectoryService("/api/buffaly.agent.skillmanagement/skill-directory-service/search-remote-skills", "SearchRemoteSkills", request);
+		return ProtoScriptCapabilityInspection.SearchRemoteSkills(searchText);
 	}
 }
 
@@ -83,9 +74,7 @@ prototype ToGetBuffalySkillDirectoryEntry : SkillDirectorySkillAction
 
 	function Execute(string skillName) : string
 	{
-		JsonObject request = new JsonObject();
-		request["SkillName"] = skillName;
-		return ToCallSkillDirectoryService("/api/buffaly.agent.skillmanagement/skill-directory-service/get-remote-skill", "GetRemoteSkill", request);
+		return ProtoScriptCapabilityInspection.GetRemoteSkill(skillName);
 	}
 }
 
@@ -98,10 +87,7 @@ prototype ToPreviewBuffalySkillDirectoryInstall : SkillDirectorySkillAction
 
 	function Execute(string skillName, bool replaceExisting) : string
 	{
-		JsonObject request = new JsonObject();
-		request["SkillName"] = skillName;
-		request["ReplaceExisting"] = replaceExisting;
-		return ToCallSkillDirectoryService("/api/buffaly.agent.skillmanagement/skill-directory-service/preview-remote-skill-install", "PreviewRemoteSkillInstall", request);
+		return ProtoScriptCapabilityInspection.PreviewRemoteSkillInstall(skillName, replaceExisting);
 	}
 }
 
@@ -113,11 +99,7 @@ prototype ToInstallBuffalySkillFromDirectory : SkillDirectorySkillAction
 
 	function Execute(string skillName, bool replaceExisting, bool enableAfterInstall) : string
 	{
-		JsonObject request = new JsonObject();
-		request["SkillName"] = skillName;
-		request["ReplaceExisting"] = replaceExisting;
-		request["EnableAfterInstall"] = enableAfterInstall;
-		return ToCallSkillDirectoryService("/api/buffaly.agent.skillmanagement/skill-directory-service/install-remote-skill", "InstallRemoteSkill", request);
+		return ProtoScriptCapabilityInspection.InstallRemoteSkill(skillName, replaceExisting, enableAfterInstall);
 	}
 }
 
