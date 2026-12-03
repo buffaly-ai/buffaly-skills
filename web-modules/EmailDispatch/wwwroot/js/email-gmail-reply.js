@@ -12,7 +12,7 @@ window.EmailGmailReply=(()=>{
   if(!active(s))return;
   const prepared=s.Review;
   $("gmail-reply-facts").replaceChildren(details([["From",s.From],["To",prepared?.To.join(", ")],["Cc",prepared?.Cc.join(", ")],["Subject",prepared?.Subject??s.Subject]].filter(([,v])=>v)));
-  $("gmail-reply-text").value=prepared?.Text??s.Text;
+   $("gmail-reply-text").value=s.Text;
   $("gmail-reply-text").readOnly=s.Phase!=="Editing";
   $("gmail-reply-prepare").hidden=s.Phase!=="Editing";
   $("gmail-reply-send").hidden=s.Phase!=="Prepared";
@@ -28,10 +28,12 @@ window.EmailGmailReply=(()=>{
   for(const id of ["gmail-reply-prepare","gmail-reply-send","gmail-reply-check"])$(id).disabled=true;
   try{await action(s);}finally{busy=false;if(active(s)){for(const id of ["gmail-reply-prepare","gmail-reply-send","gmail-reply-check"])$(id).disabled=false;render(s);}}
  }
- function validateReview(view,s){
-  identity(view,s);
-  if(!view.PreparedReplyReference||!Array.isArray(view.To)||!view.To.length||!Array.isArray(view.Cc)||!view.InReplyTo||view.Text!==s.Text)throw new UserError("The saved draft differs from your reply. Inspect it in Gmail before sending.");
-  return view;
+  function validateReview(view,s){
+   identity(view,s);
+   // MIME serializes CRLF and may terminate a plain-text body with one final newline.
+   const saved=typeof view.Text==="string"?view.Text.replace(/\r\n/g,"\n"):null,input=s.Text.replace(/\r\n/g,"\n");
+   if(!view.PreparedReplyReference||!Array.isArray(view.To)||!view.To.length||!Array.isArray(view.Cc)||!view.InReplyTo||(saved!==input&&saved!==input+"\n"))throw new UserError("The saved draft differs from your reply. Inspect it in Gmail before sending.");
+   return view;
  }
  async function review(s){
   const view=validateReview(await request(EmailObservations,"GetPreparedEmailReply",{PreparedReplyReference:s.PreparedReference}),s);

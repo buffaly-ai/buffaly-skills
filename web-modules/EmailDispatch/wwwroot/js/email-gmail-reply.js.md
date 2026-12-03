@@ -1,5 +1,8 @@
 # Gmail Reply controller
 
+## 2026-12-03 — real MIME newline readback correction
+Real Gmail draft preparation adds CRLF line endings and one terminal newline. Compare text after CRLF-to-LF conversion and permit only that one serialization terminator, never arbitrary trim/content changes. Preserve the user's original text in the editor even if a subsequent readback rejects changed content. Exact provider MIME/source/thread/recipient/hash checks remain in the existing backend. Recover the already-created protected draft by review; do not prepare a replacement. Fixtures now model provider CRLF and multiline text rather than echoing input verbatim. Cache0.1.1. Initial corrected selection126/127 exposed an outdated no-terminal-newline assertion in the error-retention test; final results are recorded in deployment evidence.
+
 ## 2026-12-03 — same-reader source-bound Gmail replies
 
 UI-STD-01 Rule10 task: reply to the email being read, from its Gmail account. The primary reader Reply opens the application's shared dialog. Save and review creates one native Gmail draft through the existing protected source/prepare service, verifies it through the existing readback, and shows actual From/To/Cc/Subject and text. Only the separate Send reply action submits it. Close preserves text; reload reviews the existing returned draft reference rather than preparing a replacement.
