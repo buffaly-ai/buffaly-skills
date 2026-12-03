@@ -151,3 +151,23 @@ GridSelection accepts a trailing compact=false presentation option. When opted i
 ## 2026-12-02 — Exact native participant presentation
 Adds shared mailParticipants using the bounded summary's explicit ReplyAddress and selected MailboxView.Address/Addresses only. Exact case-insensitive conversation-route matches are omitted from the list, all owned aliases (including non-sending aliases) collapse to one `me`, other addresses/order remain intact, and decorative initials prefer the other participant. No generic reply+ stripping, inferred contact names, N+1 lookups, source-envelope rewriting or command changes. IF.Mail Contracts.cs75–103/MailRecords.cs174–178 and MailVisibleAddresses.cs51 establish these source semantics; summaries currently have no participant display names.
 Validation: source focused Release76/76,0fail/skip95sec in artifacts/mail-polish/source-76.trx, including new1440/390 exact-route/foreign-route/alias/case/empty/injection/distinct-domain/no-detail-read assertions and retained sibling workspace/account/bulk/draft protections. This is controller evidence with synthetic HTTP; installed live proof follows separately.
+
+## 2026-12-03 — Proposed shared mail workspace design v1.2 (not implemented)
+
+C1/U5: consume shared generic controls; keep standalone shell, message callback, Gmail cursor/review utilities and formatted-body policy.
+
+The design supplies a complete proposed patch and preserves existing authentication, mailbox ownership, provider capabilities, selected-package ownership and prior history. Behavior matrix: normal mail entry/message/compose and both host adapters must work; no-mailbox, paused/omitted, zero/count failure, account switch and pending send must retain their existing authorization and safety boundaries. Header entry uses the staff UserMenu section boundary, not anonymous/utility pages. Native dialogs/striping use existing CRM owners.
+
+Validation at design time: patch applicability, 11 JavaScript syntax checks and 13 deterministic artifact-overlay tests passed, as recorded in shared-mail-design/v1.2/validation.json. These tests are not real browser, kScript execution, endpoint, package-build or provider-send proof. Implementation must append actual build/local UI/package results and limitations before committing this source.
+
+B2/C1/U3 review amendment: generated ObjectAsync methods own request settlement in both hosts; actual foundation Promisify and generated-client rejection/success are covered by tests, in-flight badge invalidation retries immediately, and the native badge uses noti-icon-badge.
+
+## 2026-12-03 — Implemented standalone shared-control adapter
+
+Creates shared IFMailWorkspaceControls with existing standalone notifications/status/dialog behavior, retaining non-mail CursorGrid/RecordNavigation helpers and public exports. Standalone opts into its existing details striping; native OnFormatGrid remains native-only. Generated ObjectAsync request ownership now settles failures correctly rather than overwriting Promisify's reject callback.
+
+Validation: actual Dispatcher Web Release build passed;17/17 shared Node tests verify exports, no missing shared symbols and success/rejection with the real generated client and foundation helper. Native browser acceptance separately covers host formatting and selection. No full standalone live-provider run, send or deployment.
+
+## 2026-12-03 — shared Sender ignored state
+Added SenderIgnored to the shared state vocabulary (neutral). SingleGridSelection takes an optional select-column label so non-account grids do not announce "Select account"; existing callers keep the default.
+Validation: Release build with BuildProjectReferences=false against existing compiled dependencies; guarded disposable IFMail_DispatchReview_20261127 SQL tests and intercepted-transport browser tests (artifacts/automatic-disposition/source-result.md). No live data, mail, session, deployment or restart.

@@ -102,3 +102,19 @@ Rows present exact server participants, thread counts only when greater than one
 
 ## 2026-12-02 — Human participant labels from explicit metadata
 Conversation and draft list rendering delegates to shared mailParticipants with the already-loaded mailbox and explicit native conversation ReplyAddress. Rendering uses escaped label/title/initial; native envelope, sender/reply recipients, identity, paging, selection and all effect payloads are unchanged. Exact own aliases become me and the known conversation route no longer competes as a person. Other addresses remain real addresses; contact names are not guessed. Source focused76/76 pass, including two new participant desktop/phone cases, zero extra detail reads, zero submissions and retained draft/account/partial-failure regressions. Installed canonical proof is recorded after publication in EmailDispatch-Mail-Polish.md.
+
+## 2026-12-03 — Proposed shared mail workspace design v1.2 (not implemented)
+
+C1/U5: standalone adapter retains AccountKey authorization, review, opt-in notifications, inbox watcher and formatted-body policy; Gmail is unchanged.
+
+The design supplies a complete proposed patch and preserves existing authentication, mailbox ownership, provider capabilities, selected-package ownership and prior history. Behavior matrix: normal mail entry/message/compose and both host adapters must work; no-mailbox, paused/omitted, zero/count failure, account switch and pending send must retain their existing authorization and safety boundaries. Header entry uses the staff UserMenu section boundary, not anonymous/utility pages. Native dialogs/striping use existing CRM owners.
+
+Validation at design time: patch applicability, 11 JavaScript syntax checks and 13 deterministic artifact-overlay tests passed, as recorded in shared-mail-design/v1.2/validation.json. These tests are not real browser, kScript execution, endpoint, package-build or provider-send proof. Implementation must append actual build/local UI/package results and limitations before committing this source.
+
+B2/C1/U3 review amendment: generated ObjectAsync methods own request settlement in both hosts; actual foundation Promisify and generated-client rejection/success are covered by tests, in-flight badge invalidation retries immediately, and the native badge uses noti-icon-badge.
+
+## 2026-12-03 — Implemented thin standalone mail workspace host
+
+Replaced the duplicated mail controller with IF.Mail's shared workspace and an explicit standalone adapter. Preserves EmailObservations transport/AccountKey, existing pending-submit key, connected-account ownership, iframe formatting policy, awareness polling and EmailDispatchReview hooks. Gmail, automation and account-switcher controllers remain unchanged. Native cancellation/status/identity behavior stays in the native adapter rather than leaking into this host.
+
+Validation: actual Dispatcher Web Release build passed with zero errors;17/17 shared Node tests execute this real wrapper and prove message opening reaches renderMail/openMail with the expected message, exported names initialize, and a hidden shared root suppresses polling without changing the normally visible standalone root. Opus independently reviewed the reduced adapter and preservation boundaries. Full standalone live-provider UI/delivery was not rerun; no send or deployment.

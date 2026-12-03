@@ -285,3 +285,7 @@ Validation: focused Release8/8 passes including direct conversation-to-reader na
 
 ## 2026-12-02 — existing Gmail Inbox acknowledgment
 Gmail's existing stored #inbox (Email review) acknowledges captured durable arrivals only after visible successful unfiltered All email first-page render. IF.Mail Review and all filtered/paged/message/Conversations views do not acknowledge. No dispatch, mark-read, source ownership or command change. Clarifies provider surface reconciliation in docs/EmailDispatch-AccountAwareness.md; shared watcher preserves racing arrivals.
+
+## 2026-12-03 — Ignore sender in the grouped reader menu
+Both the Gmail Review reader and the IF.Mail reader add one Ignore sender command to the grouped Buffaly menu for a readable received, non-spam email whose sender is not ignored. It confirms through EmailSenderExclusionsUi with stale/current-email guards, then reloads. For an ignored sender, unsent decisions show Sender ignored without commands and Send again is hidden; sent and locally reviewed decisions keep their state. The Accounts route asks EmailSenderExclusionsUi to show the selected account's list.
+Validation: Release build with BuildProjectReferences=false against existing compiled dependencies; guarded disposable IFMail_DispatchReview_20261127 SQL tests and intercepted-transport browser tests (artifacts/automatic-disposition/source-result.md). No live data, mail, session, deployment or restart.

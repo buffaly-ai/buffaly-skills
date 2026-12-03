@@ -356,3 +356,23 @@ Matt compared the current inbox to Gmail. Search now leads above the folder head
 
 ## 2026-12-02 — Participant and row-polish cache identities
 Advances only shared CSS0.10.1, shared UI0.6.1 and native mail0.6.1 coherently for explicit native-identity display and tighter conversation rows. No markup, generated contracts, authorization, account or business-command change. Final source focused76/76 passes,0fail/skip95sec; package and private installed read-only verification follow in EmailDispatch-Mail-Polish.md.
+
+## 2026-12-03 — Proposed shared mail workspace design v1.2 (not implemented)
+
+C1/U5: remove duplicated mail markup and load linked shared source before unchanged Gmail/review entry points.
+
+The design supplies a complete proposed patch and preserves existing authentication, mailbox ownership, provider capabilities, selected-package ownership and prior history. Behavior matrix: normal mail entry/message/compose and both host adapters must work; no-mailbox, paused/omitted, zero/count failure, account switch and pending send must retain their existing authorization and safety boundaries. Header entry uses the staff UserMenu section boundary, not anonymous/utility pages. Native dialogs/striping use existing CRM owners.
+
+Validation at design time: patch applicability, 11 JavaScript syntax checks and 13 deterministic artifact-overlay tests passed, as recorded in shared-mail-design/v1.2/validation.json. These tests are not real browser, kScript execution, endpoint, package-build or provider-send proof. Implementation must append actual build/local UI/package results and limitations before committing this source.
+
+B2/C1/U3 review amendment: generated ObjectAsync methods own request settlement in both hosts; actual foundation Promisify and generated-client rejection/success are covered by tests, in-flight badge invalidation retries immediately, and the native badge uses noti-icon-badge.
+
+## 2026-12-03 — Implemented shared mail asset loading
+
+Loads the package-linked IF.Mail shared controls, composer, markup and workspace before the thin Dispatcher adapters. The standalone shell, its existing stylesheet, Gmail/account/review/automation controls and URL-scoped account selection remain standalone-owned. No CRM login gate or Feeding Frenzy layout is added here.
+
+Validation: actual Dispatcher Web Release build passed with zero errors;17/17 shared Node tests validated standalone wrapper exports and message-review integration against current files. Actual browser/screenshots in this batch target the selected local Feeding Frenzy host, not a full standalone Gmail/live-provider run. No provider sends or deployment.
+
+## 2026-12-03 — ignored senders and shared sender confirmation
+Accounts adds the Ignored senders region for the selected connected account (existing PagedGrid/search/pager markup, Restore sender shown only for a selected row, Ignore a sender). Both commands sit in the existing Accounts page command row (UI-STD-01 Rule 3.1); the region has no command row of its own. Added sender-dialog (short form) and sender-confirm-dialog (modal-sm, subject plus one sentence) used through the shared confirmation owner. Loads email-sender-exclusions.js; versions bumped for changed email-dispatch-ui.js, email-dispatch.js and the regenerated EmailSyncAccounts client. email-accounts.js is unchanged.
+Validation: Release build with BuildProjectReferences=false against existing compiled dependencies; guarded disposable IFMail_DispatchReview_20261127 SQL tests and intercepted-transport browser tests (artifacts/automatic-disposition/source-result.md). No live data, mail, session, deployment or restart.

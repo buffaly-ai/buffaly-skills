@@ -222,22 +222,38 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     else for(const work of current) host.append(decision(work));
   // The exact text a destination receives quotes the whole email twice inside the dispatch envelope, so it is not printed
   // under the message. Each decision links to it in the evidence view instead (UI-STD-01 Principle 4).
+    // Ignore sender belongs with the grouped Buffaly commands for a readable received email whose sender is not ignored.
+    const source=selectedEmail;
+    if(source.Frame&&!source.SenderIgnored&&source.Email.ReviewState!=="Spam"&&!source.Frame.Labels.some(label=>["SENT","DRAFT","OUTGOING"].includes(label))){
+     const ignore=button("Ignore sender",control=>run(null,()=>ignoreSender(source,control)),false,"fa-ban",false);
+     if(mailReview)ignore.classList.replace("btn-outline-secondary","btn-light");
+     ignore.id=mailReview?"mail-ignore-sender":"email-ignore-sender";menu.items.append(ignore);
+    }
     const evidenceHash="#evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
     const evidence=link("Dispatch details",evidenceHash);evidence.id=mailReview?"mail-evidence":"email-evidence";const icon=text("i","","fas fa-history");icon.setAttribute("aria-hidden","true");evidence.prepend(icon);menu.items.append(evidence);
  }
+ // The account owner saves the exclusion; the current reader reloads so withdrawn decisions lose their commands.
+ async function ignoreSender(source,control){
+  const key=source.Email.ObservationKey,revision=source.SourceRevision;
+  if(!await EmailSenderExclusionsUi.ignoreEmailSender(source,control,()=>isCurrentEmail(key)&&selectedEmail?.SourceRevision===revision))return;
+  inboxGrid.invalidate();EmailConversations.invalidate();
+  if(isCurrentEmail(key))await reload(false);
+ }
  // Show the saved session and human decision rationale before the email; technical evidence stays separate.
  function decision(work) {
-  const state=work.LocalDisposition||work.State, section=document.createElement("section");
+  // An ignored sender withdraws unsent decisions. Sent, uncertain and locally reviewed work keep their own state.
+  const withdrawn=selectedEmail.SenderIgnored&&isOpen(work);
+  const state=withdrawn?"SenderIgnored":work.LocalDisposition||work.State, section=document.createElement("section");
    section.className="ed-decision"; section.tabIndex=-1; section.setAttribute("aria-label",EmailDispatchUi.state(state,work.Destination)[0]);
     const head=document.createElement("div"); head.className="ed-decision-head"; head.append(submissions.has(work.WorkKey)?text("span","Submitting instructions…","ed-status ed-status-info"):status(state,work.Destination));
     section.append(head);
     const reason=work.Source==="Agent"&&!["Pending","GuidedDispatchReady"].includes(work.State)?work.Decision?.Rationale:work.Reason;
     const summary=EmailDispatchUi.details([["Identified session",work.Destination],["Decision reason",reason]].filter(([,value])=>value!==null&&value!==undefined&&value!==""));
     if(summary.rows.length)section.append(summary);
-    if(submissions.has(work.WorkKey)) return section;
+    if(submissions.has(work.WorkKey)||withdrawn) return section;
   const actions=document.createElement("div"); actions.className="ed-actions";
     if(isConfirmable(work)) actions.append(button("Send to "+work.Destination,control=>openConfirm(work,control),true,"fa-check"));
-    if(work.CanSendAgain) actions.append(button("Send again to "+work.Destination,control=>openConfirm(work,control,true),true,"fa-check"));
+    if(work.CanSendAgain&&!selectedEmail.SenderIgnored) actions.append(button("Send again to "+work.Destination,control=>openConfirm(work,control,true),true,"fa-check"));
    const processed=!work.LocalDisposition&&["Accepted","NoAction","Notice","WakeRecorded","PreviouslyHandled"].includes(work.State);
     if(isOpen(work)) {
        const unanalyzed=["Unclassified","AgentEvaluationRequired","Disabled"].includes(work.State);
@@ -443,6 +459,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     reviewPosition=null;
    }
   async function route() {
+      if(window.EmailFF&&!EmailFF.active)return;
+      if(window.EmailFF&&!EmailFF.canDispatch&&!location.hash.startsWith("#mail")){location.hash="#mail/Inbox";return;}
       if(!accountsAt)await accounts();
       if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
       if((!location.hash||location.hash==="#inbox")&&EmailDispatchAccounts.current?.Provider==="IF.Mail"){location.hash="#mail/Inbox";return;}
@@ -468,7 +486,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    else if(name==="rules"){show("rules");rulesGrid.activate(30000);}
   else if(name==="rule"&&id) await openRule(decodeURIComponent(id));
   else if(name==="evidence") await openEvidence(id&&decodeURIComponent(id),part&&decodeURIComponent(part));
-  else if(name==="accounts"){show("accounts");await accounts();}
+  else if(name==="accounts"){show("accounts");await accounts();EmailSenderExclusionsUi.show();}
       else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.activate();scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
  }
  function submit(id,control,action,background=false){$(id).addEventListener("submit",event=>{event.preventDefault();run(background?null:$(control),action);});}

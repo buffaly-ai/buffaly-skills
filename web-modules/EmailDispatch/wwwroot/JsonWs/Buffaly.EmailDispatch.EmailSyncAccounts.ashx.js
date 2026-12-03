@@ -2,11 +2,14 @@
     	    	
 var EmailSyncAccountsValidatorsFields = {
 	
+		ExpectedSourceRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedSourceRevision. " + ValidatorDescriptions.Length(1, 255) },
 		Email : {Validators : [Validators.String], InvalidMessage: "Invalid Email. " + ValidatorDescriptions.Length(1, 255) },
+		ObservationKey : {Validators : [Validators.String], InvalidMessage: "Invalid ObservationKey. " + ValidatorDescriptions.Length(1, 255) },
 		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
 		Password : {Validators : [Validators.String], InvalidMessage: "Invalid Password. " + ValidatorDescriptions.Length(1, 255) },
 		Search : {Validators : [Validators.String], InvalidMessage: "Invalid Search. " + ValidatorDescriptions.Length(1, 255) },
 		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid Account key. " + ValidatorDescriptions.Length(1, 255) },
+		Sender : {Validators : [Validators.String], InvalidMessage: "Invalid Sender. " + ValidatorDescriptions.Length(1, 255) },
 		NumRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid NumRows. " + ValidatorDescriptions.Integer() }	
 }
 		
@@ -195,6 +198,39 @@ class EmailSyncAccountsService {
         );
     }
 
+    GetIgnoredSenders(AccountKey, Search, SkipRows, NumRows, Callback) {
+        return this.GetIgnoredSendersObject({ AccountKey:AccountKey,Search:Search,SkipRows:SkipRows,NumRows:NumRows }, Callback);
+    }
+
+    GetIgnoredSendersObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.GetIgnoredSenders, this.GetIgnoredSenders.onValidationError);
+
+        var pageUrl = this.Url + "/get-ignored-senders";
+        return this._invoke(
+            pageUrl,
+            "GetIgnoredSenders",
+            { AccountKey: oObject.AccountKey,Search: oObject.Search,SkipRows: oObject.SkipRows,NumRows: oObject.NumRows },
+            this.GetIgnoredSenders,
+            Callback
+        );
+    }
+
+    async GetIgnoredSendersAsync(AccountKey,Search,SkipRows,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetIgnoredSenders,
+            [ AccountKey,Search,SkipRows,NumRows ]
+        );
+    }
+
+    async GetIgnoredSendersObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetIgnoredSendersObject,
+            [ oObject ]
+        );
+    }
+
     GetMailboxSummaries(Callback) {
         return this.GetMailboxSummariesObject({  }, Callback);
     }
@@ -228,6 +264,72 @@ class EmailSyncAccountsService {
         );
     }
 
+    IgnoreEmailSender(AccountKey, ObservationKey, ExpectedSourceRevision, Callback) {
+        return this.IgnoreEmailSenderObject({ AccountKey:AccountKey,ObservationKey:ObservationKey,ExpectedSourceRevision:ExpectedSourceRevision }, Callback);
+    }
+
+    IgnoreEmailSenderObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.IgnoreEmailSender, this.IgnoreEmailSender.onValidationError);
+
+        var pageUrl = this.Url + "/ignore-email-sender";
+        return this._invoke(
+            pageUrl,
+            "IgnoreEmailSender",
+            { AccountKey: oObject.AccountKey,ObservationKey: oObject.ObservationKey,ExpectedSourceRevision: oObject.ExpectedSourceRevision },
+            this.IgnoreEmailSender,
+            Callback
+        );
+    }
+
+    async IgnoreEmailSenderAsync(AccountKey,ObservationKey,ExpectedSourceRevision) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.IgnoreEmailSender,
+            [ AccountKey,ObservationKey,ExpectedSourceRevision ]
+        );
+    }
+
+    async IgnoreEmailSenderObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.IgnoreEmailSenderObject,
+            [ oObject ]
+        );
+    }
+
+    IgnoreSender(AccountKey, Sender, Callback) {
+        return this.IgnoreSenderObject({ AccountKey:AccountKey,Sender:Sender }, Callback);
+    }
+
+    IgnoreSenderObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.IgnoreSender, this.IgnoreSender.onValidationError);
+
+        var pageUrl = this.Url + "/ignore-sender";
+        return this._invoke(
+            pageUrl,
+            "IgnoreSender",
+            { AccountKey: oObject.AccountKey,Sender: oObject.Sender },
+            this.IgnoreSender,
+            Callback
+        );
+    }
+
+    async IgnoreSenderAsync(AccountKey,Sender) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.IgnoreSender,
+            [ AccountKey,Sender ]
+        );
+    }
+
+    async IgnoreSenderObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.IgnoreSenderObject,
+            [ oObject ]
+        );
+    }
+
     ReconnectIfMail(AccountKey, Email, Password, Callback) {
         return this.ReconnectIfMailObject({ AccountKey:AccountKey,Email:Email,Password:Password }, Callback);
     }
@@ -257,6 +359,39 @@ class EmailSyncAccountsService {
         return await ObjectUtil.Promisify(
             this,
             this.ReconnectIfMailObject,
+            [ oObject ]
+        );
+    }
+
+    RestoreSender(AccountKey, Sender, Callback) {
+        return this.RestoreSenderObject({ AccountKey:AccountKey,Sender:Sender }, Callback);
+    }
+
+    RestoreSenderObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.RestoreSender, this.RestoreSender.onValidationError);
+
+        var pageUrl = this.Url + "/restore-sender";
+        return this._invoke(
+            pageUrl,
+            "RestoreSender",
+            { AccountKey: oObject.AccountKey,Sender: oObject.Sender },
+            this.RestoreSender,
+            Callback
+        );
+    }
+
+    async RestoreSenderAsync(AccountKey,Sender) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.RestoreSender,
+            [ AccountKey,Sender ]
+        );
+    }
+
+    async RestoreSenderObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.RestoreSenderObject,
             [ oObject ]
         );
     }
@@ -342,13 +477,36 @@ var EmailSyncAccountsValidators = {
     GetAccounts : {
     },
 
+    GetIgnoredSenders : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
     GetMailboxSummaries : {
+    },
+
+    IgnoreEmailSender : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} ,
+            ExpectedSourceRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedSourceRevision"} 
+    },
+
+    IgnoreSender : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Sender : {Validators: [Validators.Text], InvalidMessage: "Invalid Sender"} 
     },
 
     ReconnectIfMail : {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             Email : {Validators: [Validators.Text], InvalidMessage: "Invalid Email"} ,
             Password : {Validators: [Validators.Text], InvalidMessage: "Invalid Password"} 
+    },
+
+    RestoreSender : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            Sender : {Validators: [Validators.Text], InvalidMessage: "Invalid Sender"} 
     },
 
     Synchronize : {

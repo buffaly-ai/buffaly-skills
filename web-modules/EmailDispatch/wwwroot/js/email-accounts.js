@@ -2,7 +2,7 @@
 // Selection belongs to each document URL, never shared server state or browser credentials.
 window.EmailDispatchAccounts=(()=>{
  const {$,text,escape,date,request,dialog,run,notify,PagedGrid,SingleGridSelection}=EmailDispatchUi;
- const key=new URL(location.href).searchParams.get("account")??"work-main";
+ const key=window.EmailFF?.key??new URL(location.href).searchParams.get("account")??"work-main";
  const accountDialog=dialog("account-dialog"),disconnectDialog=dialog("disconnect-dialog");
   let values=[],reconnect=null,disconnect=null,saving=false,selected=null;
   const awareness=new EmailMailAwareness.AccountController(()=>request(EmailSyncAccounts,"GetMailboxSummaries",{}),renderIndicators);
