@@ -1,0 +1,47 @@
+reference Buffaly.Agent.Tools.Aws;
+import Buffaly.Agent.Tools.Aws Buffaly.Agent.Tools.Aws.SsmInteractiveSessionService SsmCommandService;
+
+prototype AwsSkillAction : ProcessSkillAction
+{
+	Description = @"Protected AWS SSM operator actions.";
+}
+
+[SemanticEntity("aws ssm skill" )]
+prototype AwsSkill : SkillEntity
+{
+	Description = @"Optional AWS SSM tools. The existing Process and runtime owners enforce execution and approval.";
+	ActionRoot = AwsSkillAction;
+}
+
+[SemanticProgram.InfinitivePhrase("to execute a protected AWS SSM command")]
+prototype ToExecuteProtectedAwsSsmCommand : AwsSkillAction
+{
+	function Execute(string instanceId, string command, string region) : string
+	{
+		return SsmCommandService.ExecuteOnInstance(instanceId, command, region);
+	}
+	Description = @"Execute an approved PowerShell command on a Windows SSM target. The shared C# sender owns the remote scratch directory; caller supplies only instanceId, command and region. Arbitrary scripts require one-time approval.
+
+Before SSM, discover typed tools/APIs, inspect contracts and load suitable tools. Prefer them; justify SSM in the approval request only if alternatives cannot meet the need. Existing approvals and restrictions apply.";
+}
+
+
+
+
+
+
+[SemanticProgram.InfinitivePhrase("to ensure the remote temp directory exists")]
+prototype ToEnsureRemoteSsmTempDirectory : AwsSkillAction
+{
+	function Execute(string instanceId, string region) : string
+	{
+		return SsmCommandService.EnsureRemoteTempDirectory(instanceId, region);
+	}
+	Description = @"Approve once to ensure literal C:\Temp exists on the selected Windows SSM target. Creates only that fixed directory if missing; no arbitrary command/path, deletion, ACL change or restart. Returns Created, AlreadyExists or failure.
+
+Before SSM, discover typed tools/APIs, inspect contracts and load suitable tools. Prefer them; justify SSM in the approval request only if alternatives cannot meet the need. Existing approvals and restrictions apply.";
+}
+
+
+
+

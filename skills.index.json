@@ -3814,6 +3814,40 @@
       "RelatedWikiSlugs": [],
       "Prerequisites": [],
       "PreservedFiles": []
+    },
+    {
+      "SkillName": "Aws",
+      "Title": "AWS SSM",
+      "Description": "Buffaly skill package for AWS SSM.",
+      "Version": "0.1.0",
+      "PackageKind": "OpsAgentProtoScriptSkill",
+      "Phrases": [
+        "AWS SSM",
+        "Aws"
+      ],
+      "Path": "skills/Aws",
+      "Files": [
+        {
+          "Path": "index.pts",
+          "Sha256": "2b5d2374b0030701ab0cd87c83b89a11629e7b41a638e074d78ff5d4abc94d8f"
+        },
+        {
+          "Path": "index.pts.md",
+          "Sha256": "63787b6bc46e4d0068e67035a90e3d6c4337532afc62f7f4dc1cd779ea7a0c01"
+        },
+        {
+          "Path": "lib/Buffaly.Agent.Tools.Aws.dll",
+          "Sha256": "7242f271ada917700ed427405376de79fd106b2f0505be8ab90a9d03591febe8"
+        },
+        {
+          "Path": "SKILL.md",
+          "Sha256": "37c7eebe6a29f74146f5b5a4b310f62bff51ba9f570f55b684d2902af4483f79"
+        }
+      ],
+      "EntryPoint": "index.pts",
+      "RelatedWikiSlugs": [],
+      "Prerequisites": [],
+      "PreservedFiles": []
     }
   ]
 }
