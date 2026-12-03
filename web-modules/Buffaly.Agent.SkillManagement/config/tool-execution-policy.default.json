@@ -5,6 +5,8 @@
   "RemoteCommandAnalysisEnabled": true,
   "AutoApproveReadOnlySsmCommands": false,
   "AutoApproveAiApprovedSsmCommands": false,
+  "AutomaticApprovalEffects": ["read_only", "mutating"],
+  "AutomaticApprovalExcludedRiskCategories": ["ProtectedProcessTermination", "HostPowerState", "UnresolvedProcessInvocation"],
   "CodexAutoReviewEnabled": false,
   "SafetyAnalysisTimeoutSeconds": 180,
   "CodexAutoReviewTimeoutSeconds": 180,
