@@ -8835,7 +8835,7 @@
       "PackageType": "WebModule",
       "Title": "Feeding Frenzy Agent",
       "Description": "Buffaly Web Module package for Feeding Frenzy Agent.",
-      "Version": "0.1.172",
+      "Version": "0.1.173",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/FeedingFrenzyAgent",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/FeedingFrenzyAgent",
@@ -8854,139 +8854,27 @@
         },
         {
           "Path": "BasicUtilities.dll",
-          "Sha256": "d1c14e8dfd1b762e32b6c9d681836171ddd54e1fec0caa79669a8896d494784a"
-        },
-        {
-          "Path": "Buffaly.Agent.Common.dll",
-          "Sha256": "d5a41a9c916493ae9260ce8fd147652da35861b20efad1911126195bff94e76b"
-        },
-        {
-          "Path": "Buffaly.Agent.CSharpSkill.dll",
-          "Sha256": "79f319dbc05e0a02c84cffe3e187147420c92cef7610bb9230ff98a2d0233e1b"
-        },
-        {
-          "Path": "Buffaly.Agent.Host.dll",
-          "Sha256": "cb7537aa51c2d6d61c2ef76cddfc8838b45da7a15a85a40a1f41126c29a3e041"
-        },
-        {
-          "Path": "Buffaly.Agent.ProtoScript.Runtime.dll",
-          "Sha256": "139d56fa280e4d42f090f791ad3348dd8e77b58083fb5f33eaf835c441786cea"
-        },
-        {
-          "Path": "Buffaly.Agent.ProtoScriptAuthoring.dll",
-          "Sha256": "65fbcd1cfa4e552afc1dc67f23b7f31271e883f4a87abc0420f6d97a240128a2"
-        },
-        {
-          "Path": "Buffaly.Agent.Runtime.Abstractions.dll",
-          "Sha256": "8987c8b953d39d0d4510dad1fb260d4d4bbfdc7919ebe04ee0d4021ddcf53422"
-        },
-        {
-          "Path": "Buffaly.Agent.SemanticDatabase.DB.dll",
-          "Sha256": "fd168441de93cda02ddbe3d18e68c1c9a783f7c5443e9e41b6edaa2057de5368"
-        },
-        {
-          "Path": "Buffaly.Agent.SemanticDatabase.dll",
-          "Sha256": "d3287ae3e0c32b4a05f3b5b772edddaec4405f4c18e7fc625dcf816a72ee5586"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.Mcp.dll",
-          "Sha256": "50daa7e9d3ead53350d9ffeb1be3576767c297867d0d028e19e4992eaeaa32f4"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.Platform.dll",
-          "Sha256": "03fe11a67ff57a9de6d864d7e5f9b784c45fa56cbe090aecf7fdf55efab51ac0"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.Process.dll",
-          "Sha256": "d533043cad8e4b4f048bfa4e226aa1f8d4452c7a8fefad606b853d03e724037d"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.Secrets.dll",
-          "Sha256": "999b6a428c51af83e64dd44bcf9ea866b9b0ead0c45045783ae2fd4c3f945b0e"
-        },
-        {
-          "Path": "Buffaly.Agent.Tools.SemanticDatabase.dll",
-          "Sha256": "9569cb230f4b152660255d74dfd50dbac57b69ad52b0e167af41e933065ec377"
-        },
-        {
-          "Path": "Buffaly.Agent.Web.Common.dll",
-          "Sha256": "a778610ffe2db9cd5e9f8d02e0f59533305ebda3e4d6ed4bbfa97db6ba0c32c8"
-        },
-        {
-          "Path": "Buffaly.Agents.dll",
-          "Sha256": "491d9668b7e0dd7b89dd19e971bd9a66c9fab747783e1c238f23471c4ac53377"
-        },
-        {
-          "Path": "Buffaly.AIProviderAPI.dll",
-          "Sha256": "e9b8dc524bad5477fda15fabe5120dfa2f289e5a11b970bd7ff9f47dd90b9050"
-        },
-        {
-          "Path": "Buffaly.Business.dll",
-          "Sha256": "b1b1445598eaa3efdbc41ec23de2dc760a23db5ba295d53f2301c80841e269ab"
+          "Sha256": "495360e279a6d279c68eb1a09e92428210e485aaa7b0f7c856b5d5fb48174b1e"
         },
         {
           "Path": "Buffaly.Chat.Contracts.dll",
-          "Sha256": "f44ed712d9651618e5fb98ca4edf6e36c20a075bab067d142d678278d8d48a3d"
+          "Sha256": "3a8c87fb8511208aaf61f02dfd601c2712da1e5923bc03083cb99bd3ef432b59"
         },
         {
           "Path": "Buffaly.Chat.Server.dll",
-          "Sha256": "04ec2d79f8cce927832d18c4004339a0af7449ffd3623a80151c6d31d01ff10c"
-        },
-        {
-          "Path": "Buffaly.Data.dll",
-          "Sha256": "882c36505ae6c94a0ca3220b520aae6feb40de0980a40828069397c52b545a4f"
-        },
-        {
-          "Path": "Buffaly.DB.Hybrid.dll",
-          "Sha256": "3f19f6a03bf989c3f32901c5a9fd09d8f50a6e9458c9ece6a0c5cb05db444f48"
-        },
-        {
-          "Path": "Buffaly.DB.Postgres.dll",
-          "Sha256": "4019beb951965fb98c90e9c3335c7f329793e123c2de9f35571a39be92b1150c"
-        },
-        {
-          "Path": "Buffaly.Development.Common.dll",
-          "Sha256": "ff55eec9aefeb406264abe901e56a8b5150599522b7b5020930d05c6387e4ca7"
-        },
-        {
-          "Path": "Buffaly.ProviderContracts.dll",
-          "Sha256": "d388dbfc98ec42ae0d9db4d34e6ec99a9880495881ee9d06067c01709726b4f4"
-        },
-        {
-          "Path": "Buffaly.SemanticDB.Data.dll",
-          "Sha256": "ee10ff6403e459f4add33cd3b258fed109378c6773fa5da79ae76cbc88e1f459"
-        },
-        {
-          "Path": "Buffaly.SemanticDB.dll",
-          "Sha256": "2446e5ea3c0f61529f82df1987a61910c1031da8cd0d662b0ea52810b774ccb5"
-        },
-        {
-          "Path": "Buffaly.Sessions.DB.PostGres.dll",
-          "Sha256": "283a624e3d930b18239bc09bcc9c1d9cf9eb358e581d40ea5567b9d6d077ee72"
-        },
-        {
-          "Path": "CSharp.dll",
-          "Sha256": "9d18eaef122218e852e7fd7e5aef8c889d4bc7655f88212f2d335440efd2ff8c"
-        },
-        {
-          "Path": "CSharp.Extensions.dll",
-          "Sha256": "915e4b4d2341df399ae9404e0c99a766ce3d391ac42bbcb9f920f7067dbcd5fc"
-        },
-        {
-          "Path": "CSharp.Parsers.dll",
-          "Sha256": "356dbcc749389d17a2d8dd15345bd03d050317167f901ea2e68eb7bb5b094e47"
+          "Sha256": "f62fcc577770d01e43f8d4112eebb64faec166675c90c0c027b12a5105c24434"
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.deps.json",
-          "Sha256": "4a9b078f4dcb0624a5758f14e1ebcef07fe0bc874ea43f1fcbda7fd2dac1294f"
+          "Sha256": "8e4aa20701a041e3dca28e2f5f0e79b92669f7c897f1d956f41cc080988206ad"
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.dll",
-          "Sha256": "0cc13d2cd2b2f96ab63c3166caea54e95ef81c1f18a20f5a527ee3e6b648a28f"
+          "Sha256": "a4eca400a860c1c68793c487bf63d65ae4e92380ef223109b57165fc95ebcdcf"
         },
         {
           "Path": "FeedingFrenzy.Common.dll",
-          "Sha256": "2f1d2063e748000561ea2995908abcce152e793999f07269de305e533f163cda"
+          "Sha256": "8e1270457b6c252584963502b657851aa30bb6a0c5e74d06a962b22474bccb9c"
         },
         {
           "Path": "HtmlAgilityPack.dll",
@@ -9554,7 +9442,7 @@
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/FeedingFrenzyJsonWs/lib/FeedingFrenzy.UserSigning.Client.dll",
-          "Sha256": "81ab1d3469a789f9011f6da592baffa401068086227a1d1270d7dfcb518bb321"
+          "Sha256": "69abec20a707464f18b70a9759c174e09d83b823bf343b9d635eaa9721fac91c"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/FeedingFrenzyJsonWs/Prompts/WriteAutomationDrafts.prompt.md",
@@ -9986,7 +9874,7 @@
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.Workspace.source-manifest.json",
-          "Sha256": "3668152f936c648965022b5b25b7b03b6d2037fdd8935a51a6e2cb9dc27862aa"
+          "Sha256": "5fca450db1847f1e90ba7b8f820bab92dde611dda115a1872509a72072fb89c6"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/VerasolHelp.pts",
@@ -9997,28 +9885,8 @@
           "Sha256": "6097c87755671e4578064d1739bb6caa3772afcaf0e31229d8aea48a0e5faf76"
         },
         {
-          "Path": "ProtoScript.dll",
-          "Sha256": "0f25f0973ff5249b36c39d9508e4b19e0d6f99cf3d77a590858e7bdbb77909e3"
-        },
-        {
-          "Path": "ProtoScript.Interpretter.dll",
-          "Sha256": "b9792e6f7d48b027918c93656e31b79b549fde7b84d24a235776e2a4f3b260a5"
-        },
-        {
-          "Path": "ProtoScript.Parsers.dll",
-          "Sha256": "f33d3ad3a6a98948507f43582834d2b5db68b9d0b8f4ba75ef6a09dab54eec61"
-        },
-        {
-          "Path": "ProtoScript.Workbench.Api.dll",
-          "Sha256": "81d56482494c023797e7af93980e93a20a5a4a0cce16ed5707287351ff5c48b0"
-        },
-        {
           "Path": "ReverseMarkdown.dll",
           "Sha256": "77032d47ba216c592bc31c6211f53df0b2b019338a929fbc14ba796955d9eca8"
-        },
-        {
-          "Path": "RooTrax.Git.dll",
-          "Sha256": "802c1dbf3bff4d578c456a90dbd89ed587527d6668ecc654a6ac48c8bba20aa6"
         },
         {
           "Path": "System.ClientModel.dll",
@@ -10058,7 +9926,7 @@
         },
         {
           "Path": "user-workspace-qualification.json",
-          "Sha256": "1dcb0e9826e5475a28b2ef823511a1dd1a2e0de7b80283d0f79d45d09e4436e8"
+          "Sha256": "0ea9a8d8147a3fe3645eed4a42ab8915a415fc871fde058d20789f66cabb97e6"
         },
         {
           "Path": "web-module.json",
@@ -10066,7 +9934,7 @@
         },
         {
           "Path": "WebAppUtilities.dll",
-          "Sha256": "66acfc72d054117203e134bf0ffb9539119914771e9ed89807122ffaa06643f9"
+          "Sha256": "db08fbfdce1f10fb83ec1e4ef798472bcbb987a09ca961fa63ee41a3f9674bc9"
         }
       ],
       "ProjectArtifacts": [
