@@ -20,3 +20,6 @@ The unchanged generator produced six target locks plus the legacy recommended lo
 ## 2026-11-25 — Remove the retired optional skill from exact baseline membership
 - Removed only Codex from the core/recommended Skill membership arrays after Matt approved retiring its residual source/skill. Preserve all provider/WebModule membership, platforms, ordinal hashing, exact contracts and immutable snapshot generation. Historical published package/index availability is unchanged; this prevents new installer baselines selecting the retired workflow.
 - Actual validation: six platform validations and six negative reinsertion checks pass; parent/current profiles differ solely by Skill/Codex removal. Target/legacy locks follow using an explicit committed source SHA and this existing generator, not hand-edited lock JSON. No installer allocation, deployment or installed write.
+
+## 2026-12-04 — Enforce CreatorDiagnostics Windows-only membership
+Extended the recommended-installer exact Skill membership with CreatorDiagnostics and classified it as Windows-only, preserving exact platform checks, duplicate rejection, exclusions and hash-bound lock generation. All three platform profile ValidateOnly checks passed after source-built package publication. The generated locks are owning-script outputs, not hand-authored alternate installer metadata.
