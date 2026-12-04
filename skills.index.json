@@ -3853,7 +3853,7 @@
       "SkillName": "CreatorDiagnostics",
       "Title": "Creator Diagnostics",
       "Description": "Buffaly skill package for Creator Diagnostics.",
-      "Version": "0.1.0",
+      "Version": "0.1.1",
       "PackageKind": "OpsAgentProtoScriptSkill",
       "Phrases": [
         "Creator Diagnostics",
@@ -3871,7 +3871,7 @@
         },
         {
           "Path": "cli/BasicUtilities.dll",
-          "Sha256": "93f8ee82b0266b35bccbfec2e811360cb1c86e470e66c4c61b5f341acad22a19"
+          "Sha256": "94fbf7189ed4c2a54e60f4cff1ed24738eb73e67e12f7523c25400112c98aa9e"
         },
         {
           "Path": "cli/cs/Microsoft.Data.SqlClient.resources.dll",
@@ -4015,11 +4015,11 @@
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.dll",
-          "Sha256": "a98ae1826b63cfbd0c81ed4be3e72d7a31f6fe4871c2d5ee89270cb14dcca66e"
+          "Sha256": "73bcfeb5ca310f32b1495c62ae1f13ba266268c99dda5e4e2d5e7ca0c8917b9c"
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.exe",
-          "Sha256": "3dd8d3abd511f7a33a91c95f368cc448f0c60a4c431347e048a67cd05054eaa2"
+          "Sha256": "67423416cfd612d70dde525b0bbb05d79c954ba1436fd8d12217619332ed711d"
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.runtimeconfig.json",
@@ -4027,11 +4027,11 @@
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Tools.dll",
-          "Sha256": "a7d2b1067c6e69fe3e80de491435a6a2587657f28c08c11b54c1fc660cca9735"
+          "Sha256": "3f1fcf43decfcbb2c548bf9276aa25aff2ff3dca0e64a1775f80c2a4a2e37390"
         },
         {
           "Path": "cli/RooTrax.Logging.dll",
-          "Sha256": "d29554fa21b81bc2727b6f40e77c820baaf9c7f6baa2be6c5a258acbaf468c26"
+          "Sha256": "5dbf8c126a402073933c371f2d9a3665b9e86ca9935e86163ddbd3f5a931d4d4"
         },
         {
           "Path": "cli/ru/Microsoft.Data.SqlClient.resources.dll",
@@ -4075,7 +4075,7 @@
         },
         {
           "Path": "cli/WebAppUtilities.dll",
-          "Sha256": "8f98a01e9fd0260954d8493471870a13b559b4edd20b6bd7af0c7368a45f64ed"
+          "Sha256": "61018323d7a4f7b9ed5df3671230a1410ba8680da7318a883688ae9ec7cf8399"
         },
         {
           "Path": "cli/zh-Hans/Microsoft.Data.SqlClient.resources.dll",
@@ -4087,31 +4087,31 @@
         },
         {
           "Path": "diagnostics-payload.json",
-          "Sha256": "51aeaa03a700049e05d713c3bd3a6fdd954575f8b052fe1df0baf65eeb0ba24e"
+          "Sha256": "9db551494b6184587139b6399c33a264e2f0f6dbb8954d22a5e4ea094615946d"
         },
         {
           "Path": "index.pts",
-          "Sha256": "2eafe3e79ddd91cd0a6a9d51e60e4e6abe1be82121e62d54eea7db1a8582b402"
+          "Sha256": "d8544c954d7eb283738843e4b140544af01aebe6e2778a1b31eff3a5c8d47bf7"
         },
         {
           "Path": "index.pts.md",
-          "Sha256": "ab3ed64e0f1bbc782fe2e8108ad37d4f562136e81ba08e3b2fb654fb7c2c2336"
+          "Sha256": "a897aeaa515ab58dc75f4c544e16b0a60f2ecfe32c16beb5eb83e718de440f58"
         },
         {
           "Path": "lib/RooTrax.Diagnostics.Tools.dll",
-          "Sha256": "a7d2b1067c6e69fe3e80de491435a6a2587657f28c08c11b54c1fc660cca9735"
+          "Sha256": "3f1fcf43decfcbb2c548bf9276aa25aff2ff3dca0e64a1775f80c2a4a2e37390"
         },
         {
           "Path": "lib/RooTrax.Logging.dll",
-          "Sha256": "d29554fa21b81bc2727b6f40e77c820baaf9c7f6baa2be6c5a258acbaf468c26"
+          "Sha256": "5dbf8c126a402073933c371f2d9a3665b9e86ca9935e86163ddbd3f5a931d4d4"
         },
         {
           "Path": "lib/WebAppUtilities.dll",
-          "Sha256": "8f98a01e9fd0260954d8493471870a13b559b4edd20b6bd7af0c7368a45f64ed"
+          "Sha256": "61018323d7a4f7b9ed5df3671230a1410ba8680da7318a883688ae9ec7cf8399"
         },
         {
           "Path": "SKILL.md",
-          "Sha256": "1d75ab6e337d3fe4e641f919a2d8b503f54970adca1a22b19d016c7267637ea4"
+          "Sha256": "7e023b5a6d5dc1430aff97b624cf540daf86ced9e2bc22c84c33a4bc8d1d57e7"
         }
       ],
       "EntryPoint": "index.pts",

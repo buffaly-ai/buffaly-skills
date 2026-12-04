@@ -14,11 +14,11 @@ prototype CreatorDiagnosticsSkill : SkillEntity
 [SemanticProgram.InfinitivePhrase("to search Creator historical logs")]
 prototype ToSearchCreatorHistoricalLogs : CreatorDiagnosticsSkillAction
 {
-	function Execute(string executablePath, string bindingPath, string fileName, string artifactDirectory, string literal, bool hasDateRange, DateTime startLocal, DateTime endLocal, int beforeRecords, int afterRecords, int maxRequests, string resumeID) : Prototype
+	function Execute(string executablePath, string bindingPath, string fileName, string artifactDirectory, string literal, bool hasDateRange, string startLocal, string endLocal, int beforeRecords, int afterRecords, int maxRequests, string resumeID) : Prototype
 	{
-		return DiagnosticRangeToolFacade.Search(executablePath, bindingPath, fileName, artifactDirectory, literal, hasDateRange, startLocal, endLocal, beforeRecords, afterRecords, maxRequests, resumeID);
+		return DiagnosticRangeToolFacade.SearchFromTool(executablePath, bindingPath, fileName, artifactDirectory, literal, hasDateRange, startLocal, endLocal, beforeRecords, afterRecords, maxRequests, resumeID);
 	}
-	Description = "Read-only literal GUID/text or explicit local time-window search. Use this package's cli/RooTrax.Diagnostics.Cmd.exe and an existing private dedicated binding. DateTime arguments are local log timestamps; hasDateRange=false disables the date filter. One to four requests per invocation; explicitly resume using saved resumeID. Returns native progress and receipt paths, not raw log bodies or tokens. Partial coverage is not incident absence. Preserve server/site/application authorization; no SSM or admin fallback.";
+	Description = "Read-only literal GUID/text or explicit local time-window search. Use this package's cli/RooTrax.Diagnostics.Cmd.exe and an existing private dedicated binding. When hasDateRange=true, startLocal/endLocal must be exact yyyy-MM-ddTHH:mm:ss.fffffff strings in the log's local clock, without timezone suffix or offset. When false, both strings must be empty. One to four requests per invocation; explicitly resume using saved resumeID. Returns native progress and receipt paths, not raw log bodies or tokens. Partial coverage is not incident absence. Preserve server/site/application authorization; no SSM or admin fallback.";
 }
 [SemanticProgram.InfinitivePhrase("to download Creator historical search context")]
 prototype ToDownloadCreatorHistoricalSearchContext : CreatorDiagnosticsSkillAction
