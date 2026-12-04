@@ -1,0 +1,6 @@
+# Creator diagnostics package entry point history
+
+## 2026-12-04 — Deliver the missing search/context tools through an owned package
+Added CreatorDiagnosticsSkill with thin native wrappers ToSearchCreatorHistoricalLogs, ToDownloadCreatorHistoricalSearchContext and ToDownloadCreatorDiagnosticLogRange. These reuse DiagnosticRangeToolFacade and its existing native RooTrax.Logging progress/receipt contracts instead of duplicating JSON flows. Separate package names preserve the older personal CreatorHistoricalDiagnostics range wrapper without duplicate symbol declarations. The fixed CLI is delivered with the package; private target bindings and log data are never included.
+
+Validation: owning package build passed with all three actions present and matched helper/CLI hashes; the isolated Release CREATOR_RANGE_ONLY suite passed 59 range assertions plus historical search/application/portal and real HTTPS facade-to-CLI search/context regressions. Installed ProtoScript compilation/discovery/invocation is a separate required staging acceptance step and was not yet run at this source checkpoint. Typed upsert tooling is scoped to the live OpsAgent project and cannot author this external RooTrax-owned source; direct owning-source authoring was used rather than modifying the installed personal skill.

@@ -1,0 +1,40 @@
+reference RooTrax.Diagnostics.Tools RooTrax.Diagnostics.Tools;
+import RooTrax.Diagnostics.Tools RooTrax.Diagnostics.Tools.DiagnosticRangeToolFacade DiagnosticRangeToolFacade;
+
+prototype CreatorDiagnosticsSkillAction : OpsAction
+{
+	Description = "Read-only bounded Creator log search and source-bound retrieval. Dedicated diagnostics binding required; no remote command runner.";
+}
+[SemanticEntity("Creator diagnostics skill")]
+prototype CreatorDiagnosticsSkill : SkillEntity
+{
+	Description = "Bounded historical log search, source-bound context and range downloads through the existing Creator diagnostics API.";
+	ActionRoot = CreatorDiagnosticsSkillAction;
+}
+[SemanticProgram.InfinitivePhrase("to search Creator historical logs")]
+prototype ToSearchCreatorHistoricalLogs : CreatorDiagnosticsSkillAction
+{
+	function Execute(string executablePath, string bindingPath, string fileName, string artifactDirectory, string literal, bool hasDateRange, DateTime startLocal, DateTime endLocal, int beforeRecords, int afterRecords, int maxRequests, string resumeID) : Prototype
+	{
+		return DiagnosticRangeToolFacade.Search(executablePath, bindingPath, fileName, artifactDirectory, literal, hasDateRange, startLocal, endLocal, beforeRecords, afterRecords, maxRequests, resumeID);
+	}
+	Description = "Read-only literal GUID/text or explicit local time-window search. Use this package's cli/RooTrax.Diagnostics.Cmd.exe and an existing private dedicated binding. DateTime arguments are local log timestamps; hasDateRange=false disables the date filter. One to four requests per invocation; explicitly resume using saved resumeID. Returns native progress and receipt paths, not raw log bodies or tokens. Partial coverage is not incident absence. Preserve server/site/application authorization; no SSM or admin fallback.";
+}
+[SemanticProgram.InfinitivePhrase("to download Creator historical search context")]
+prototype ToDownloadCreatorHistoricalSearchContext : CreatorDiagnosticsSkillAction
+{
+	function Execute(string executablePath, string bindingPath, string fileName, string artifactDirectory, string searchReceiptPath, int matchIndex, int maxPages, string resumeID) : Prototype
+	{
+		return DiagnosticRangeToolFacade.DownloadSearchContext(executablePath, bindingPath, fileName, artifactDirectory, searchReceiptPath, matchIndex, maxPages, resumeID);
+	}
+	Description = "Read-only context for a zero-based match in a saved search receipt. Requires the same dedicated binding and literal log basename. Source identity/version is checked; changed logs fail closed. Use this package's cli/RooTrax.Diagnostics.Cmd.exe. One to four pages per invocation with explicit resume. Saves raw context locally and returns native receipts/progress only. No automatic retry, root expansion or generic remote commands.";
+}
+[SemanticProgram.InfinitivePhrase("to download a Creator diagnostic log range")]
+prototype ToDownloadCreatorDiagnosticLogRange : CreatorDiagnosticsSkillAction
+{
+	function Execute(string executablePath, string bindingPath, string fileName, string artifactDirectory, string offset, int count, int maxPages, string resumeID) : Prototype
+	{
+		return DiagnosticRangeToolFacade.Download(executablePath, bindingPath, fileName, artifactDirectory, offset, count, maxPages, resumeID);
+	}
+	Description = "Read-only bounded byte-range download through dedicated Creator diagnostics auth. Offset is exact Int64 decimal, or -1 with saved resumeID; count 1..1048576, maxPages 1..4. Use this package's cli/RooTrax.Diagnostics.Cmd.exe and a private binding. No tokens or raw bodies in model results. Preserve old endpoint limits and source-mutation rejection; no SSM, admin fallback or arbitrary commands.";
+}

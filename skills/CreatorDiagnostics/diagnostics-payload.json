@@ -1,0 +1,254 @@
+{
+  "SchemaVersion": 1,
+  "PackageId": "CreatorDiagnostics",
+  "Files": [
+    {
+      "Path": "index.pts",
+      "Sha256": "2eafe3e79ddd91cd0a6a9d51e60e4e6abe1be82121e62d54eea7db1a8582b402"
+    },
+    {
+      "Path": "index.pts.md",
+      "Sha256": "ab3ed64e0f1bbc782fe2e8108ad37d4f562136e81ba08e3b2fb654fb7c2c2336"
+    },
+    {
+      "Path": "SKILL.md",
+      "Sha256": "1d75ab6e337d3fe4e641f919a2d8b503f54970adca1a22b19d016c7267637ea4"
+    },
+    {
+      "Path": "cli/Azure.Core.dll",
+      "Sha256": "224d09cb39eae4d8c30272a0c49beb19d873c87347eae9487f0ddd859d752b56"
+    },
+    {
+      "Path": "cli/Azure.Identity.dll",
+      "Sha256": "af18f20be25b2895c912f3ba0a9f2901a82dda823edcad76e6a19eac9886a40f"
+    },
+    {
+      "Path": "cli/BasicUtilities.dll",
+      "Sha256": "93f8ee82b0266b35bccbfec2e811360cb1c86e470e66c4c61b5f341acad22a19"
+    },
+    {
+      "Path": "cli/Microsoft.AspNetCore.Http.Abstractions.dll",
+      "Sha256": "731b60c20422ce5a678ec1a560c6a6e1670f0cffa0184971cf13cf4e05d76243"
+    },
+    {
+      "Path": "cli/Microsoft.AspNetCore.Http.Extensions.dll",
+      "Sha256": "d40f3b82aa7bdda4acdccb2d8589091f44c8ecb00dab2deec1b3cb4caf070bbb"
+    },
+    {
+      "Path": "cli/Microsoft.AspNetCore.Http.Features.dll",
+      "Sha256": "9f03c8b176e837237b40e69453edbb3f1220e3cd07dfc291868dfc9737cf0a37"
+    },
+    {
+      "Path": "cli/Microsoft.Bcl.AsyncInterfaces.dll",
+      "Sha256": "136d5965cf4768e8420b547a8bddea882921f426c371833d558a858a2f0c235a"
+    },
+    {
+      "Path": "cli/Microsoft.Bcl.Cryptography.dll",
+      "Sha256": "009a27b8e3093fdd2960bba63e4acd48eab05c4f8f8a6d9fe8c24b4657f44c4f"
+    },
+    {
+      "Path": "cli/Microsoft.Data.SqlClient.dll",
+      "Sha256": "13011951ee100b419e0b494baecdbe1402be5cb487d72056014a83253afc1d6e"
+    },
+    {
+      "Path": "cli/Microsoft.Data.SqlClient.SNI.dll",
+      "Sha256": "7e37c5bba3da06a955c122e3515b2980e2f1b8732ec0297f0a7e77e79b4de331"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.Caching.Abstractions.dll",
+      "Sha256": "001baee94c7cac0cac5b4a49accce3a1e9d21053ea99abe42f871710d96640ad"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.Caching.Memory.dll",
+      "Sha256": "b2205b4ce4ca238a3d36ab36cd312d59e5189c581c5f5af5775b9853150cb871"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.Configuration.Abstractions.dll",
+      "Sha256": "9b1458c56bad661c8f4fcfdc897eae8e4822a7c188a9dc5bef3ab83442ecad93"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+      "Sha256": "190142694ee938f5ecd88edb959238968e68cf976a80a6e65ddd488af49f7442"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.FileProviders.Abstractions.dll",
+      "Sha256": "f08b1f597abb3647ab6e844282ded763e6078dbef6dd54b9d956ca419fac42fe"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.Logging.Abstractions.dll",
+      "Sha256": "f8422575f5591b25a70f4d32a606c0997fe3b0d0348a814ce6e51547b5446da6"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.Options.dll",
+      "Sha256": "cee3a3432a2e7e0328d49cba4bfa57d81ca05b0b14826cefbcf6b1984153e1ad"
+    },
+    {
+      "Path": "cli/Microsoft.Extensions.Primitives.dll",
+      "Sha256": "2e95f89589eb00f6c3fa6a786c8167fe310f8b832ea291b123f485dab23df8ee"
+    },
+    {
+      "Path": "cli/Microsoft.Identity.Client.dll",
+      "Sha256": "10d59df4170053ea9597e3c20adc9607ad17318ad5d8747eda3d930a5a4b463a"
+    },
+    {
+      "Path": "cli/Microsoft.Identity.Client.Extensions.Msal.dll",
+      "Sha256": "9c1f736b16cacd318afe07d3b9d707a4b4b56def5e403b0aff471c1af413aaf0"
+    },
+    {
+      "Path": "cli/Microsoft.IdentityModel.Abstractions.dll",
+      "Sha256": "27af0812016ee6bb9a22beef2b8697a9d1eda96913f11335878458fff79a717f"
+    },
+    {
+      "Path": "cli/Microsoft.IdentityModel.JsonWebTokens.dll",
+      "Sha256": "e6add69ec50664469f739c527fb74c37fbffa072c36e889d91e058faa64542b1"
+    },
+    {
+      "Path": "cli/Microsoft.IdentityModel.Logging.dll",
+      "Sha256": "4eb68fb71d38d86e93e0c9145620ea3e528fc49333d82c923140f9868f1ea426"
+    },
+    {
+      "Path": "cli/Microsoft.IdentityModel.Protocols.dll",
+      "Sha256": "4e81eb0584e24d6274916a6f470c990ac3aaa924c2f10255e64679c1a032f0e2"
+    },
+    {
+      "Path": "cli/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll",
+      "Sha256": "8e845988a113b5c146f1392e993e8f554a34756d37563a85c64bb399e45a4c0b"
+    },
+    {
+      "Path": "cli/Microsoft.IdentityModel.Tokens.dll",
+      "Sha256": "07d46c63c931f8792e932cc131dc9580dd4575e0872cae92878d26847c9f248e"
+    },
+    {
+      "Path": "cli/Microsoft.Net.Http.Headers.dll",
+      "Sha256": "de46bf51172ec62f3879dbb8157aef21a03e5d1cfb3c57fccea928cf047172e2"
+    },
+    {
+      "Path": "cli/Microsoft.SqlServer.Server.dll",
+      "Sha256": "a9dca1b42bc875f966b78b2c0880e62b838f0ed6567166d7f1f07ae4b76ec4bf"
+    },
+    {
+      "Path": "cli/RooTrax.Diagnostics.Cmd.deps.json",
+      "Sha256": "b7993499b71ad54d57573407d67a3f3fad4ea7df4936034ef01b22a381d9eabe"
+    },
+    {
+      "Path": "cli/RooTrax.Diagnostics.Cmd.dll",
+      "Sha256": "a98ae1826b63cfbd0c81ed4be3e72d7a31f6fe4871c2d5ee89270cb14dcca66e"
+    },
+    {
+      "Path": "cli/RooTrax.Diagnostics.Cmd.exe",
+      "Sha256": "3dd8d3abd511f7a33a91c95f368cc448f0c60a4c431347e048a67cd05054eaa2"
+    },
+    {
+      "Path": "cli/RooTrax.Diagnostics.Cmd.runtimeconfig.json",
+      "Sha256": "3c0bf772b95c93363a0a14e5df78e4ec408c90f04cb7103205af97b2d276fab0"
+    },
+    {
+      "Path": "cli/RooTrax.Diagnostics.Tools.dll",
+      "Sha256": "a7d2b1067c6e69fe3e80de491435a6a2587657f28c08c11b54c1fc660cca9735"
+    },
+    {
+      "Path": "cli/RooTrax.Logging.dll",
+      "Sha256": "d29554fa21b81bc2727b6f40e77c820baaf9c7f6baa2be6c5a258acbaf468c26"
+    },
+    {
+      "Path": "cli/System.ClientModel.dll",
+      "Sha256": "ce44a4fae4c4787c12475700e19a365fc2f388ae5d0f6182557ce5ea175be7f6"
+    },
+    {
+      "Path": "cli/System.Configuration.ConfigurationManager.dll",
+      "Sha256": "08b618461d62fe65451bdac4dbc25f8ac8ab16a914a687f2dbe3923bf0e8b3e7"
+    },
+    {
+      "Path": "cli/System.Diagnostics.EventLog.dll",
+      "Sha256": "567bbc886e7c44aa6868c4679d1d1c4a14872eaa1634b0cf678381813af9ecf5"
+    },
+    {
+      "Path": "cli/System.Diagnostics.EventLog.Messages.dll",
+      "Sha256": "fffa89599afe9a9b79b73c381950921c1003afbb648e1db254a98aaf5eb292fb"
+    },
+    {
+      "Path": "cli/System.IdentityModel.Tokens.Jwt.dll",
+      "Sha256": "8027f6bfe795fd5718b1c7bbb3951af064ba29cb92ee965bbe237f6808cfd28c"
+    },
+    {
+      "Path": "cli/System.Memory.Data.dll",
+      "Sha256": "bae79a4ff6e8fcfb65a3d88eb53d281898e699e5471ebd780843e5616753f0c3"
+    },
+    {
+      "Path": "cli/System.Security.Cryptography.Pkcs.dll",
+      "Sha256": "6902fe2034ada133d5aa8df0d101279abb3093e346ebf34bbde62670f2a0e9bf"
+    },
+    {
+      "Path": "cli/System.Security.Cryptography.ProtectedData.dll",
+      "Sha256": "02321322ec85e0a68f28ad33e549213b1dbf3de0e66c3f7803f9ae32c0d00ffd"
+    },
+    {
+      "Path": "cli/WebAppUtilities.dll",
+      "Sha256": "8f98a01e9fd0260954d8493471870a13b559b4edd20b6bd7af0c7368a45f64ed"
+    },
+    {
+      "Path": "cli/cs/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "6e9b997f45393346cf2f96da99f7fa868f2286964a49ce66a59988defdaf84b6"
+    },
+    {
+      "Path": "cli/de/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "30e111759eb091735455f8a7e3cb2a5aff16287149cf3d4e7a67624f00320fc3"
+    },
+    {
+      "Path": "cli/es/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "6bb867e62e3aef301cecc99311603339301a086bdcfc8683c2c21f9f99850b34"
+    },
+    {
+      "Path": "cli/fr/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "2eac255e2a16495d0bb89aeafa5aa668f74e12358e76eb1756de271b8b91e1de"
+    },
+    {
+      "Path": "cli/it/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "5a50867ea6c62b3be1fe4429360fe8018f3002b95c4c7b2d306daf19b4a50053"
+    },
+    {
+      "Path": "cli/ja/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "75539952a99301eba174bcaeeaded6da4d758c6f12565bed4208dc50b0344abe"
+    },
+    {
+      "Path": "cli/ko/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "a5eac865982205ce0d1b94ae4cae4ec003b514829542140c91e67cf86312d5fc"
+    },
+    {
+      "Path": "cli/pl/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "ca9d25b7405908146f988c7fad48ded63e7f02df0e43bd1406803010428338be"
+    },
+    {
+      "Path": "cli/pt-BR/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "2a295a383e9076b24f47c1759e1c43176dfd876bc6444a661dee21170cde6b52"
+    },
+    {
+      "Path": "cli/ru/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "f7d51f47b1eba12021161ee39a7d08d24df1dcd52c131d1d94ee2c7e432f4cb4"
+    },
+    {
+      "Path": "cli/tr/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "fc8df599a964558fc9587aeaa6c956e1d375944283907193660fa3e96ee38980"
+    },
+    {
+      "Path": "cli/zh-Hans/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "d12450a0c88feaafbf3db907ba9e66e0735ecf43f9089a1b6b583675e561a571"
+    },
+    {
+      "Path": "cli/zh-Hant/Microsoft.Data.SqlClient.resources.dll",
+      "Sha256": "6a045428a176c4a42518ef6918b93ba0ee4a126dd15b523cc123bb14cad55e21"
+    },
+    {
+      "Path": "lib/RooTrax.Diagnostics.Tools.dll",
+      "Sha256": "a7d2b1067c6e69fe3e80de491435a6a2587657f28c08c11b54c1fc660cca9735"
+    },
+    {
+      "Path": "lib/RooTrax.Logging.dll",
+      "Sha256": "d29554fa21b81bc2727b6f40e77c820baaf9c7f6baa2be6c5a258acbaf468c26"
+    },
+    {
+      "Path": "lib/WebAppUtilities.dll",
+      "Sha256": "8f98a01e9fd0260954d8493471870a13b559b4edd20b6bd7af0c7368a45f64ed"
+    }
+  ]
+}
