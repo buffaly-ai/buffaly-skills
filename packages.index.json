@@ -8835,7 +8835,7 @@
       "PackageType": "WebModule",
       "Title": "Feeding Frenzy Agent",
       "Description": "Buffaly Web Module package for Feeding Frenzy Agent.",
-      "Version": "0.1.174",
+      "Version": "0.1.175",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/FeedingFrenzyAgent",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/FeedingFrenzyAgent",
@@ -8854,27 +8854,27 @@
         },
         {
           "Path": "BasicUtilities.dll",
-          "Sha256": "e01e9a8d240c119e1ba10a4fe9323566d1bcaace526875d3e43857a9c0dc2954"
+          "Sha256": "06fc2b0c8140b170ecb72e5a49a0dd10563af54eed6d2cad5621f020afdc8ef5"
         },
         {
           "Path": "Buffaly.Chat.Contracts.dll",
-          "Sha256": "03a4a2d6e7a1a6fc02c42bc637f2cf00aff750f1403c6bb3dfd91d4cefe8cb4f"
+          "Sha256": "d7d762623a01ec82355368d29d374fef0b11d8021cc4efd254534dfc72cea369"
         },
         {
           "Path": "Buffaly.Chat.Server.dll",
-          "Sha256": "fc199710897baa7cb2ed62bed6426d0ac59380f3ca7ee94c7235dff73d61db84"
+          "Sha256": "bcbd2dadc1e634841937b88d9a09982dbf5d82fbf78158b167edf70472cb890a"
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.deps.json",
-          "Sha256": "8e4aa20701a041e3dca28e2f5f0e79b92669f7c897f1d956f41cc080988206ad"
+          "Sha256": "4fdb09553973c9a0b605bf80f3d1c7e64cba7f55ad6e6870fe074e86153cbeac"
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.dll",
-          "Sha256": "2a5af3572d2030d73759121fab81d878ddf6e1e6fdff7fffa4b04a1e7845c6eb"
+          "Sha256": "5b2f21a9836198dd5f5930b652b046927b5b50cec49a9af7d5dae431a4b53165"
         },
         {
           "Path": "FeedingFrenzy.Common.dll",
-          "Sha256": "295f69ebf3bd138ddc104b5defb57bfe388f65ff5641bf3ec564ba14ba4ff139"
+          "Sha256": "ba16a514312ea5812f6b5bd92885f0421624957c726746981aa42a650a178c9e"
         },
         {
           "Path": "HtmlAgilityPack.dll",
@@ -8903,6 +8903,10 @@
         {
           "Path": "Microsoft.Extensions.Configuration.Abstractions.dll",
           "Sha256": "9b1458c56bad661c8f4fcfdc897eae8e4822a7c188a9dc5bef3ab83442ecad93"
+        },
+        {
+          "Path": "Microsoft.Extensions.Configuration.Binder.dll",
+          "Sha256": "b08ecbd99f88507e08b0a3f0ee145aaa0e54da59eb337b037f7e203f09cd472b"
         },
         {
           "Path": "Microsoft.Extensions.DependencyInjection.Abstractions.dll",
@@ -9442,7 +9446,7 @@
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/FeedingFrenzyJsonWs/lib/FeedingFrenzy.UserSigning.Client.dll",
-          "Sha256": "c0372a164920c70ce8ad6b66fe8846b7fa19e4702b593d9f92d8286b0a57f718"
+          "Sha256": "ab085643be8d21d3fde00483d3aefc6b436fbc877aeff365fa80c9fb5c6895f6"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/FeedingFrenzyJsonWs/Prompts/WriteAutomationDrafts.prompt.md",
@@ -9874,7 +9878,7 @@
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.Workspace.source-manifest.json",
-          "Sha256": "e49c174c0f7f149f61e5c42e2b3a270e4438436e3f9c5b379bef3113875aabe7"
+          "Sha256": "efb33585e93e58e77fc4ed459411529d544339403f046e41f8abebf6c7b04e28"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/VerasolHelp.pts",
@@ -9926,7 +9930,7 @@
         },
         {
           "Path": "user-workspace-qualification.json",
-          "Sha256": "c6dce9c7ceaf58daa639a70aa3c30e54bb345829276b985c1d588ad062ebdcf8"
+          "Sha256": "3d8b1477973f3f06cf21565e6e2a54267f5f22c4fa0d3b388c156dfe73cff157"
         },
         {
           "Path": "web-module.json",
@@ -9934,7 +9938,7 @@
         },
         {
           "Path": "WebAppUtilities.dll",
-          "Sha256": "d0fb0112e65076146483c4a812aaf1876dfab86cd4ebdccd958c54627fb81bb0"
+          "Sha256": "ada1fb457eb7b0c25d813a6291bc0b39a15b60b24140e12d69edc2a51d367e4a"
         }
       ],
       "ProjectArtifacts": [
