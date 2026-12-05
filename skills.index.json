@@ -3853,7 +3853,7 @@
       "SkillName": "CreatorDiagnostics",
       "Title": "Creator Diagnostics",
       "Description": "Buffaly skill package for Creator Diagnostics.",
-      "Version": "0.1.1",
+      "Version": "0.1.2",
       "PackageKind": "OpsAgentProtoScriptSkill",
       "Phrases": [
         "Creator Diagnostics",
@@ -3871,7 +3871,7 @@
         },
         {
           "Path": "cli/BasicUtilities.dll",
-          "Sha256": "94fbf7189ed4c2a54e60f4cff1ed24738eb73e67e12f7523c25400112c98aa9e"
+          "Sha256": "83f9b95ceefc9f28724c07ee3e164f152e5fa2eeb21de85317c5630eb8c19a5b"
         },
         {
           "Path": "cli/cs/Microsoft.Data.SqlClient.resources.dll",
@@ -3940,6 +3940,10 @@
         {
           "Path": "cli/Microsoft.Extensions.Configuration.Abstractions.dll",
           "Sha256": "9b1458c56bad661c8f4fcfdc897eae8e4822a7c188a9dc5bef3ab83442ecad93"
+        },
+        {
+          "Path": "cli/Microsoft.Extensions.Configuration.Binder.dll",
+          "Sha256": "b08ecbd99f88507e08b0a3f0ee145aaa0e54da59eb337b037f7e203f09cd472b"
         },
         {
           "Path": "cli/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
@@ -4011,15 +4015,15 @@
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.deps.json",
-          "Sha256": "3b1e06900a114c9ca7419d3180974174fdf3e26939342e1ed781062c405a8694"
+          "Sha256": "982ba7bc5828e424a00a7b6609fc5ac3df7ee7af18a13d8b2f86c67fa5930b43"
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.dll",
-          "Sha256": "73bcfeb5ca310f32b1495c62ae1f13ba266268c99dda5e4e2d5e7ca0c8917b9c"
+          "Sha256": "253b34a36dbe9902c3330e340c93014051a86a04814e14e1b4f2be90ce464575"
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.exe",
-          "Sha256": "67423416cfd612d70dde525b0bbb05d79c954ba1436fd8d12217619332ed711d"
+          "Sha256": "2117111f0f9a7c1f56cf6293d59dd2a344d52819704ef32fa8ad2d3d53836ab0"
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Cmd.runtimeconfig.json",
@@ -4027,11 +4031,11 @@
         },
         {
           "Path": "cli/RooTrax.Diagnostics.Tools.dll",
-          "Sha256": "3f1fcf43decfcbb2c548bf9276aa25aff2ff3dca0e64a1775f80c2a4a2e37390"
+          "Sha256": "38c9035e4bd6d0217275f90faf889bf0acf3071f51439be6267a4f0200977723"
         },
         {
           "Path": "cli/RooTrax.Logging.dll",
-          "Sha256": "5dbf8c126a402073933c371f2d9a3665b9e86ca9935e86163ddbd3f5a931d4d4"
+          "Sha256": "bdaf99b1564b0e7b4324295bb7f73cccfd472eeb8b7d93094b6a87a8e9212087"
         },
         {
           "Path": "cli/ru/Microsoft.Data.SqlClient.resources.dll",
@@ -4075,7 +4079,7 @@
         },
         {
           "Path": "cli/WebAppUtilities.dll",
-          "Sha256": "61018323d7a4f7b9ed5df3671230a1410ba8680da7318a883688ae9ec7cf8399"
+          "Sha256": "1f8894b83dbe85542ac3e3c89d12467c5874fe1b5e6904b8c8388f8ae916e65f"
         },
         {
           "Path": "cli/zh-Hans/Microsoft.Data.SqlClient.resources.dll",
@@ -4087,7 +4091,7 @@
         },
         {
           "Path": "diagnostics-payload.json",
-          "Sha256": "9db551494b6184587139b6399c33a264e2f0f6dbb8954d22a5e4ea094615946d"
+          "Sha256": "484fed0b6a4651a64a5dd3c71a2d3530cdc44dccb1e00643e05b0fee46464f9b"
         },
         {
           "Path": "index.pts",
@@ -4099,15 +4103,15 @@
         },
         {
           "Path": "lib/RooTrax.Diagnostics.Tools.dll",
-          "Sha256": "3f1fcf43decfcbb2c548bf9276aa25aff2ff3dca0e64a1775f80c2a4a2e37390"
+          "Sha256": "38c9035e4bd6d0217275f90faf889bf0acf3071f51439be6267a4f0200977723"
         },
         {
           "Path": "lib/RooTrax.Logging.dll",
-          "Sha256": "5dbf8c126a402073933c371f2d9a3665b9e86ca9935e86163ddbd3f5a931d4d4"
+          "Sha256": "bdaf99b1564b0e7b4324295bb7f73cccfd472eeb8b7d93094b6a87a8e9212087"
         },
         {
           "Path": "lib/WebAppUtilities.dll",
-          "Sha256": "61018323d7a4f7b9ed5df3671230a1410ba8680da7318a883688ae9ec7cf8399"
+          "Sha256": "1f8894b83dbe85542ac3e3c89d12467c5874fe1b5e6904b8c8388f8ae916e65f"
         },
         {
           "Path": "SKILL.md",
