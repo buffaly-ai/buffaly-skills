@@ -8268,7 +8268,7 @@
       "PackageType": "WebModule",
       "Title": "Dispatch Tree Viewer",
       "Description": "Buffaly Web Module package for Dispatch Tree Viewer.",
-      "Version": "0.1.226",
+      "Version": "0.1.227",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/DispatchTreeViewer",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/DispatchTreeViewer",
@@ -8287,15 +8287,15 @@
         },
         {
           "Path": "Buffaly.Agent.DispatchTree.Viewer.deps.json",
-          "Sha256": "b3f159e68346f8ca29754921c2be508178064f5a4988b1241db9ad6d0753cafd"
+          "Sha256": "188a0bd39236c0721f0d2eef083eb39745045bae9387ef5676c59e12ade8588f"
         },
         {
           "Path": "Buffaly.Agent.DispatchTree.Viewer.dll",
-          "Sha256": "0f428e6ddb4d92d11e34a08237e961deeb759bcdd207739a42d3fe94b9f0e1b0"
+          "Sha256": "64be03ba9b2c0c00eff1b8f327a0f7e9b0da990eaec260254dc13da7f07224a3"
         },
         {
           "Path": "Buffaly.NLMemory.dll",
-          "Sha256": "c097f175230a63cdba0a368818c3fd140c9c1dde90790c60c4167fb330e3c8e0"
+          "Sha256": "f97efdbd62eecfcf409d650860121851a2d0ef9ea245871687665422b760ce4c"
         },
         {
           "Path": "Microsoft.Bcl.AsyncInterfaces.dll",
@@ -8303,11 +8303,63 @@
         },
         {
           "Path": "ProtoScript.dll",
-          "Sha256": "2b60078df095e39894a9987daf49392d9798247dd67b31a3f17897e7ee3d2e79"
+          "Sha256": "7fef2a056673f8185b110467fcd075f0bdd02b432971826b9260640b53316be0"
         },
         {
           "Path": "ProtoScript.Parsers.dll",
-          "Sha256": "08afec6f5635f85b44ff7ae27020510dfdbad1106a18875c93f689c0e7dc6dee"
+          "Sha256": "3a09a391f31b28b823eb24418332006bf13a0e6d798ba936c90adbe8ae2ef802"
+        },
+        {
+          "Path": "Skills/DispatchTree/Contracts.pts",
+          "Sha256": "5b6156ab9299f0547b29c01f3639e33bee966e4696cf3465b5f58b18b29b95fc"
+        },
+        {
+          "Path": "Skills/DispatchTree/index.pts",
+          "Sha256": "2e0136bd472ecacc1395e6382f700d0f3c90c825ec9a62e47be647932cb78fec"
+        },
+        {
+          "Path": "Skills/DispatchTree/index.pts.lazy.json",
+          "Sha256": "dcc8a853884e1d03cd07eeb224609f2ac5b37d41395989fb8a2853a5c27a044b"
+        },
+        {
+          "Path": "Skills/DispatchTree/user-prerequisites.json",
+          "Sha256": "5fa30318b630493a24b4d56002f306819e7fad5cd7fac5e5fbc57641c5641eed"
+        },
+        {
+          "Path": "Skills/DispatchTree/User.Actions.pts",
+          "Sha256": "e799317ce68cb476c3a21c891c544f0319e5682ac8621714ebb6b0f94b36b229"
+        },
+        {
+          "Path": "Skills/DispatchTree/User.Project.pts",
+          "Sha256": "a3ca02c840ab553103d2c3706e8d8715ed5765fe7d8b9ab21459422f6241df2d"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/Core/SharedAuthoringActions.pts",
+          "Sha256": "6c11cc816fa2a2175df1bfb9f4c1bb062d2c74ccb62f13bdc967c83a3e80f7d9"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/Core/SharedMemoryActions.pts",
+          "Sha256": "f07c39fdfd8b02437fc91893b12545acf6cdf3fe7f3d8f44ef9a060ca383c0a5"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/Core/SharedOntology.pts",
+          "Sha256": "18888dba4275ea2600dbe5de08dde1cb9843be00a30e5cd24e9054bb1ba9b3e6"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/Core/SharedPromptFileActions.pts",
+          "Sha256": "8c6d3d69c7e98971b58b4469b6b986c88b12d9599d1156e0595ddf813b817ab1"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/User.Actions.pts",
+          "Sha256": "cdcadd39a403b559a7ca86c39110a8d5ca10d8f28438ad25c2f146fd4a86d059"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/User.Annotations.pts",
+          "Sha256": "d47ba053cb8cefb2e40b87ddd1989858087a3681265656a4c9381455f7a7cb9d"
+        },
+        {
+          "Path": "Skills/DispatchTree/UserCore/User.Imports.pts",
+          "Sha256": "4cd00bd14f85050dc09e148dbf0a7225980741336368b58c03c49db1e3c1db35"
         },
         {
           "Path": "System.ClientModel.dll",
