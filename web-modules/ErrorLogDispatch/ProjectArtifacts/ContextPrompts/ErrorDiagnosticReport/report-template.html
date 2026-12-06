@@ -14,13 +14,16 @@
 	</section>
 	<section>
 		<h2>What happened</h2>
+		<p>{{Context}}</p>
 		<p>{{WhatHappened}}</p>
+		<p><strong>What it affected:</strong> {{Impact}}</p>
+		<p><strong>Cause ({{CauseStatus}}):</strong> {{CauseSummary}}</p>
 	</section>
 	<section style="padding:16px 20px;background:{{ActionBackground}};border-left:5px solid {{ActionBorder}};margin:20px 0;">
 		<h2>{{ActionHeading}}</h2>
 		<p><strong>{{Recommendation}}</strong></p>
 		<p><strong>{{EffectLabel}}:</strong> {{Effect}}</p>{{Limitation}}
-		<p><strong>Fix status:</strong> {{WorkStatus}}</p>
+		<p><strong>{{StatusLabel}}:</strong> {{ImplementationStatus}}. {{WorkStatus}}</p>
 	</section>
 	<section>
 		<h2>Why</h2>
@@ -29,10 +32,10 @@
 	<section>
 		<h2>Causes checked</h2>
 		<table style="width:100%;border-collapse:collapse;">
-			<thead><tr style="background:#eef2f6;"><th style="padding:12px;text-align:left;">Possible cause</th><th style="padding:12px;text-align:left;">How it was checked</th><th style="padding:12px;text-align:left;">Result</th></tr></thead>
+			<thead><tr style="background:#eef2f6;"><th style="padding:12px;text-align:left;">Possible cause</th><th style="padding:12px;text-align:left;">Result</th></tr></thead>
 			<tbody>{{CauseRows}}</tbody>
-		</table>
-	</section>{{BlockedSection}}{{VerificationSection}}
+		</table>{{RuledOut}}
+	</section>{{OutcomeSection}}{{VerificationSection}}
 	<footer style="border-top:1px solid #cbd5df;padding-top:16px;margin-top:24px;">
 		<p>[[file:{{ArtifactPath}}|Complete investigation and evidence]]</p>
 		<p>{{OccurredAt}}</p>
