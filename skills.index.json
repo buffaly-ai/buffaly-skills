@@ -666,7 +666,7 @@
       "SkillName": "DispatchTree",
       "Title": "Dispatch Tree",
       "Description": "Buffaly skill package for Dispatch Tree.",
-      "Version": "0.1.40",
+      "Version": "0.1.41",
       "PackageKind": "OpsAgentProtoScriptSkill",
       "Phrases": [
         "Dispatch Tree",
@@ -689,6 +689,14 @@
         {
           "Path": "index.pts.md",
           "Sha256": "44006ac27e1e6ffa5d2fab982e63f4b5614f831edce4568d316f8f7f831f70d2"
+        },
+        {
+          "Path": "User.Actions.pts",
+          "Sha256": "e799317ce68cb476c3a21c891c544f0319e5682ac8621714ebb6b0f94b36b229"
+        },
+        {
+          "Path": "User.Project.pts",
+          "Sha256": "a3ca02c840ab553103d2c3706e8d8715ed5765fe7d8b9ab21459422f6241df2d"
         }
       ],
       "EntryPoint": "index.pts",

@@ -1,0 +1,12 @@
+// External DispatchTree User entry. The private mount must be literal and on this selected entry.
+// Canonical package build projects the unchanged shared User prerequisites here; User includes cannot traverse upward.
+include "UserCore/User.Imports.pts";
+include "UserCore/User.Annotations.pts";
+include "UserCore/Core/SharedOntology.pts";
+include "UserCore/Core/SharedMemoryActions.pts";
+include "UserCore/Core/SharedAuthoringActions.pts";
+include "UserCore/Core/SharedPromptFileActions.pts";
+include "UserCore/User.Actions.pts";
+include "Contracts.pts";
+include "User.Actions.pts";
+include "Nodes/Personal/index.pts";
