@@ -7145,7 +7145,7 @@
       "PackageType": "WebModule",
       "Title": "Desktop Viewer",
       "Description": "Buffaly Web Module package for Desktop Viewer.",
-      "Version": "0.1.359",
+      "Version": "0.1.360",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/DesktopViewer",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/DesktopViewer",
@@ -7168,7 +7168,7 @@
         },
         {
           "Path": "Buffaly.Agent.Common.dll",
-          "Sha256": "a5eb97521ccce915f0174934fb4b32d2935525efdb80cf86f24d6ed7493c0b83"
+          "Sha256": "94a9eb98a235e09e7d07c8950ad2e5e7b8136abb90e6d94d2597589bf3a54578"
         },
         {
           "Path": "Buffaly.ClientSites.Common.dll",
@@ -7176,23 +7176,23 @@
         },
         {
           "Path": "Buffaly.Common.dll",
-          "Sha256": "89dfaba8a3dc24f76a10dd81784d952765b427226c473035dd9457ec1abba634"
+          "Sha256": "a9fb8c9544caa58bbda76573e89b10631c4dfca99b70e889fa81c375569cbab5"
         },
         {
           "Path": "Buffaly.Data.dll",
-          "Sha256": "ea3bdb2876925ad5a41ef75309b36e512ac6d8aee16b3e88b73f88dc9656fe08"
+          "Sha256": "eebc14ef800b84fbe2e2b6853a7e5aed0b7bd58f9e4f96a67c0841dffb8e24ee"
         },
         {
           "Path": "Buffaly.DB.Core.dll",
-          "Sha256": "bb4702fe69b07ec02af719ffa86ddd61c847dfba4dd5d9bae2b327bcead16f72"
+          "Sha256": "3db23f7df182f6e2a4bdf95fdaca1ba5a1b7360db7f6cc54e0a112a0d3c569d1"
         },
         {
           "Path": "Buffaly.DB.SqlServer.dll",
-          "Sha256": "3c844feac8604d4de079152a9e5451480554a42e975abd8b9a2ee3aedb7313f3"
+          "Sha256": "2969bae6740ec5d59af048c5274d6fc71efe280d21bc87d291b0378f6d101973"
         },
         {
           "Path": "Buffaly.DesktopAutomation.dll",
-          "Sha256": "dd175c6635451ead8eff9bfa033bcc8d3907c6498436d4cee634791368962e32"
+          "Sha256": "91c83679e7f9cba3036605db91be06d98451813d222ef7f5afbae6a43e88c650"
         },
         {
           "Path": "Buffaly.DesktopViewer.Web.deps.json",
@@ -7200,7 +7200,7 @@
         },
         {
           "Path": "Buffaly.DesktopViewer.Web.dll",
-          "Sha256": "0a81299aa6412bcfaf9e4abbe4bf1edc8ee2998189652e083818a15fe2be7b3a"
+          "Sha256": "13ba1fedcaded2eeabba3249baf8fa4916e30ca77e298fcd8760aaa73512c508"
         },
         {
           "Path": "Buffaly.LandingPageRouting.dll",
@@ -7208,7 +7208,7 @@
         },
         {
           "Path": "Buffaly.Sessions.DB.dll",
-          "Sha256": "d8f44a8567208af08c97e835de26c18c739bf595d4df0199fef765f66940a86b"
+          "Sha256": "446511bf733881d239bdaa0202f3fdb1ffb0d0c54bba90bd5fb314a5f6bc7af6"
         },
         {
           "Path": "computer-use/linux/computer_use_bridge.py",
@@ -7404,7 +7404,11 @@
         },
         {
           "Path": "Scripts/20261106_OneTimeSessionWake.sql",
-          "Sha256": "dfdddce4f00a5282879210b1f05059effafbc06f8e892e7b13be21d7c9cbcd79"
+          "Sha256": "ad98b4cf80687638c501b1c0f673b9350212d3c2bd813c14929ac5668bd6999f"
+        },
+        {
+          "Path": "Scripts/20261205_SidebarUpdatesMuted.sql",
+          "Sha256": "543f405ae197733d0a3cdff51a0d6a3ea1169c591fc8fb3dd69178ce5b1a8133"
         },
         {
           "Path": "Scripts/AgentAttentionNavigationAccess.sql",
