@@ -6,6 +6,12 @@
     "Description": "Email intake policy, synchronized review and approved delivery.",
     "AssemblyPath": "EmailDispatch/Buffaly.EmailDispatch.Web.dll",
     "TypeName": "Buffaly.EmailDispatch.Web.EmailDispatchWebModule",
-    "LoadOrder": 510
+    "LoadOrder": 510,
+    "Pages": [
+      { "Name": "email-dispatch", "DisplayName": "Email Dispatch", "Path": "/web-modules/EmailDispatch/index.html#accounts", "Description": "Connect mail accounts and review dispatch suggestions." }
+    ],
+    "ProjectArtifacts": [
+      { "ProjectName": "ContextPrompts", "SourcePath": "ProjectArtifacts/ContextPrompts", "InstallAsProject": false }
+    ]
   }
 }

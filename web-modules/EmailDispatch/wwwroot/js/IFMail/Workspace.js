@@ -11,7 +11,8 @@ window.IFMailWorkspace={create(host){
  const call=async(method,args={})=>{if(disposed)throw new UserError("This mail view is closed.");const result=await host.call(method,args);if(disposed)throw new UserError("This mail view is closed.");if(method==="SaveMailState")host.stateChanged();return result;};
  let account=null,folder="Inbox",conversation=0,message=null,draft=null,version=0,readerGeneration=0,showView=null;
  let timer=0,paused=false,editing=false,baseline="",converted=false,saveFlight=null,attachmentBusy=false,pending=null;
-  const storage=new LocalStorage2(),pendingKey=host.pendingKey;
+   const storage=new LocalStorage2(),pendingKey=host.pendingKey;
+   const navigationKey="IFMail.Navigation.Compact";let compactNavigation=storage.get(navigationKey)===true;
     const confirm=EmailComposeControls.confirm;
    const optionsDialog=EmailDispatchUi.dialog("mail-options-dialog"),labelDialog=EmailDispatchUi.dialog("mail-bulk-label-dialog");
    let labelChoice=null,labelValue=null,filterFields={Label:"",From:"",Before:""};
@@ -20,7 +21,8 @@ window.IFMailWorkspace={create(host){
    find("mail-bulk-label-form").addEventListener("submit",event=>{event.preventDefault();run(event.submitter,()=>{const value=$("mail-bulk-label").value;if(!value||value!==value.trim()||value.length>64)throw new UserError("Enter a label without leading or trailing spaces.");labelValue=value;labelDialog.close();});});
   const lines=value=>value.split("\n").filter(line=>line.length>0);
    const composer=new EmailComposeControls.Composer("mail-draft",find("view-mail-draft"),schedule,Search=>call("GetMailRecipientSuggestions",{Search,NumRows:10}));
-   const {rich,recipients,sender}=composer;
+    const {rich,recipients,sender}=composer;
+    rich.onModeChange=draftCommands;
   const frame=host.bindFrame(find("mail-html"),find("mail-text"));
   const preview=new EmailComposeControls.AttachmentPreview(document.createElement("section"));
  function active(token){return token===version;}
@@ -39,7 +41,8 @@ window.IFMailWorkspace={create(host){
   if(pending)throw new UserError("Check the pending send before editing.");
   if(saveFlight){await saveFlight;if(dirty())return save(automatic);return draft;}
   if(!draft||draft.State!=="Editable")throw new UserError("This draft is no longer editable.");
-  const original=draft,display=$("mail-draft-text").value,content=fields();
+   const original=draft,display=$("mail-draft-text").value,content=fields();
+   $("mail-draft-status").textContent="Saving…";
   saveFlight=(async()=>{
    try{const saved=await call("SaveMailDraft",{Request:{MailboxID:account.MailboxID,DraftID:original.DraftID,DraftVersion:original.DraftVersion,Content:content}});
      if(draft===original){draft=saved;rich.saved(saved.Content,display);baseline=display;converted=false;paused=false;$("mail-draft-status").textContent="Draft saved";draftCommands();if(dirty())schedule();}return saved;
@@ -80,7 +83,7 @@ window.IFMailWorkspace={create(host){
    return generation;
   }
   async function ensureAccount(){if(!account)account=await host.account();return account;}
-  function listCommands(){const commands=$("mail-commands");commands.replaceChildren();if(account.CanDraft)commands.append(button("Compose",()=>create("New"),true,"fa-plus"));}
+ function listCommands(){const commands=$("mail-commands");commands.replaceChildren();if(account.CanDraft)commands.append(button("Compose",()=>create("New"),true,"fa-plus",true,compactNavigation));}
    const bulkHost=find("mail-bulk-commands");
     // GridSelection owns this query control's lock through both bulk work and the asynchronous list refresh.
     const unreadButton=button("Unread only",()=>{if(selection.running||selection.loading)return;appliedFilters={...appliedFilters,UnreadOnly:!appliedFilters.UnreadOnly};unreadButton.setAttribute("aria-pressed",String(appliedFilters.UnreadOnly));unreadButton.classList.toggle("active",appliedFilters.UnreadOnly);list.reset();},false,"fa-envelope",false);
@@ -93,7 +96,7 @@ window.IFMailWorkspace={create(host){
     $("mail-options-form").addEventListener("submit",event=>{event.preventDefault();if(selection.running||selection.loading)return;filterFields={Label:$("mail-label").value,From:$("mail-from").value,Before:$("mail-before").value};appliedFilters={Search:$("mail-search").value,Label:filterFields.Label||null,FromUtc:dateBound("mail-from"),BeforeUtc:dateBound("mail-before"),UnreadOnly:appliedFilters.UnreadOnly};showFilters();optionsDialog.close();list.reset();});
     unreadButton.addEventListener("click",showFilters);showFilters();
    let countsGeneration=0;
-   async function refreshCounts(){const generation=++countsGeneration;let counts;try{counts=await call("GetMailFolderUnreadCounts");}catch(error){if(generation===countsGeneration)host.folderCounts?.(null,error);throw error;}if(generation!==countsGeneration)return;host.folderCounts?.(counts,null);for(const count of counts){const anchor=root.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;}}
+   async function refreshCounts(){const generation=++countsGeneration;let counts;try{counts=await call("GetMailFolderUnreadCounts");}catch(error){if(generation===countsGeneration)host.folderCounts?.(null,error);throw error;}if(generation!==countsGeneration)return;host.folderCounts?.(counts,null);for(const count of counts){const anchor=root.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;anchor.setAttribute("aria-description",`${count.UnreadTotal} unread conversations`);}}
   async function bulk(items,selection,changes){
    const failed=[],failedIDs=[];let completed=0;
    for(const item of items){try{
@@ -175,24 +178,24 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
  function bindDraft(value){
   clearTimeout(timer);draft=value;paused=false;converted=false;editing=true;
     composer.bind(value.Content,account.Addresses,value.State==="Editable"&&!pending);baseline=$("mail-draft-text").value;
-    $("mail-draft-title").textContent=value.State==="Editable"?"Edit draft":value.State+" draft";
+     draftTitle();
   $("mail-draft-status").textContent=value.SubmissionID?"This draft has been submitted.":value.State==="Editable"?"Draft saved":"Draft closed";
   root.querySelectorAll("#mail-draft-form input,#mail-draft-form textarea").forEach(input=>input.disabled=value.State!=="Editable"||!!pending);
-   renderDraftFiles();draftCommands();
- }
- let selectedFile=null;
- function renderDraftFiles(){selectedFile=null;$("mail-draft-files").innerHTML=draft.Attachments.length?table(["Attachment","Size"],draft.Attachments.map(item=>[`<label><input type="radio" name="mail-draft-attachment" value="${item.AttachmentID}"> ${escape(item.FileName)}</label>`,escape(item.ByteLength.toLocaleString()+" bytes")]),draft.Attachments.map(item=>item.AttachmentID)):"";}
+    renderDraftFiles();draftCommands();
+    if(value.State==="Editable"&&!pending)(value.Content.To.length?(rich.rich?rich.editor:$("mail-draft-text")):$("mail-draft-to")).focus();
+  }
+  function draftTitle(){$("mail-draft-title").textContent=draft.State==="Editable"?$("mail-draft-subject").value||"New message":draft.State+" draft";}
+  function renderDraftFiles(){const editable=draft.State==="Editable"&&!pending;$("mail-draft-files").innerHTML=draft.Attachments.length?table(["Attachment","Size",...(editable?["Actions"]:[])],draft.Attachments.map(item=>[escape(item.FileName),escape(item.ByteLength.toLocaleString()+" bytes"),...(editable?[`<button type="button" class="btn btn-outline-secondary ed-icon-button" data-remove-attachment="${item.AttachmentID}" aria-label="${escape("Remove "+item.FileName)}" title="${escape("Remove "+item.FileName)}"><i class="fas fa-times" aria-hidden="true"></i></button>`]:[])]),draft.Attachments.map(item=>item.AttachmentID)):"";$("mail-draft-files-help").hidden=!draft.Attachments.length||!editable;}
  function draftCommands(){
-  const host=$("mail-draft-commands");host.replaceChildren();if(!draft)return;
+   const host=$("mail-draft-commands");host.replaceChildren();rich.modeCommands.replaceChildren();if(!draft)return;
+   if(pending)renderDraftFiles();
   if(pending){host.append(button("Check pending send",recover,true,"fa-search"));return;}
   if(draft.SubmissionID){host.append(button("Check send status",()=>submission(draft.SubmissionID),true,"fa-search"));return;}
   if(draft.State!=="Editable")return;
-    composer.commands({send:account.CanSend&&!paused?send:null,save:()=>save(),close:async()=>{await save();if(dirty())throw new UserError("Your latest edits are still saving. Keep this draft open.");draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},primary:!account.CanSend||paused?"save":"send",control:button});
-  host.append(button("Add attachment",upload,false,"fa-plus"));
-  if(selectedFile)host.append(button("Remove attachment",removeAttachment,false,"fa-times"));
-   host.append(button("Discard draft",async control=>{const original=draft,token=version;if(!await confirm("Discard draft",original.Content.Subject||"No subject","Discard this draft and its unsaved changes?","Discard draft",control)||!active(token)||draft!==original)return;await call("DiscardMailDraft",{DraftID:original.DraftID,DraftVersion:original.DraftVersion});draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},false,"fa-trash"));
+     composer.commands({send:account.CanSend&&!paused?send:null,attach:()=>{$("mail-draft-file").value="";$("mail-draft-file").click();},save:()=>save(),close:async()=>{await save();if(dirty())throw new UserError("Your latest edits are still saving. Keep this draft open.");draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},primary:!account.CanSend||paused?"save":"send",control:button});
+    host.append(button("Discard draft",async control=>{const original=draft,token=version;if(!await confirm("Discard draft",original.Content.Subject||"No subject","Discard this draft and its unsaved changes?","Discard draft",control)||!active(token)||draft!==original)return;await call("DiscardMailDraft",{DraftID:original.DraftID,DraftVersion:original.DraftVersion});draft=null;editing=false;list.invalidate();location.hash="#mail/Drafts";},false,"fa-trash",true,true));
    if(paused)host.append(button("Reload saved draft",async control=>{const original=draft,token=version;if(!await confirm("Reload saved draft",original.Content.Subject||"No subject","Replace your unsaved changes with the saved draft?","Reload saved draft",control)||!active(token)||draft!==original)return;const saved=await call("GetMailDraft",{DraftID:original.DraftID});if(active(token)&&draft===original)bindDraft(saved);},false,"fa-sync-alt"));
-    if(rich.rich)host.append(button("Edit as plain text",async control=>{const original=draft,token=version;if(!await confirm("Edit as plain text",original.Content.Subject||"No subject","Replace formatted content with plain text when saving?","Edit as plain text",control)||!active(token)||draft!==original)return;converted=true;rich.plain();draftCommands();schedule();},false,"fa-cogs"));
+      if(rich.rich)host.append(button("Edit as plain text",async control=>{const original=draft,token=version;if(!await confirm("Edit as plain text",original.Content.Subject||"No subject","Replace formatted content with plain text when saving?","Edit as plain text",control)||!active(token)||draft!==original)return;converted=true;rich.plain();draftCommands();schedule();},false,"fa-cogs"));
  }
  async function upload(){
   const file=$("mail-draft-file").files[0];if(!file||file.size>10000000)throw new UserError("Choose a file of at most 10 MB.");
@@ -201,7 +204,7 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
    if(draft===original){draft=saved;renderDraftFiles();draftCommands();$("mail-draft-file").value="";if(dirty())schedule();}
   }finally{attachmentBusy=false;}
  }
- async function removeAttachment(){if(!selectedFile||attachmentBusy)return;attachmentBusy=true;try{await save();const original=draft,display=$("mail-draft-text").value,content=fields();content.AttachmentIDs=content.AttachmentIDs.filter(id=>id!==selectedFile);const saved=await call("SaveMailDraft",{Request:{MailboxID:account.MailboxID,DraftID:original.DraftID,DraftVersion:original.DraftVersion,Content:content}});if(draft===original){draft=saved;baseline=display;converted=false;renderDraftFiles();draftCommands();if(dirty())schedule();}}finally{attachmentBusy=false;}}
+  async function removeAttachment(attachmentID){if(attachmentBusy)return;attachmentBusy=true;try{await save();const original=draft,display=$("mail-draft-text").value,content=fields();content.AttachmentIDs=content.AttachmentIDs.filter(id=>id!==attachmentID);const saved=await call("SaveMailDraft",{Request:{MailboxID:account.MailboxID,DraftID:original.DraftID,DraftVersion:original.DraftVersion,Content:content}});if(draft===original){draft=saved;baseline=display;converted=false;renderDraftFiles();draftCommands();if(dirty())schedule();}}finally{attachmentBusy=false;}}
  async function submission(id){const result=await call("GetMailSubmission",{SubmissionID:id});$("mail-draft-status").textContent=({Queued:"Email queued",Dispatching:"Sending email",Accepted:"Email accepted for delivery",Failed:"Email delivery failed",OutcomeUnknown:"Delivery uncertain. Do not resend.",Cancelled:"Send cancelled"})[result.State]||"Check send status";
  const commands=$("mail-draft-commands");commands.replaceChildren();commands.append(button("Refresh status",()=>submission(id),true,"fa-sync-alt"));
  if(result.State==="Queued"&&host.cancelSubmission)commands.append(button("Cancel queued send",async()=>{await host.cancelSubmission(account.MailboxID,id);return submission(id);},false,"fa-times"));
@@ -232,8 +235,7 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
     listCommands();run(null,refreshCounts);
    const selectedFolder=name==="mail-draft"?"Drafts":name==="mail"?(id||"Inbox"):folder;
     root.querySelectorAll("#mail-folders a").forEach(anchor=>{const selected=anchor.hash==="#mail/"+selectedFolder;anchor.classList.toggle("active",selected);if(selected)anchor.setAttribute("aria-current","page");else anchor.removeAttribute("aria-current");});
-    // Scroll only the narrow folder rail, never the page or message reader.
-    requestAnimationFrame(()=>{if(matchMedia("(max-width:700px)").matches){const current=root.querySelector("#mail-folders a[aria-current=page]");if(current){const rail=current.parentElement,box=current.getBoundingClientRect(),bounds=rail.getBoundingClientRect();if(box.left<bounds.left||box.right>bounds.right)rail.scrollLeft+=box.left-bounds.left;}}});
+    revealCurrentFolder();
   if(editing&&draft&&dirty()&&name!=="mail-draft"){show("mail-draft");schedule();notify("Your unsaved draft is still open. Save or discard it before leaving.","Warning");return;}
   editing=false;
   if(pending){show("mail-draft");const value=await call("GetMailDraft",{DraftID:pending.DraftID});if(active(token)){bindDraft(value);$("mail-draft-status").textContent="Check the pending send before editing.";}return;}
@@ -244,11 +246,21 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
    else if(name==="mail-file"){show("mail-attachment");const file=await call("GetMailAttachment",{MessageID:Number(id),AttachmentID:Number(part)});if(!active(token))return;preview.show(file,Number(id));}
     else{folder=id||"Inbox";if(!["Inbox","Sent","Drafts","Spam","Trash","Archive","All"].includes(folder))throw new UserError("Choose a mail folder.");show("mail");$("mail-title").textContent=folder==="All"?"All mail":folder;$("mail-search-form").hidden=folder==="Drafts";$("mail-filter-commands").hidden=folder==="Drafts";$("mail-filter-summary").hidden=folder==="Drafts"||!$("mail-filter-summary").textContent;list.reset();}
  }
-   [["Inbox","fa-inbox"],["Sent","fa-paper-plane"],["Drafts","fa-file-alt"],["Archive","fa-archive"],["Spam","fa-ban"],["Trash","fa-trash"],["All","fa-envelope"]].forEach(([name,icon])=>{const anchor=link(name,"#mail/"+name,"nav-link");const glyph=text("i","","fas "+icon);glyph.setAttribute("aria-hidden","true");anchor.prepend(glyph);$("mail-folders").append(anchor);});
-    $("mail-search-form").addEventListener("submit",event=>{event.preventDefault();if(selection.running||selection.loading)return;appliedFilters={...appliedFilters,Search:$("mail-search").value};showFilters();list.reset();});
+   [["Inbox","fa-inbox"],["Sent","fa-paper-plane"],["Drafts","fa-file-alt"],["Archive","fa-archive"],["Spam","fa-ban"],["Trash","fa-trash"],["All","fa-envelope"]].forEach(([name,icon])=>{const anchor=link("","#mail/"+name,"nav-link"),glyph=text("i","","fas "+icon);glyph.setAttribute("aria-hidden","true");anchor.title=name;anchor.append(glyph,text("span",name,"ed-folder-label"));$("mail-folders").append(anchor);});
+   // This preference only changes presentation. Keep routes, drafts and account state untouched.
+   const navigationToggle=EmailDispatchUi.button("Collapse sidebar",()=>{compactNavigation=!compactNavigation;storage.set(navigationKey,compactNavigation);renderNavigation();if(account)listCommands();},false,"fa-bars",false,true);
+   navigationToggle.id="mail-navigation-toggle";navigationToggle.setAttribute("aria-controls","mail-folders");find("mail-navigation-controls").append(navigationToggle);
+   // Only scroll the folder strip, including after its labels change width; never scroll the message or page.
+   function revealCurrentFolder(){requestAnimationFrame(()=>{const current=root.querySelector("#mail-folders a[aria-current=page]");if(!current?.getClientRects().length)return;const rail=current.parentElement,box=current.getBoundingClientRect(),bounds=rail.getBoundingClientRect();if(box.left<bounds.left)rail.scrollLeft+=box.left-bounds.left;else if(box.right>bounds.right)rail.scrollLeft+=box.right-bounds.right;});}
+   function renderNavigation(){find("mail-workspace").classList.toggle("ed-navigation-compact",compactNavigation);navigationToggle.setAttribute("aria-expanded",String(!compactNavigation));const label=compactNavigation?"Expand sidebar":"Collapse sidebar";navigationToggle.title=label;navigationToggle.setAttribute("aria-label",label);root.querySelectorAll(".ed-folder-label").forEach(label=>label.classList.toggle("visually-hidden",compactNavigation));revealCurrentFolder();}
+   renderNavigation();
+   $("mail-search-form").addEventListener("submit",event=>{event.preventDefault();if(selection.running||selection.loading)return;appliedFilters={...appliedFilters,Search:$("mail-search").value};showFilters();list.reset();});
  $("mail-draft-form").addEventListener("submit",event=>{event.preventDefault();run(null,()=>command(()=>save()));});
  $("mail-draft-form").addEventListener("input",schedule);
- $("mail-draft-files").addEventListener("change",event=>{if(event.target.name==="mail-draft-attachment"){selectedFile=Number(event.target.value);draftCommands();}});
+  $("mail-draft-subject").addEventListener("input",draftTitle);
+  $("mail-draft-file").addEventListener("change",()=>{if($("mail-draft-file").files.length)run(null,()=>command(upload));});
+  $("mail-draft-files").addEventListener("mousedown",event=>{if(event.target.closest("[data-remove-attachment]"))event.stopPropagation();});
+  $("mail-draft-files").addEventListener("click",event=>{const control=event.target.closest("[data-remove-attachment]");if(!control)return;event.preventDefault();event.stopPropagation();if(draft?.State!=="Editable"||pending)return;run(control,()=>command(()=>removeAttachment(Number(control.dataset.removeAttachment))));});
   window.addEventListener("beforeunload",event=>{if(selection.running||draft&&dirty()){event.preventDefault();event.returnValue="";}},{signal:life.signal});
  // A site/account form is a full identity change; do not navigate away while an edit or bulk action is active.
  document.addEventListener("submit",event=>{if(!root.contains(event.target)&&!canLeave())event.preventDefault();},{capture:true,signal:life.signal});

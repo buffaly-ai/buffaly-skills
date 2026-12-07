@@ -198,6 +198,39 @@ class EmailSyncAccountsService {
         );
     }
 
+    GetConnectionOptions(Callback) {
+        return this.GetConnectionOptionsObject({  }, Callback);
+    }
+
+    GetConnectionOptionsObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.GetConnectionOptions, this.GetConnectionOptions.onValidationError);
+
+        var pageUrl = this.Url + "/get-connection-options";
+        return this._invoke(
+            pageUrl,
+            "GetConnectionOptions",
+            {  },
+            this.GetConnectionOptions,
+            Callback
+        );
+    }
+
+    async GetConnectionOptionsAsync() {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetConnectionOptions,
+            [  ]
+        );
+    }
+
+    async GetConnectionOptionsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetConnectionOptionsObject,
+            [ oObject ]
+        );
+    }
+
     GetIgnoredSenders(AccountKey, Search, SkipRows, NumRows, Callback) {
         return this.GetIgnoredSendersObject({ AccountKey:AccountKey,Search:Search,SkipRows:SkipRows,NumRows:NumRows }, Callback);
     }
@@ -475,6 +508,9 @@ var EmailSyncAccountsValidators = {
     },
 
     GetAccounts : {
+    },
+
+    GetConnectionOptions : {
     },
 
     GetIgnoredSenders : {

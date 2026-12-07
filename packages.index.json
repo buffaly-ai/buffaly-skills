@@ -24821,7 +24821,7 @@
       "PackageType": "WebModule",
       "Title": "Email Dispatch",
       "Description": "Buffaly Web Module package for Email Dispatch.",
-      "Version": "0.1.124",
+      "Version": "0.1.125",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/EmailDispatch",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/EmailDispatch",
@@ -24844,43 +24844,43 @@
         },
         {
           "Path": "BasicUtilities.dll",
-          "Sha256": "35d397057cb213109a44ff9ec49187c7864eb5814a450289863d6fb2fcc81eec"
+          "Sha256": "f99698e3720ab9b16e75521d1bca0e2ed40eab72f64ab1ac3793e1c4938fa966"
         },
         {
           "Path": "Buffaly.Agent.DispatchTree.Viewer.dll",
-          "Sha256": "1b1da120d2ce411aab8b48fa000902a9b9d0480250b7921fc96d704cd0b111de"
+          "Sha256": "77726d8accf0c5f337c60caf177ed15aefec7cb6a42c82c260e0a0e3fdd1e26c"
         },
         {
           "Path": "Buffaly.Agent.Tools.Http.dll",
-          "Sha256": "ec2b6c5ac491d27f2ec2d7182dfa55fbeb0e807d169edd227b76289860b3fff1"
+          "Sha256": "664ed96d2de83a626a1c709ef74a928be30f4f473faf34c6fff54417421065b1"
         },
         {
           "Path": "Buffaly.Chat.Contracts.dll",
-          "Sha256": "3f39439c049ff492978d1de5146596d389559831bbc2b4384aca6747649281bd"
+          "Sha256": "25ebd0638d0e02ae8506a9e58fafb369ff73660e9cfced99a3fa5c516df40bc2"
         },
         {
           "Path": "Buffaly.Chat.Server.dll",
-          "Sha256": "818f5467630d8693790e901268c69d05f412aad1357877c82365e9d25c493542"
+          "Sha256": "a0c58d0625a7b69f3e46f109e3818934d06cc8493d8bd6395bf2319e6b138d62"
         },
         {
           "Path": "Buffaly.EmailDispatch.Data.dll",
-          "Sha256": "6fa7e4cceb6ebbd203ae9588e851bb665ab863980c18f3ff46a185ac56961f3a"
+          "Sha256": "aeb863e7c4f4696d0b93f8acfdb87642b6a58a2ba8045f5da3ad14114ccda8ff"
         },
         {
           "Path": "Buffaly.EmailDispatch.dll",
-          "Sha256": "735d7e1fa2d52f7d642b5087e91b6ab8f3d2a88b9bf117d04dc691a82a2240c9"
+          "Sha256": "f8154b5148c830b5c1f1342790e564ed8b886aaaf6280c4e4b31317bc1ec97bb"
         },
         {
           "Path": "Buffaly.EmailDispatch.Policy.dll",
-          "Sha256": "351f6212afeeb9803c0919a0a601cee09b1fe30351c9d7aadbe8342b613c2668"
+          "Sha256": "3026eab6a3d71a3f6f490cdce717f270b7a9bfa4f10c9700723b3b671c1e0942"
         },
         {
           "Path": "Buffaly.EmailDispatch.Web.deps.json",
-          "Sha256": "eeb7d61c9eb9f22a43a32ad82fbad481aa8aa7c1ddb24ddbe05e823eaedf7f4b"
+          "Sha256": "b2abaa49719bb5b0e5ffa0c6c0fd1f899881a0438d6acaab127807953846e96d"
         },
         {
           "Path": "Buffaly.EmailDispatch.Web.dll",
-          "Sha256": "3a107e32a9135cf1ccce314bb9068bedf892990706d7ddde68a41854ea815741"
+          "Sha256": "a8114844e6d4eeed6ff67e629647f82dae499f0361812c6c7fcd51726cc852f7"
         },
         {
           "Path": "Buffaly.GoogleWorkspace.dll",
@@ -24888,7 +24888,7 @@
         },
         {
           "Path": "Buffaly.NLMemory.dll",
-          "Sha256": "5dc2f3bb98e17173a2801e98b7bb35cce0d613470833daafc4794d3874b920ff"
+          "Sha256": "62a2bf5ed558f8585a8b0b75cf91d5e55f39eb96a4764078ce1e9d5929283a00"
         },
         {
           "Path": "Database/ClaimEmailWorkDeliverySp.sql",
@@ -24928,11 +24928,43 @@
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.dll",
-          "Sha256": "be6fd8d034ee8e048013c9dee9cc9a6f073814cd75b2363bbae472ed1f2bf5da"
+          "Sha256": "6044f5a3a83fc78eabec6727c4642502b98ac50bbcc7afc69d4f030ba0f71e17"
         },
         {
           "Path": "FeedingFrenzy.Common.dll",
-          "Sha256": "426fc13da23cee83d54d6508cd776fde58655c2ae2ba631ecfce9a671b1ddedd"
+          "Sha256": "ac5d1a0467948d16d360d7965fa981b63a181b66222552331582b66ace0e6033"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailDeliveries.ashx.js",
+          "Sha256": "223e88b2077651379a6f482336e329f4220278780215d15590a0becd25df1ad7"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailDeliveries.json",
+          "Sha256": "1a52d3ec37de295805359a7b8e015146bcfe312a0c2236d09e50e525b71e0292"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js",
+          "Sha256": "6ed8f2da9eb16c7a55e1ea63be1bcbc78c3ab1780456373dd03d511cf952b92a"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailObservations.json",
+          "Sha256": "9822fc94600d72367ec7d31032a3a02f66b2c7e608b62e2e850e6c3666becba1"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js",
+          "Sha256": "c194afe1b54bf5c24b60792bfd7271cd08fb4a0ce1677f46827b0c84ad6b915c"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.json",
+          "Sha256": "ca225657ec0e6112e471904f30f71752fce22dca1587e85f29317a762ae59704"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js",
+          "Sha256": "9176c5a8512b57c74428e0a47678c2826d78db5065c8ec42b371812069c4a2c9"
+        },
+        {
+          "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailWorks.json",
+          "Sha256": "0b0766a411194c608168d5c84896d22e349053f7cd2c04aa091ee830256e2fd7"
         },
         {
           "Path": "Google.Apis.Auth.dll",
@@ -24976,11 +25008,15 @@
         },
         {
           "Path": "IF.Mail.Client.dll",
-          "Sha256": "aee210dfe556fafcd2e37fcd8236df96e5f2c5551f8b7c81dc8df3620feedfca"
+          "Sha256": "37391e053a2d3140cdb986bdc3172f8413f2c6ecfdbc269dfb6b88fed2f721f7"
         },
         {
           "Path": "IF.Mail.Contracts.dll",
-          "Sha256": "879e3b5d9cc007ac6ccc4d0d7ffce949cc0254356c84e7fed3e6c3446c1b4dc1"
+          "Sha256": "1f4671985a9f70839a94a2c2b30174c8bdee5e20c14aba4c44e61f7ee9c4870a"
+        },
+        {
+          "Path": "INSTALL.md",
+          "Sha256": "7b1dd480ec7b71d1c1b5f9967cbafe1f6437d4e91666b5cfbd49414729e11484"
         },
         {
           "Path": "Microsoft.Bcl.AsyncInterfaces.dll",
@@ -24999,12 +25035,16 @@
           "Sha256": "5406d26e745aff267098f30fb0da5b1507a13080b2066ee9003b071163d887c2"
         },
         {
+          "Path": "ProjectArtifacts/ContextPrompts/EmailDispatchHosted.prompt.md",
+          "Sha256": "a9856a67ab8ad11df8e2f0016cec661c92ff3b633c04c479f9813550d98a967e"
+        },
+        {
           "Path": "ProtoScript.dll",
           "Sha256": "7fef2a056673f8185b110467fcd075f0bdd02b432971826b9260640b53316be0"
         },
         {
           "Path": "ProtoScript.Parsers.dll",
-          "Sha256": "c9a89d1ece7d5ad5be2fa4ab95fcbc36bee40880c8ab7f3264628222b59dcf1a"
+          "Sha256": "3a09a391f31b28b823eb24418332006bf13a0e6d798ba936c90adbe8ae2ef802"
         },
         {
           "Path": "ReverseMarkdown.dll",
@@ -25024,19 +25064,15 @@
         },
         {
           "Path": "web-module.json",
-          "Sha256": "2b33c17252e6847cf62983a78d44f302c5165b630561c54a7ec672f011de1073"
+          "Sha256": "4d39e495db3db28378f22016ab9bcd2ecbbad857583a0497de84ad529cea102b"
         },
         {
           "Path": "WebAppUtilities.dll",
-          "Sha256": "094e742efc1c1cc53ee0f991ebe3c33d11d0216fa82199115173e556a556fee9"
+          "Sha256": "a5f47dceca0be730dd03e1921e447b49179cf70b96b5968787c14caef4dde9c4"
         },
         {
           "Path": "wwwroot/conversations.html",
           "Sha256": "1ab6b55358dfabbfd9af32d0ea6f259c4c3cdf3c2b6a6e1a6db545e3b0c463fd"
-        },
-        {
-          "Path": "wwwroot/conversations.html.md",
-          "Sha256": "c0ef8946d2b907fbbafc0468b3d64b065924ce79b73cdf627262a2637866aacc"
         },
         {
           "Path": "wwwroot/css/bootstrap.min.css",
@@ -25044,11 +25080,7 @@
         },
         {
           "Path": "wwwroot/css/email-dispatch.css",
-          "Sha256": "51ea280efa6fced5835ae40221c14ba0485dfc6f667f9b5ac9b49b1b7262847a"
-        },
-        {
-          "Path": "wwwroot/css/email-dispatch.css.md",
-          "Sha256": "589d80a3595e2bad527be5ecebffc7c4a65433d81fd8506015ab70108f9ba86e"
+          "Sha256": "acef422b37e682e2179fef3d2901b57ef2476ac049ca7609ff7e9e38147af0c1"
         },
         {
           "Path": "wwwroot/css/icons.min.css",
@@ -25068,11 +25100,7 @@
         },
         {
           "Path": "wwwroot/index.html",
-          "Sha256": "0b564fdfda2f602ff1ed33333c9b6bb299cb1e8d065d7700f6d8dc6ceb4284bd"
-        },
-        {
-          "Path": "wwwroot/index.html.md",
-          "Sha256": "666929c5018b8c55878913f253003d293b98a18c2c260a8193e6e2c1ce12d5ca"
+          "Sha256": "5493ca21811d1bef0e966b716888c4e6911f9d4b787529bed14dff9a83e6f335"
         },
         {
           "Path": "wwwroot/JsonWs/Buffaly.EmailDispatch.EmailDeliveries.ashx.js",
@@ -25092,11 +25120,11 @@
         },
         {
           "Path": "wwwroot/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js",
-          "Sha256": "d68e38ffaa243e5f42cfe3327a8784b4b2aec930817ad6c9e2f4eef1e74c3e78"
+          "Sha256": "c194afe1b54bf5c24b60792bfd7271cd08fb4a0ce1677f46827b0c84ad6b915c"
         },
         {
           "Path": "wwwroot/JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.json",
-          "Sha256": "34599c98d69077e511557e0e05fb6337a2971d85da0be89a4a5239b8e5f591e1"
+          "Sha256": "ca225657ec0e6112e471904f30f71752fce22dca1587e85f29317a762ae59704"
         },
         {
           "Path": "wwwroot/JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js",
@@ -25108,107 +25136,55 @@
         },
         {
           "Path": "wwwroot/js/email-accounts.js",
-          "Sha256": "68df5db2842c2160a897db743513ec9ce7ae348fba59062dee48504decbd4b4f"
-        },
-        {
-          "Path": "wwwroot/js/email-accounts.js.md",
-          "Sha256": "24bd5272e21679f46ab95adc3bc67cae0af201d219fae48a017f985af3761b57"
+          "Sha256": "072f7ad7c48a8ac05170d14d86c0818b66857dfd1bddc9850a16f1e7f3d7f020"
         },
         {
           "Path": "wwwroot/js/email-compose-controls.js",
           "Sha256": "01816a6ab322b2e7a1399625c2d39fa54abd9c25c3a4cb0674156aff3654efb0"
         },
         {
-          "Path": "wwwroot/js/email-compose-controls.js.md",
-          "Sha256": "cd5b58e5565c20f4da481482fc826b24d8d252faec0803ee0787156a394c87c4"
-        },
-        {
           "Path": "wwwroot/js/email-conversations.js",
           "Sha256": "34bb1d376bba429a45bf6ee093bbe71993da943027fc0e60088e22f715dbbb9a"
         },
         {
-          "Path": "wwwroot/js/email-conversations.js.md",
-          "Sha256": "61bc5eeabc582d6ef545dc3478478abe0ee982367822dc477dbbc461b386a23b"
-        },
-        {
           "Path": "wwwroot/js/email-dispatch-ui.js",
-          "Sha256": "21be5c6b9f030a46c21ec344dc1ff9ac3a0ffecf6f12ac4713a2cb73416fb012"
-        },
-        {
-          "Path": "wwwroot/js/email-dispatch-ui.js.md",
-          "Sha256": "9648d23376717ed4235ac277132058fb60793885a3eed963cca941cc33e2e334"
+          "Sha256": "25ecbff981a799b1fad62d729786d9fc92e4626f7aa7a685f2c9a8ecdce08a6a"
         },
         {
           "Path": "wwwroot/js/email-dispatch.js",
           "Sha256": "e27d356a691c30d77afe94c23cd9c0c599be4928de441d0528849b1166664175"
         },
         {
-          "Path": "wwwroot/js/email-dispatch.js.md",
-          "Sha256": "fb667f02f69297ee72d3e81b49b260ff33bc618d01783a2fbf55372a4c0740d3"
-        },
-        {
           "Path": "wwwroot/js/email-gmail-reply.js",
           "Sha256": "40ed73e1e4b9b55ab15028860196f2452d8bbd3545299439f7d66f407d408ac6"
-        },
-        {
-          "Path": "wwwroot/js/email-gmail-reply.js.md",
-          "Sha256": "a19c5de73271084e6353a9ea18db31e190e5f9cf8515daf1e96166ffc9b6b39f"
         },
         {
           "Path": "wwwroot/js/email-mail-awareness.js",
           "Sha256": "4efba8be8f520ff0fe3af885154bd76327f0196b56f6c2fed38d3bbabea439f6"
         },
         {
-          "Path": "wwwroot/js/email-mail-awareness.js.md",
-          "Sha256": "09efaa82731d22e0938707c1f579be57c4b0e5ca101d9cac20aa2bfd64cf6f1f"
-        },
-        {
           "Path": "wwwroot/js/email-mail.js",
           "Sha256": "f5b12523376e5055f202e5723fdd9472fcd9d05096466d4167dbd02555b44087"
-        },
-        {
-          "Path": "wwwroot/js/email-mail.js.md",
-          "Sha256": "e30c64b36bd668f5ac41e0205e3ef6438a0a20581e0ef1406de18622ba299a53"
         },
         {
           "Path": "wwwroot/js/email-sender-exclusions.js",
           "Sha256": "46aac546441956947826d17f26c6a805bda92979caabbd92ec19160325851d47"
         },
         {
-          "Path": "wwwroot/js/email-sender-exclusions.js.md",
-          "Sha256": "8f1b336af4684d3eccbaa1cc001f5bfcaccda9a98fbb58cb3b51d1b4f6e16c7d"
-        },
-        {
           "Path": "wwwroot/js/IFMail/ComposeControls.js",
-          "Sha256": "87aa16d6acf1eb92069f167524999dc631f685f12a295905630e354392adafc7"
-        },
-        {
-          "Path": "wwwroot/js/IFMail/ComposeControls.js.md",
-          "Sha256": "eec14f19ec0c75d9cf64acbaee1f1a23c26816d140935112bf9713d3b0cdb9e5"
+          "Sha256": "9118e82efc6bc6a1c93d8230c45bd76499ded3c8f05938dc1a46d3a3e787023c"
         },
         {
           "Path": "wwwroot/js/IFMail/Workspace.js",
-          "Sha256": "f26eed1e794fd1e51e2dc422a4b294c499d1330a0158fd2488c622304a636e0b"
-        },
-        {
-          "Path": "wwwroot/js/IFMail/Workspace.js.md",
-          "Sha256": "728d23f51c79822699a9f6d420cd86985577a101f438c8b40866c7efe7ad9efe"
+          "Sha256": "0ab73557d9425467dc94ac64e62335939af50ef85d4366abdc4f1c2f598f8fc0"
         },
         {
           "Path": "wwwroot/js/IFMail/WorkspaceControls.js",
           "Sha256": "5f8597422ca6f9966fdccdd3b8b67ca89684be85efe00cf02f64e0392dadcf3f"
         },
         {
-          "Path": "wwwroot/js/IFMail/WorkspaceControls.js.md",
-          "Sha256": "5cc282b8d50e6749bc30c11733dd268bff269c13f68099cdf08cb65a32b9504a"
-        },
-        {
           "Path": "wwwroot/js/IFMail/WorkspaceMarkup.js",
-          "Sha256": "f3ef00bf63711283cdc6ad54764b79b44528da91262fdfe0bc4c078aec4fd3b0"
-        },
-        {
-          "Path": "wwwroot/js/IFMail/WorkspaceMarkup.js.md",
-          "Sha256": "e643b30c5940c9a05f40eada1aaaaef0aff87dd6c61cd35812d4ba9308afae12"
+          "Sha256": "a7a1a7751340eb427f54d9e7fc0675eda9c00c85dc29be2ec2ad6aba6ce9fcf6"
         },
         {
           "Path": "wwwroot/js/kcs/buffaly-standalone-foundation.js",
@@ -25255,13 +25231,21 @@
           "Sha256": "f5ed65e3646b84b8d5a8ba27efea9af545d5210dd192a1761de04f163c39d5c6"
         }
       ],
-      "ProjectArtifacts": [],
+      "ProjectArtifacts": [
+        {
+          "ProjectName": "ContextPrompts",
+          "SourcePath": "ProjectArtifacts/ContextPrompts",
+          "InstallAsProject": false
+        }
+      ],
       "Dependencies": [],
       "RelatedWikiSlugs": [],
       "Prerequisites": [],
       "RequiresRestart": true,
       "RequiresPreStartInstall": true,
-      "PreStartCleanupPaths": []
+      "PreStartCleanupPaths": [
+        "app/agent-web/Buffaly.EmailDispatch.dll"
+      ]
     },
     {
       "PackageId": "Recall",

@@ -13,7 +13,13 @@ window.EmailDispatchUi = (() => {
   if (window.getSelection()?.toString()) return;
   location.hash = row.dataset.rowHref;
  });
- const notify = (message, kind = "Success") => { UserMessages._CurrentMessageCount = 0; UserMessages.DisplayNow(message, kind, false); };
+  const notify = (message, kind = "Success") => { UserMessages._CurrentMessageCount = 0; UserMessages.DisplayNow(message, kind, false); };
+  // Unexpected diagnostics belong in the developer console, never in the task's feedback.
+  // Opt-in for callers that cannot treat arbitrary transport/server messages as user-readable validation.
+  function unexpectedError(error) {
+   console.error("Email Dispatch action failed", error);
+   notify("The action could not be completed. Try again.", "Error");
+  }
  // A message raised while a dialog is open is shown inside that dialog: showModal() makes #status inert and the backdrop covers it.
  const hideMessage = element => { element.hidden = true; element.textContent = ""; };
  const clearNotice = () => { UserMessages._CurrentMessageCount = 0; document.querySelectorAll("#status,.ed-dialog-message").forEach(hideMessage); };
@@ -167,5 +173,5 @@ window.EmailDispatchUi = (() => {
       if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
      },"fa-archive");
     }
-      return {$,text,escape,link,notify,clearNotice,run,request:(...args)=>window.EmailFF?EmailFF.request(...args):request(...args),button,dropdown,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,mailParticipants,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
+      return {$,text,escape,link,notify,unexpectedError,clearNotice,run,request:(...args)=>window.EmailFF?EmailFF.request(...args):request(...args),button,dropdown,dialog,confirmation,UserError,state,status,syncState,syncStatus,describe,date,facts,details,mailParticipants,recipientHeader,PagedGrid,RecordNavigation,CursorGrid,GridSelection,SingleGridSelection,archiveSelection,bindEmailFrame};
 })();

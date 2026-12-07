@@ -12,9 +12,12 @@
 .ed-rich-editor [contenteditable]{white-space:pre-wrap;overflow-wrap:anywhere}
 .ed-rich-editor img,.ed-attachment-preview{max-width:100%;height:auto;display:block}
 .ed-recipient-control{min-width:0;flex:1}
-.ed-recipient-chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.ed-recipient-chips{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;padding:.25rem 0}
+.ed-recipient-chips>.form-control,.ed-recipient-chips>.form-control:focus{flex:1 1 3rem;width:3rem;min-width:0;min-height:2rem;border:0;border-radius:0;padding:.25rem 0;resize:none;field-sizing:content;box-shadow:none}
+.ed-envelope-actions.ed-actions{flex:0 0 auto;margin:0;gap:.25rem}
+.ed-envelope-actions .btn{padding:.25rem .5rem;min-height:2rem}
 .ed-recipient-chip{display:inline-flex;align-items:center;gap:.25rem;max-width:100%;border-radius:var(--ed-pill);background:var(--ed-field);padding:.1rem .5rem;overflow-wrap:anywhere}
-.ed-recipient-chip .btn{flex-shrink:0}
+.ed-recipient-chip .btn.ed-icon-button{flex-shrink:0;min-width:1.5rem;min-height:1.5rem;width:1.5rem;height:1.5rem;padding:0}
 .ed-view.ed-compose.ed-inline-compose{box-shadow:none;border:0;border-radius:0;margin-top:1rem}
 
 /* 1. Tokens: one palette and one text scale. */
@@ -143,10 +146,12 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 /* Shared action dropdowns, explicitly requested for the mail reader. Native popovers own dismissal and top-layer placement. */
 .ed-dropdown{display:inline-flex;min-width:0}
 .btn .ed-dropdown-caret{margin:0 0 0 .5rem}
-.ed-command-menu{position:fixed;inset:auto;top:anchor(bottom);left:anchor(left);position-try-fallbacks:flip-inline,flip-block;width:max-content;min-width:12rem;max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);margin:.25rem 0;padding:.25rem;border:1px solid var(--ed-border);border-radius:var(--ed-radius);background:#fff;color:var(--ed-text);box-shadow:var(--ed-shadow-2);overflow:auto}
+.ed-command-menu{position:fixed;inset:auto;top:anchor(bottom);left:anchor(left);position-try-fallbacks:flip-inline,flip-block;width:max-content;min-width:12rem;max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);margin:.25rem 0;padding:.25rem;border:1px solid var(--ed-border);border-radius:var(--ed-radius);background:#fff;color:var(--ed-text);font-size:var(--ed-text-sm);box-shadow:var(--ed-shadow-2);overflow:auto}
 .ed-command-menu:popover-open{display:flex;flex-direction:column}
-.ed-command-menu>.btn,.ed-command-menu>a{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:2.5rem;padding:.625rem .875rem;border:0;border-radius:.375rem;background:transparent;color:var(--ed-text);text-decoration:none;white-space:normal}
-.ed-command-menu>.btn:hover,.ed-command-menu>a:hover,.ed-command-menu>.btn:focus-visible,.ed-command-menu>a:focus-visible{background:var(--ed-hover);color:var(--ed-text);box-shadow:none}
+/* Remembered accounts retain their existing POST/anti-forgery form; its button is still one menu row. */
+.ed-command-menu>form{margin:0;min-width:0}
+.ed-command-menu>.btn,.ed-command-menu>form>.btn,.ed-command-menu>a{display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;min-height:2.5rem;padding:.625rem .875rem;border:0;border-radius:.375rem;background:transparent;color:var(--ed-text);text-decoration:none;white-space:normal;overflow-wrap:anywhere}
+.ed-command-menu>.btn:hover,.ed-command-menu>form>.btn:hover,.ed-command-menu>a:hover,.ed-command-menu>.btn:focus-visible,.ed-command-menu>form>.btn:focus-visible,.ed-command-menu>a:focus-visible{background:var(--ed-hover);color:var(--ed-text);box-shadow:none}
 .ed-command-menu>a>.fas{margin-right:.5rem}
 
 /* 7. One status vocabulary: small tonal labels with a color dot. */
@@ -248,21 +253,34 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .nav-tabs .nav-link:hover,.nav-tabs .nav-link:focus-visible{background:var(--ed-tonal);color:var(--ed-accent);border-color:transparent}
 .nav-tabs .nav-link:focus-visible{outline:2px solid var(--ed-accent);outline-offset:-2px}
 .nav-tabs .nav-link.active,.nav-tabs .nav-link[aria-selected="true"]{background:#fff;color:var(--ed-accent);border-color:var(--ed-border) var(--ed-border) #fff;box-shadow:none}
+/* Folder navigation uses the same shared theme, but it is a rail rather than tabs joined to a surface.
+   Keep its selected shape here, not in a competing page rule or Bootstrap's horizontal-tab border. */
+.nav-tabs.ed-folder-nav{border:0}
+.nav-tabs.ed-folder-nav .nav-link{border:0;margin:0;border-radius:var(--ed-pill)}
+.nav-tabs.ed-folder-nav .nav-link.active{background:var(--ed-accent-soft);color:var(--ed-accent-ink)}
+.nav-tabs.ed-folder-nav .nav-link:focus-visible{outline-offset:-2px}
 
 /* 11. Mailbox workspace: a persistent left rail (Compose and folders) beside one white task surface.
    Navigation is not a tab widget. Records remain shared Grid tables and all commands remain buttons. */
 .ed-workspace{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:0 1rem;margin-left:-1rem;min-height:calc(100vh - 5.5rem)}
 .ed-workspace-nav{position:sticky;top:.5rem;align-self:start;min-width:0;padding:0 .5rem 1rem 0}
 .ed-workspace-nav>.ed-actions{margin:0 0 1rem .5rem}
+.ed-workspace-nav>.ed-navigation-controls{margin-bottom:.5rem}
 .ed-workspace-nav .btn-primary{min-height:3.5rem;padding:0 1.5rem 0 1.25rem;border:0;border-radius:var(--ed-radius-lg);background-color:var(--ed-compose);color:var(--ed-compose-ink);font-weight:600;box-shadow:none}
 .ed-workspace-nav .btn-primary:hover,.ed-workspace-nav .btn-primary:focus{background-color:var(--ed-compose);color:var(--ed-compose-ink);box-shadow:var(--ed-shadow-1)}
 .ed-workspace-nav .btn-primary .fas{margin-right:.875rem}
 .ed-folder-nav{display:flex;flex-direction:column}
-.ed-folder-nav a{display:flex;align-items:center;gap:1rem;min-height:2.5rem;padding:0 1rem 0 1.25rem;border-radius:0 var(--ed-pill) var(--ed-pill) 0;color:var(--ed-text);font-size:var(--ed-text-sm);text-decoration:none}
+.ed-folder-nav a{position:relative;display:flex;align-items:center;gap:1rem;min-height:2.5rem;padding:0 1rem 0 1.25rem;color:var(--ed-text);font-size:var(--ed-text-sm);text-decoration:none}
 .ed-folder-nav a:hover{background:#e8eaed;text-decoration:none}
-.ed-folder-nav a[aria-current=page]{background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-weight:700}
 .ed-folder-nav .fas{width:1.25rem;text-align:center;color:var(--ed-text-2)}
 .ed-folder-nav a[aria-current=page] .fas{color:var(--ed-accent-ink)}
+.ed-workspace.ed-navigation-compact{grid-template-columns:4rem minmax(0,1fr)}
+.ed-navigation-compact .ed-workspace-nav{padding-right:0}
+.ed-navigation-compact .ed-folder-nav{padding:0 .5rem}
+.ed-navigation-compact .ed-folder-nav a{justify-content:center;flex:0 0 auto;width:3rem;min-height:3rem;padding:0;gap:0}
+.ed-navigation-compact .ed-workspace-nav .btn-primary{width:3rem;min-width:3rem;min-height:3rem;padding:0;background:var(--ed-compose);color:var(--ed-compose-ink);border-radius:var(--ed-radius)}
+.ed-navigation-compact .ed-workspace-nav .btn-primary .fas{margin:0}
+.ed-navigation-compact .ed-unread-count:not(:empty){position:absolute;top:0;right:0;min-width:1rem;padding:0 .125rem;border-radius:var(--ed-pill);background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-size:var(--ed-text-xs);line-height:1.25}
 .ed-workspace-content{min-width:0;background:#fff;border-radius:var(--ed-radius-lg);padding:1rem 1.5rem 1.25rem}
 .ed-mail-search{margin-bottom:.75rem}
 .ed-mail-search>.ed-search{max-width:none}
@@ -304,28 +322,31 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-unread-count{margin-left:auto;font-weight:700}
 .ed-mail-list td.ed-mail-time,.ed-mail-list td.ed-mail-state{text-align:right;color:var(--ed-muted);font-size:var(--ed-text-sm);white-space:nowrap}
 .ed-mail-unread-dot{display:inline-block;width:.5rem;height:.5rem;margin-left:.5rem;border-radius:50%;background:var(--ed-accent);vertical-align:middle}
-/* Compose owns its one raised sheet, not a second card inside the workspace surface. */
+/* The shared composer uses the workspace width; envelope, writing area and commands form one sheet. */
 .ed-workspace-content:has(>.ed-compose:not([hidden])){padding:0;background:transparent}
-.ed-compose{max-width:56rem;margin:0 auto;background:#fff;border-radius:var(--ed-radius-lg);overflow:hidden;box-shadow:var(--ed-shadow-2)}
+.ed-compose{max-width:none;width:100%;margin:0;background:#fff;border-radius:var(--ed-radius-lg);overflow:hidden;box-shadow:var(--ed-shadow-1)}
 .ed-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.625rem 1rem .625rem 1.25rem;background:var(--ed-hover)}
-.ed-compose-heading h1{margin:0;font-size:var(--ed-text-sm);font-weight:600}
+.ed-compose-heading h1{margin:0;min-width:0;overflow-wrap:anywhere;font-size:var(--ed-text-sm);font-weight:600}
 .ed-compose-heading .ed-result{margin:0;color:var(--ed-muted);font-size:var(--ed-text-sm)}
 .ed-compose-form{max-width:none}
 /* Labels, the read-only sender and the recipient inputs share one 14px size, like a mail client's envelope. */
 .ed-envelope-row{display:flex;align-items:center;gap:.75rem;margin:0 1.25rem;border-bottom:1px solid var(--ed-line);min-height:2.75rem;font-size:.875rem}
-.ed-envelope-row label{flex:0 0 4rem;margin:0;color:var(--ed-muted);font-weight:400}
+.ed-envelope-row label{flex:0 0 3.5rem;margin:0;color:var(--ed-muted);font-weight:400}
+.ed-envelope-row:has(.ed-recipient-control){align-items:flex-start}
+.ed-envelope-row:has(.ed-recipient-control)>label{padding-top:.65rem}
 /* Recipient fields grow with their lines (one address per line) instead of showing a resize handle. */
 .ed-envelope-row>.form-control,.ed-envelope-row>.form-control:focus{flex:1;border:0;border-radius:0;min-width:0;min-height:2.5rem;padding:.5rem 0;resize:none;field-sizing:content;box-shadow:none}
 .ed-envelope-row>div{overflow-wrap:anywhere;min-width:0}
 .ed-compose .form-control:focus-visible{outline-offset:-3px}
 /* Keep the shared form label visible and aligned with the envelope and writing area. */
 .ed-compose-body-label{margin:.9rem 1.25rem .35rem}
-.ed-compose-body.form-control,.ed-compose-body.form-control:focus{border:0;border-radius:0;padding:.75rem 1.25rem;min-height:18rem;resize:vertical;box-shadow:none}
+.ed-compose-body.form-control,.ed-compose-body.form-control:focus{border:0;border-radius:0;padding:.75rem 1.25rem;min-height:max(18rem,35vh);resize:vertical;box-shadow:none}
 .ed-compose-attachments{padding:0 1.25rem 1rem;font-size:.875rem}
-.ed-compose-attachments>label{margin-top:0}
+.ed-compose-attachments:has(>.ed-grid-host:empty){padding-bottom:0}
+.ed-compose-attachments>.ed-meta{margin:.5rem 0 0}
 .ed-compose-attachments>.ed-grid-host{margin-top:.5rem;border:1px solid var(--ed-line);border-radius:var(--ed-radius)}
 .ed-compose-attachments>.ed-grid-host:empty{display:none}
-.ed-compose-footer{margin:0;padding:.75rem 1.25rem 1rem;gap:.5rem}
+.ed-compose-footer{margin:0;padding:.75rem 1.25rem 1rem;gap:.5rem;border-top:1px solid var(--ed-line)}
 
 /* 12. Shared dialog owner: instruction forms have writing room; pickers use the larger workspace.
    Percentage bounds preserve the established zoom guarantee. Only the body scrolls, never the commands. */
@@ -371,8 +392,9 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-message-tools{gap:.25rem .5rem}.ed-message-secondary{width:100%;justify-content:flex-start}
  .ed-reading-surface{padding:.75rem 0 0}.ed-message-meta{gap:.125rem}.ed-email-body{padding-top:.75rem}
  .ed-workspace{display:block;margin:0}
-  .ed-workspace-nav{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.5rem;padding:0 0 .75rem}
+  .ed-workspace-nav{position:static;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:.5rem;padding:0 0 .75rem}
  .ed-workspace-nav>.ed-actions{margin:0}
+ .ed-navigation-compact .ed-folder-nav{padding:0}
  .ed-workspace-nav .btn-primary{min-height:3rem;padding:0 1.25rem 0 1rem}
   .ed-folder-nav{flex-direction:row;flex-wrap:nowrap;gap:.25rem;overflow-x:auto;scrollbar-width:thin;min-width:0}
   .ed-folder-nav a{flex:0 0 auto;gap:.375rem;padding:0 .75rem;border-radius:var(--ed-pill);background:transparent;border:0}
@@ -422,4 +444,4 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 }
 
 /* 15. After every base rule so touch devices also get usable filter, search, pager, folder, section and refresh controls. */
-@media(any-pointer:coarse){.btn,.form-control,.form-select,.ed-message-tools .btn,.ed-envelope-row>.form-control,.ed-folder-nav a,.ed-nav a{min-height:48px}.btn.ed-icon-button,.ed-message-tools .btn.ed-icon-button{min-width:48px;width:48px;height:48px;min-height:48px}}
+@media(any-pointer:coarse){.btn,.form-control,.form-select,.ed-message-tools .btn,.ed-envelope-row>.form-control,.ed-recipient-chips>.form-control,.ed-recipient-chips>.form-control:focus,.ed-envelope-actions .btn,.ed-folder-nav a,.ed-nav a,.ed-command-menu>.btn,.ed-command-menu>form>.btn,.ed-command-menu>a{min-height:48px}.btn.ed-icon-button,.ed-message-tools .btn.ed-icon-button,.ed-recipient-chip .btn.ed-icon-button{min-width:48px;width:48px;height:48px;min-height:48px}}

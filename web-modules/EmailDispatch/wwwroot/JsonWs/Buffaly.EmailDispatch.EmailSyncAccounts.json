@@ -102,6 +102,17 @@
 			"ReturnType":"EmailAccountView"
 		},
 		{
+			"Parameters":[],
+			"Name":"GetConnectionOptions",
+			"UrlName":"",
+			"KebabName":"get-connection-options",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailConnectionOptions"
+		},
+		{
 			"Parameters":[{
 					"Name":"AccountKey",
 					"IsNullable":"true",
