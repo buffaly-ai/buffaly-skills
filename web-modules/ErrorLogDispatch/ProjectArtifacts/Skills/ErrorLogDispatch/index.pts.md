@@ -39,3 +39,7 @@ Validation: full serial Release package35/35passed. New test compiles the comple
 
 ### 2026-12-03 validation receipt
 Serial Release Examples/Host build passed. Package suite40/40 and focused core collector/companion eligibility19/19 passed; full adjacent selection25/26 with one unrelated stale UI assertion (data-companion-enabled) failed. Complete owning two-action ProtoScript compilation is included in package tests. No staging/runtime/queue acceptance is implied by these unit results. Existing ImageSharp advisories and unrelated compiler warnings remain.
+
+## 2026-12-07 — Advertise dedicated destinations and the working-reuse gate
+
+Updated only the two existing action descriptions: default to dedicated new or verified prior researchers; WorkingSession requires operator-enabled AllowWorkingSessionReuse and still requires exact evidence/recency. Delivery also rejects old working attachments when reuse is disabled. Explicitly forbid generic-send bypass. Signatures and thin request forwarding are unchanged. Scoped external-source patch preserves installed copies; full owning-source compile is exercised by the package tests, not runtime activation. Coordinated protected-prompt and collector-template rollout remains necessary.
