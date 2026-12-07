@@ -160,10 +160,12 @@ window.EmailDispatchUi = (() => {
        };
       }
      }
-     function archiveSelection(accountKey,grid,commands,key,active,afterArchive=async()=>{},invalidate=()=>{}){
-     if(typeof accountKey!=="string"||accountKey.length===0)throw new Error("Choose an authorized mailbox before archiving.");
-     return new GridSelection(grid,commands,key,item=>item.Subject||"No subject","Archive selected",async(items,control)=>{
-      const failed=[],threads=new Set();let archived=0;
+      function archiveSelection(accountKey,grid,commands,key,active,afterArchive=async()=>{},invalidate=()=>{}){
+      return new GridSelection(grid,commands,key,item=>item.Subject||"No subject","Archive selected",async(items,control)=>{
+       // The Accounts page also constructs shared controls before a mailbox has been connected.
+       // Require the exact account at the write boundary, not while building an inert shell.
+       if(typeof accountKey!=="string"||accountKey.length===0)throw new UserError("Choose an authorized mailbox before archiving.");
+       const failed=[],threads=new Set();let archived=0;
       for(const item of items){try{
        if(!item.ThreadId)throw new Error("Missing conversation identity.");
        if(!threads.has(item.ThreadId)){await request(EmailObservations,"ArchiveConversation",{AccountKey:accountKey,ThreadId:item.ThreadId});threads.add(item.ThreadId);}
