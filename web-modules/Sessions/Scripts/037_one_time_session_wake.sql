@@ -105,11 +105,13 @@ CREATE OR REPLACE FUNCTION "Processes_GetInterval_Sp"(p_num_rows integer)
 RETURNS TABLE("ProcessID" integer,"ProcessName" text,"Url" text,"Action" text,"RunData" text,"IsRunning" boolean,"RunStarted" timestamp,"RunEnded" timestamp,"RunEvery" numeric,"IsEnabled" boolean,"DateCreated" timestamp,"LastUpdated" timestamp,"MaximumRunTime" integer,"IsTimedOut" boolean,"RunEveryType" text,"Data" text) LANGUAGE plpgsql AS $$
 BEGIN IF p_num_rows NOT BETWEEN 1 AND 1000 THEN RAISE EXCEPTION 'Invalid process bound'; END IF;
  RETURN QUERY SELECT p.process_id,p.process_name,p.url,p.action,p.run_data,p.is_running,p.run_started,p.run_ended,p.run_every,p.is_enabled,p.date_created,p.last_updated,p.maximum_run_time,p.is_timed_out,p.run_every_type,p.data FROM processes p WHERE p.one_time_state IS NULL AND p.due_at_utc IS NULL AND p.action IS DISTINCT FROM 'OneTimeProcess' ORDER BY p.process_id LIMIT p_num_rows; END $$;
-CREATE OR REPLACE FUNCTION "Sessions_GetSidebarMetadataWithWake_Sp"(p_session_i_ds_json text)
-RETURNS TABLE("SessionID" integer,"SidebarProfileJson" text,"UserStateJson" text,"PendingWakeProcessID" integer,"PendingWakeAtUtc" timestamp,"PendingWakeState" text) LANGUAGE plpgsql AS $$ DECLARE ids jsonb:=p_session_i_ds_json::jsonb;
+-- PostgreSQL requires an explicit replacement when adding an OUT column. Never cascade.
+DROP FUNCTION IF EXISTS "Sessions_GetSidebarMetadataWithWake_Sp"(text);
+CREATE FUNCTION "Sessions_GetSidebarMetadataWithWake_Sp"(p_session_i_ds_json text)
+RETURNS TABLE("SessionID" integer,"SidebarProfileJson" text,"UserStateJson" text,"PendingWakeProcessID" integer,"PendingWakeAtUtc" timestamp,"PendingWakeState" text,"UpdatesMuted" boolean) LANGUAGE plpgsql AS $$ DECLARE ids jsonb:=p_session_i_ds_json::jsonb;
 BEGIN
  IF ids IS NULL OR jsonb_typeof(ids)<>'array' OR jsonb_array_length(ids)>5000 THEN RAISE EXCEPTION 'Invalid sidebar cohort'; END IF;
- RETURN QUERY SELECT s.session_id,(s.data::jsonb->'SidebarProfile')::text,(s.data::jsonb->'UserState')::text,s.pending_wake_process_id,p.due_at_utc,p.one_time_state::text FROM sessions s LEFT JOIN processes p ON p.process_id=s.pending_wake_process_id WHERE EXISTS(SELECT 1 FROM jsonb_array_elements_text(ids) i(value) WHERE s.session_id=i.value::integer);
+ RETURN QUERY SELECT s.session_id,(s.data::jsonb->'SidebarProfile')::text,(s.data::jsonb->'UserState')::text,s.pending_wake_process_id,p.due_at_utc,p.one_time_state::text,(s.data::jsonb->>'UpdatesMuted')::boolean FROM sessions s LEFT JOIN processes p ON p.process_id=s.pending_wake_process_id WHERE EXISTS(SELECT 1 FROM jsonb_array_elements_text(ids) i(value) WHERE s.session_id=i.value::integer);
 END $$;
 CREATE OR REPLACE FUNCTION "Sessions_GetSidebarActivityWithWake_Sp"(p_session_keys_json text)
 RETURNS TABLE("SessionID" integer,"SessionKey" text,"SessionName" text,"AgentName" text,"SessionKind" text,"OwnLastUpdated" timestamp,"EffectiveLastUpdated" timestamp,"PendingWakeProcessID" integer,"PendingWakeAtUtc" timestamp,"PendingWakeState" text) LANGUAGE plpgsql AS $$
