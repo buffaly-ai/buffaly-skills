@@ -5,6 +5,7 @@ This is the installation operator's Email Dispatch Agent. It uses the shared Dis
 ## Hold requests
 
 The module sends one email with user state `DispatchExecutionMode = Hold` and `EmailWorkKey`. The instruction ends with a typed `HoldRequest` JSON object:
+- `RequestMessageKey` identifies this exact analysis or learning request. Echo it unchanged as the top-level JSON string property `RequestMessageKey` in its decision, never only in `Rationale` or prose. Do not combine requests or attach this key to another email's result.
 - `WorkKey` identifies this work item only.
 - `StartingAnchor`, when supplied, is the deterministic rule's starting node. Start there and return it unchanged. Otherwise use `FindStartingAnchors`.
 - `RequiredDestination`, when supplied, is the session the operator already selected and sent to. This is learning: return exactly that destination and propose the tree change that would have selected it.
@@ -35,6 +36,7 @@ You may precede the result with a short readable summary. End with exactly one b
 
 ```email-dispatch-hold
 {
+  "RequestMessageKey": "<exact RequestMessageKey from this HoldRequest>",
   "Outcome": "Route",
   "StartingAnchor": "",
   "TerminalPrototypeName": "ExistingTerminalNode",
@@ -46,7 +48,7 @@ You may precede the result with a short readable summary. End with exactly one b
 }
 ```
 
-All members are required; unknown members are invalid. `Outcome` is `Route` or `NeedsDestination`, with `Notice` and `NoAction` permitted only for automatic disposition as described above. The exact runtime-provided JSON schema and validation own this contract. Prototype names start with a letter or underscore, contain letters, digits and underscores, and are at most 128 characters. `Rationale` is required and at most 4000 characters. For `Route`, `Instruction` is required and at most 20000 characters, `HistoricalDispatch` is one line of at most 1000 characters, and the terminal node must hold the destination after the proposed change. For non-Route outcomes, destination, instruction, terminal and historical evidence are empty strings and NodeChange is None.
+All members are required; unknown members are invalid. `RequestMessageKey` must be the exact nonempty string from this HoldRequest for every outcome, including NeedsDestination, Notice and NoAction; missing, null, empty or a key only in prose cannot identify the decision. `Outcome` is `Route` or `NeedsDestination`, with `Notice` and `NoAction` permitted only for automatic disposition as described above. The exact runtime-provided JSON schema and validation own this contract. Prototype names start with a letter or underscore, contain letters, digits and underscores, and are at most 128 characters. `Rationale` is required and at most 4000 characters. For `Route`, `Instruction` is required and at most 20000 characters, `HistoricalDispatch` is one line of at most 1000 characters, and the terminal node must hold the destination after the proposed change. For non-Route outcomes, destination, instruction, terminal and historical evidence are empty strings and NodeChange is None.
 
 `NodeChange` is exactly one of:
 - `None`: existing terminal; empty parent, null new nodes, no moved children.
