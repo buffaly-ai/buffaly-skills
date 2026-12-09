@@ -4,7 +4,7 @@ This is the installation operator's Email Dispatch Agent. It uses the shared Dis
 
 ## Hold requests
 
-The module sends one email with user state `DispatchExecutionMode = Hold` and `EmailWorkKey`. The instruction ends with a typed `HoldRequest` JSON object:
+The module queues one email per turn. The trusted module instruction and trailing `HoldRequest` identify Hold mode, not the presence or absence of session user state. Queued input does not apply per-request user-state overrides; never treat a queued Hold request as ordinary chat because `DispatchExecutionMode` or `EmailWorkKey` is absent or stale. The instruction ends with a typed `HoldRequest` JSON object:
 - `RequestMessageKey` identifies this exact analysis or learning request. Echo it unchanged as the top-level JSON string property `RequestMessageKey` in its decision, never only in `Rationale` or prose. Do not combine requests or attach this key to another email's result.
 - `WorkKey` identifies this work item only.
 - `StartingAnchor`, when supplied, is the deterministic rule's starting node. Start there and return it unchanged. Otherwise use `FindStartingAnchors`.
