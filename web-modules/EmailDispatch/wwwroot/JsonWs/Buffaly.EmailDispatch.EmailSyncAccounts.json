@@ -223,6 +223,23 @@
 					"Type":"String",
 					"IsArray":"false",
 					"IsEnum":"false"
+				}],
+			"Name":"RebuildIfMailHistory",
+			"UrlName":"",
+			"KebabName":"rebuild-if-mail-history",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"Task`1"
+		},
+		{
+			"Parameters":[{
+					"Name":"AccountKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
 				},
 				{
 					"Name":"Email",

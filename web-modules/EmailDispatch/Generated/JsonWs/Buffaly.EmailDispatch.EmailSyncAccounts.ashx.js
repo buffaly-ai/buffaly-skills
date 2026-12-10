@@ -363,6 +363,39 @@ class EmailSyncAccountsService {
         );
     }
 
+    RebuildIfMailHistory(AccountKey, Callback) {
+        return this.RebuildIfMailHistoryObject({ AccountKey:AccountKey }, Callback);
+    }
+
+    RebuildIfMailHistoryObject(oObject, Callback) {
+        this._validate(oObject, EmailSyncAccountsValidators.RebuildIfMailHistory, this.RebuildIfMailHistory.onValidationError);
+
+        var pageUrl = this.Url + "/rebuild-if-mail-history";
+        return this._invoke(
+            pageUrl,
+            "RebuildIfMailHistory",
+            { AccountKey: oObject.AccountKey },
+            this.RebuildIfMailHistory,
+            Callback
+        );
+    }
+
+    async RebuildIfMailHistoryAsync(AccountKey) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.RebuildIfMailHistory,
+            [ AccountKey ]
+        );
+    }
+
+    async RebuildIfMailHistoryObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.RebuildIfMailHistoryObject,
+            [ oObject ]
+        );
+    }
+
     ReconnectIfMail(AccountKey, Email, Password, Callback) {
         return this.ReconnectIfMailObject({ AccountKey:AccountKey,Email:Email,Password:Password }, Callback);
     }
@@ -532,6 +565,10 @@ var EmailSyncAccountsValidators = {
     IgnoreSender : {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             Sender : {Validators: [Validators.Text], InvalidMessage: "Invalid Sender"} 
+    },
+
+    RebuildIfMailHistory : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} 
     },
 
     ReconnectIfMail : {

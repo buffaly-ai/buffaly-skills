@@ -1,9 +1,10 @@
 "use strict";
 // Selection belongs to each document URL, never shared server state or browser credentials.
 window.EmailDispatchAccounts=(()=>{
- const {$,text,escape,date,request,dialog,run,notify,PagedGrid,SingleGridSelection}=EmailDispatchUi;
+ const {$,text,escape,date,request,dialog,confirmation,run,notify,PagedGrid,SingleGridSelection}=EmailDispatchUi;
  const key=window.EmailFF?.key??new URL(location.href).searchParams.get("account")??"";
  const accountDialog=dialog("account-dialog"),disconnectDialog=dialog("disconnect-dialog");
+ const rebuildConfirm=confirmation("rebuild-history-dialog");
   let values=[],reconnect=null,disconnect=null,saving=false,selected=null;
   const awareness=new EmailMailAwareness.AccountController(()=>request(EmailSyncAccounts,"GetMailboxSummaries",{}),renderIndicators);
   function renderIndicators(){
@@ -40,7 +41,7 @@ window.EmailDispatchAccounts=(()=>{
   $("google-account").value=account?.Provider==="Gmail"?account.AccountKey:"";
   fields();accountDialog.open(control);if(account?.Provider==="Gmail")$("account-connect").focus();
  }
- function commands(account){selected=account;$("account-check").hidden=!account?.Connected||!account?.Available;$("account-disconnect").hidden=!account?.Connected;$("account-reconnect").hidden=!account||account.Connected&&account.Available;}
+  function commands(account){selected=account;$("account-check").hidden=!account?.Connected||!account?.Available;$("account-rebuild-history").hidden=!account?.Connected||!account.Available||account.Provider!=="IF.Mail"||!account.Error;$("account-disconnect").hidden=!account?.Connected;$("account-reconnect").hidden=!account||account.Connected&&account.Available;}
  function connection(account){return account.Connected?account.Available?["Connected","success"]:["Reconnect needed","warning"]:["Disconnected","neutral"];}
  const grid=new PagedGrid("accounts","account-pager","account-search",args=>request(EmailSyncAccounts,"GetAccountPage",args),items=>`<table class="ed-grid Grid"><thead><tr><th>Email</th><th>Provider</th><th>Connection</th><th>Last synchronized</th></tr></thead><tbody>${items.map(account=>{const [label,kind]=connection(account);const url=mailboxUrl(account);return `<tr><td>${account.Connected?`<a href="${escape(url.pathname+url.search+url.hash)}">${escape(account.Email)}</a>`:escape(account.Email)}</td><td>${escape(account.Provider)}</td><td><span class="ed-status ed-status-${kind}">${escape(label)}</span></td><td>${account.LastSuccessUtc?escape(date(account.LastSuccessUtc)):"Not checked yet"}</td></tr>`;}).join("")}</tbody></table>`,"No accounts match. Choose Add account to connect a mailbox.");
  new SingleGridSelection(grid,account=>account.AccountKey,account=>account.Email,commands);
@@ -54,7 +55,11 @@ window.EmailDispatchAccounts=(()=>{
    grid.Refresh(true);
   }
   $("account-search-form").addEventListener("submit",event=>{event.preventDefault();grid.reset();});
-  $("account-check").addEventListener("click",event=>{const account=selected;if(!account)return;run(event.currentTarget,async()=>{await request(EmailSyncAccounts,"Synchronize",{AccountKey:account.AccountKey});await load();document.dispatchEvent(new Event("email-accounts"));notify("Mailbox check completed.");});});
+   $("account-check").addEventListener("click",event=>{const account=selected;if(!account)return;run(event.currentTarget,async()=>{await request(EmailSyncAccounts,"Synchronize",{AccountKey:account.AccountKey});await load();document.dispatchEvent(new Event("email-accounts"));notify("Mailbox check completed.");});});
+    $("account-rebuild-history").addEventListener("click",event=>{const account=selected,control=event.currentTarget;if(!account)return;run(control,async()=>{
+    if(!await rebuildConfirm("Rebuild mail history?",account.Email,"Refresh stored messages from this mailbox. Existing dispatch decisions are retained.","Rebuild history",control))return;
+    await request(EmailSyncAccounts,"RebuildIfMailHistory",{AccountKey:account.AccountKey});await load();document.dispatchEvent(new Event("email-accounts"));notify("Mailbox history refresh started.");
+   });});
   $("account-reconnect").addEventListener("click",event=>{if(selected)run(event.currentTarget,()=>open(event.currentTarget,selected));});
   $("account-disconnect").addEventListener("click",event=>{if(!selected)return;disconnect=selected;$("disconnect-email").textContent=selected.Email;disconnectDialog.open(event.currentTarget);});
  $("mailbox-select").addEventListener("change",()=>{const account=values.find(a=>a.AccountKey===$("mailbox-select").value&&a.Connected);if(account)openMailbox(account);});
