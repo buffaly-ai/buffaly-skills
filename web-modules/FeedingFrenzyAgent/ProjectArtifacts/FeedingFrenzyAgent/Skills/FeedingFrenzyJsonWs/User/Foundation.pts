@@ -54,6 +54,11 @@ prototype FeedingFrenzyJsonWsService : Service
 		return FeedingFrenzyUserJsonWs.CallUiRoute(routePath, args);
 	}
 
+	function CallMailRoute(string routePath, string args) : string
+	{
+		return FeedingFrenzyUserJsonWs.CallMailRoute(routePath, args);
+	}
+
 	function CallAutomationsRoute(string routePath, string args) : string
 	{
 		return FeedingFrenzyUserJsonWs.CallAutomationsRoute(routePath, args);
