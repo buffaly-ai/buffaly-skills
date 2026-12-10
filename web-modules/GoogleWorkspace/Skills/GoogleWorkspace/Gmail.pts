@@ -186,6 +186,18 @@ prototype ToSendGoogleWorkspaceEmailWithInlineImages : GoogleWorkspaceSkillActio
 	}
 }
 
+[SemanticProgram.InfinitivePhrase("to send a gmail email with an inline image from a local file")]
+prototype ToSendGoogleWorkspaceEmailWithInlineImageFile : GoogleWorkspaceSkillAction
+{
+	Description = @"Send once with one embedded image that the Gmail owner reads from an absolute local file path, so image bytes never pass through the conversation. HTML must contain img src=cid:contentId. mediaType is image/png, image/jpeg, image/gif or image/webp and must match the file bytes; the file holds 1 byte to 10 MiB. The owner validates the content ID, file name, image signature, size and CID references before sending. Scope defaults to gmail.send. Other optional strings may be empty. Returns sent ID; do not retry an accepted send.";
+	function Execute(string accountKey, string scopePreset, string from, string to, string subject, string htmlBody, string contentId, string imageFilePath, string mediaType, string cc, string bcc, string replyTo, string extraHeadersJson) : string
+	{
+		return GoogleWorkspaceServiceHost.SendEmailWithInlineImageFile(
+			GoogleWorkspaceService.NormalizeGoogleWorkspaceAccountKey(accountKey), scopePreset,
+			from, to, subject, htmlBody, contentId, imageFilePath, mediaType, cc, bcc, replyTo, extraHeadersJson);
+	}
+}
+
 [SemanticProgram.InfinitivePhrase("to create a gmail draft with inline images")]
 prototype ToCreateGoogleWorkspaceDraftWithInlineImages : GoogleWorkspaceSkillAction
 {
