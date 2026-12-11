@@ -24833,7 +24833,7 @@
       "PackageType": "WebModule",
       "Title": "Email Dispatch",
       "Description": "Buffaly Web Module package for Email Dispatch.",
-      "Version": "0.1.147",
+      "Version": "0.1.148",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/EmailDispatch",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/EmailDispatch",
@@ -24852,11 +24852,11 @@
         },
         {
           "Path": "BasicUtilities.dll",
-          "Sha256": "bd123e715f27584d0a5b1e078faa9c668c97aceca97156a5e0d1cea56d1284e6"
+          "Sha256": "6b1c69017d2c9db33091789ed48911bbe7be2fe994700d886ef50373bfc6356a"
         },
         {
           "Path": "Buffaly.Agent.DispatchTree.Viewer.dll",
-          "Sha256": "75b865c1142dfaff943d97c0f25f6fc7b247922c61c0b3f6ab1bbc6530f07816"
+          "Sha256": "d4e84c648e6b6a245b9d204687c8148308095aa1188ff05cfa44f51a70e6efac"
         },
         {
           "Path": "Buffaly.Agent.Tools.Http.dll",
@@ -24864,31 +24864,31 @@
         },
         {
           "Path": "Buffaly.Chat.Contracts.dll",
-          "Sha256": "30149359aa4973f83b0b00c6f1d1af0936474cac71d1cb4f385f3c24e7c2d69c"
+          "Sha256": "8e2bb116470707c6165fd40b186d543bce98fa26607f9f87874f58eee27e2e6a"
         },
         {
           "Path": "Buffaly.Chat.Server.dll",
-          "Sha256": "d8ac1d5448f60bbaf8ee8fbc9be97dcff65b9e27d0bd22794a663efea2a96ba2"
+          "Sha256": "062faf7b213a76f2e2990886444e71c7d0119ef462de47478968e27c78890118"
         },
         {
           "Path": "Buffaly.EmailDispatch.Data.dll",
-          "Sha256": "d4940ac5acbc708f961f98150d30e3a2f74b1a2c4b608d682732b37d9e8a22e5"
+          "Sha256": "2edda46132da192dabf6bd475ca5599bdd0e386631b539a96968379f1dfd8280"
         },
         {
           "Path": "Buffaly.EmailDispatch.dll",
-          "Sha256": "669c6910064aff8dc94405dfd667c3d0bb83de1c0887683c2e8a4a49e20fd142"
+          "Sha256": "0d3b208a18885df0ae15df1491cd69cef27f423d05855ea5990a40b0699462d7"
         },
         {
           "Path": "Buffaly.EmailDispatch.Policy.dll",
-          "Sha256": "464e3ab67136ea99aed9feb5461e45bb94c5d2b2586fc6d0842f8e98c992b871"
+          "Sha256": "0bbd3767b09cc0c072d9833ae6a73c8c836b96d58ac2be307a60a9f8f4fc9844"
         },
         {
           "Path": "Buffaly.EmailDispatch.Web.deps.json",
-          "Sha256": "0c7f31331867766752a1ab71a41dabaa6abb1e70eb01c59e98df0233408493bb"
+          "Sha256": "e298541d0655f5130e2ca1a1b1a834c6b0f9ad7ada39237220ad3ed658eaa828"
         },
         {
           "Path": "Buffaly.EmailDispatch.Web.dll",
-          "Sha256": "616f2d19c309b1a6fe472feaa617e7410cab466d49eabf07544cce4f6f34bc5a"
+          "Sha256": "95221dcc91b38e02761d509f463a46a821130a785ff00f83d025f0de95367e3e"
         },
         {
           "Path": "Buffaly.NLMemory.dll",
@@ -24931,12 +24931,8 @@
           "Sha256": "dd634dbd162b5a4ebf233d2471d502840434575efc6891e75cc68a1337d2f11f"
         },
         {
-          "Path": "FeedingFrenzy.Agent.Tools.dll",
-          "Sha256": "078103d3c85e69e5ae8e2e27d6739ec85ee8d1d2fb10ff7d7e79bb06ea1e537f"
-        },
-        {
-          "Path": "FeedingFrenzy.Common.dll",
-          "Sha256": "ae879ac074fc66a643cb3fcadf40973b0986004f37a3d976c34bf96e6d4f9ea9"
+          "Path": "feeding-frenzy-dependency.json",
+          "Sha256": "0d72e9221037b8fc9fcb806aedc968e8db27f80dc46d2e2eb258d222a600bfce"
         },
         {
           "Path": "Generated/JsonWs/Buffaly.EmailDispatch.EmailDeliveries.ashx.js",
@@ -24972,19 +24968,19 @@
         },
         {
           "Path": "HtmlAgilityPack.dll",
-          "Sha256": "e01bd209a4efadd6357ad3a2bb1b7e2aa0951abed37c9a713fdb658f34309dcc"
+          "Sha256": "9525c73138c19ddc7e8307e351c70ca42a36975e29f4941bf18b1d6093b6006c"
         },
         {
           "Path": "IF.Mail.Client.dll",
-          "Sha256": "533141761e115f8ea26b2192b647e5c5f8a29f7abd9d25b21913c51fa6a6e5f2"
+          "Sha256": "394fb8bfc777a76403906a9ae466858cf76b94e5135b1987e38ae32edf60a0df"
         },
         {
           "Path": "IF.Mail.Contracts.dll",
-          "Sha256": "0eb457af860da37b419981af47487367c933dc66793a33f7faa41191baae5f6e"
+          "Sha256": "1f8006fe0dae20cbb31d8fbbd63904cb0e545e37c947550c911ee1c52d3640eb"
         },
         {
           "Path": "INSTALL.md",
-          "Sha256": "c3c24da4c24913c360f84a7b71633eda1a4daff128e108f47e5b76a180c4cca1"
+          "Sha256": "affc9d98f7b4adb5a554b68ccce3d25e1f537ca510da9cc6be718d75fbad790a"
         },
         {
           "Path": "Microsoft.Bcl.AsyncInterfaces.dll",
@@ -25036,7 +25032,7 @@
         },
         {
           "Path": "WebAppUtilities.dll",
-          "Sha256": "1d6f8793145a09c25751ec2d38ecbd8922d9fda9e182e29d02a6f4c1e13d0d2a"
+          "Sha256": "b113e45abe0e06f1a7f2fea0cf59eb708ea2f2e6770bb56a03899932dd507909"
         },
         {
           "Path": "wwwroot/conversations.html",
