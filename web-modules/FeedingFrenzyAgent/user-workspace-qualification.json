@@ -2,8 +2,8 @@
   {
     "Role": "Administrator",
     "Environment": "User",
-    "CoreCommit": "57e60b898a7144d2c8def0afbc8bd75c00865dc7",
-    "HostSha256": "058628E68116BAC0D66152F710BF6793AC86E7B4B66F1A920A980A59AADB9279",
+    "CoreCommit": "86c0c4c28fc5e06181e1228fc3275ebf96e8457a",
+    "HostSha256": "D6CB84D92B9522C048B6A88F198A909DA9E7D3905F0EC0A74ADDFD7BD33C5E29",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -28,7 +28,7 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "4C5D960BAA19489D03209F29F6C0A9BEEAE004382033E9CC59CDBCA3B1A5D11B",
+    "ModuleSha256": "1BC1A18D70C27B74A1EAA2971E08905B2A722795833025B4D52AAF51E1FA40BC",
     "SharedSourceHashes": {
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
       "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -55,7 +55,7 @@
       "Skills/FeedingFrenzyJsonWs/User/LeadTags.Admin.pts": "AFB7C38388BCF587E57692889AB7BB89DD3099014E796BDA7587BAC2E70EEF63",
       "Skills/FeedingFrenzyJsonWs/User/Leads.Admin.pts": "9DA88958AD80C3644BC06EF12784EF5EAD2C72931181DB307D28C7E3314EF539",
       "Skills/FeedingFrenzyJsonWs/User/Leads.pts": "92541A9F8F9E9D5B4E48648DFA04C91F620B295B3C50E57F8B73745A841A54B0",
-      "Skills/FeedingFrenzyJsonWs/User/Mail.pts": "EA125E1392B161794EAE03C429819888030EF1FA230BF0DB408710AA2A838169",
+      "Skills/FeedingFrenzyJsonWs/User/Mail.pts": "AA337350F5934054EE7838EB19F9FB0A78E3AD0425F4ADC3F84106B1E323719F",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentative.pts": "A3FE0B1A9783C42F42F3901E56959D55BC620E45097A68626B1D1B184036BF99",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentatives.Admin.pts": "3E4F8D13A25A2BC230AB6119F790F6ED43927B97523822024674241EB9709678",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentativesUi.Admin.pts": "7B58132D4AA55E669B620C750CFA92E43AE0D23C6366E59196DAA5DE862D697C",
@@ -98,14 +98,14 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement",
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
-    "Statements": 475,
-    "CompletedUtc": "2026-12-10T21:00:37.7108623Z"
+    "Statements": 483,
+    "CompletedUtc": "2026-12-12T19:11:33.5540946Z"
   },
   {
     "Role": "SalesRepresentative",
     "Environment": "User",
-    "CoreCommit": "57e60b898a7144d2c8def0afbc8bd75c00865dc7",
-    "HostSha256": "058628E68116BAC0D66152F710BF6793AC86E7B4B66F1A920A980A59AADB9279",
+    "CoreCommit": "86c0c4c28fc5e06181e1228fc3275ebf96e8457a",
+    "HostSha256": "D6CB84D92B9522C048B6A88F198A909DA9E7D3905F0EC0A74ADDFD7BD33C5E29",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -130,7 +130,7 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "4C5D960BAA19489D03209F29F6C0A9BEEAE004382033E9CC59CDBCA3B1A5D11B",
+    "ModuleSha256": "1BC1A18D70C27B74A1EAA2971E08905B2A722795833025B4D52AAF51E1FA40BC",
     "SharedSourceHashes": {
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
       "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -145,7 +145,7 @@
       "Skills/FeedingFrenzyJsonWs/User/LeadContacts.pts": "3D82DC7D0E1528EFCB9FBF07FF96BAB210E890468AD3CD0E54F6FA418390C7D3",
       "Skills/FeedingFrenzyJsonWs/User/LeadNotes.pts": "6F15D3694FA09ABDAC23BC8098FCCC6BA41E66AA6F8350229EA6071EE4FF1C64",
       "Skills/FeedingFrenzyJsonWs/User/Leads.pts": "92541A9F8F9E9D5B4E48648DFA04C91F620B295B3C50E57F8B73745A841A54B0",
-      "Skills/FeedingFrenzyJsonWs/User/Mail.pts": "EA125E1392B161794EAE03C429819888030EF1FA230BF0DB408710AA2A838169",
+      "Skills/FeedingFrenzyJsonWs/User/Mail.pts": "AA337350F5934054EE7838EB19F9FB0A78E3AD0425F4ADC3F84106B1E323719F",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentative.pts": "A3FE0B1A9783C42F42F3901E56959D55BC620E45097A68626B1D1B184036BF99",
       "Skills/FeedingFrenzyJsonWs/User/WikiHelp.pts": "08FB6005F84FFBC5F4676B5D8700E9687DB089C656B5F157D78281CF5161643E",
       "User.Actions.pts": "30523706DD21A84489E516DF1174ECB07EAAAAAE7F3B0F01EA0B469C0D85B351",
@@ -179,14 +179,14 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement",
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
-    "Statements": 293,
-    "CompletedUtc": "2026-12-10T21:00:38.2275581Z"
+    "Statements": 301,
+    "CompletedUtc": "2026-12-12T19:11:34.2253168Z"
   },
   {
     "Role": "IFAccountingAdministrator",
     "Environment": "User",
-    "CoreCommit": "57e60b898a7144d2c8def0afbc8bd75c00865dc7",
-    "HostSha256": "058628E68116BAC0D66152F710BF6793AC86E7B4B66F1A920A980A59AADB9279",
+    "CoreCommit": "86c0c4c28fc5e06181e1228fc3275ebf96e8457a",
+    "HostSha256": "D6CB84D92B9522C048B6A88F198A909DA9E7D3905F0EC0A74ADDFD7BD33C5E29",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -211,7 +211,7 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "4C5D960BAA19489D03209F29F6C0A9BEEAE004382033E9CC59CDBCA3B1A5D11B",
+    "ModuleSha256": "1BC1A18D70C27B74A1EAA2971E08905B2A722795833025B4D52AAF51E1FA40BC",
     "SharedSourceHashes": {
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
       "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -238,7 +238,7 @@
       "Skills/FeedingFrenzyJsonWs/User/LeadTags.Admin.pts": "AFB7C38388BCF587E57692889AB7BB89DD3099014E796BDA7587BAC2E70EEF63",
       "Skills/FeedingFrenzyJsonWs/User/Leads.Admin.pts": "9DA88958AD80C3644BC06EF12784EF5EAD2C72931181DB307D28C7E3314EF539",
       "Skills/FeedingFrenzyJsonWs/User/Leads.pts": "92541A9F8F9E9D5B4E48648DFA04C91F620B295B3C50E57F8B73745A841A54B0",
-      "Skills/FeedingFrenzyJsonWs/User/Mail.pts": "EA125E1392B161794EAE03C429819888030EF1FA230BF0DB408710AA2A838169",
+      "Skills/FeedingFrenzyJsonWs/User/Mail.pts": "AA337350F5934054EE7838EB19F9FB0A78E3AD0425F4ADC3F84106B1E323719F",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentative.pts": "A3FE0B1A9783C42F42F3901E56959D55BC620E45097A68626B1D1B184036BF99",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentatives.Admin.pts": "3E4F8D13A25A2BC230AB6119F790F6ED43927B97523822024674241EB9709678",
       "Skills/FeedingFrenzyJsonWs/User/SalesRepresentativesUi.Admin.pts": "7B58132D4AA55E669B620C750CFA92E43AE0D23C6366E59196DAA5DE862D697C",
@@ -285,7 +285,7 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement",
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
-    "Statements": 507,
-    "CompletedUtc": "2026-12-10T21:00:38.8135374Z"
+    "Statements": 515,
+    "CompletedUtc": "2026-12-12T19:11:34.9224098Z"
   }
 ]
