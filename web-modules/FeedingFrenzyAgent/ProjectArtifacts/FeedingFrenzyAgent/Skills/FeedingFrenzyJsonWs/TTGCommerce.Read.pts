@@ -141,6 +141,16 @@ prototype SalesOrdersAdmin_GetSalesOrder : FeedingFrenzyJsonWsSkillAction
 	}
 }
 
+[SemanticProgram.InfinitivePhrase("to read a feeding frenzy sales order balance due")]
+prototype SalesOrdersAdmin_GetSalesOrderAccounting : FeedingFrenzyJsonWsSkillAction
+{
+	Description = @"Read the sales order screen's balance due, amount paid, invoice and receipt facts for a verified internal BasketID. Respect retired orders and unreconciled payments. Does not issue invoices or record payments.";
+	function Execute(int BasketID) : string
+	{
+		return FeedingFrenzyCommerceReadTools.SalesOrdersAdmin_GetSalesOrderAccounting(FeedingFrenzyJsonWsService#Current.ClientBinding(), BasketID);
+	}
+}
+
 [SemanticProgram.InfinitivePhrase("to read a feeding frenzy sales order packing list")]
 prototype SalesOrdersAdmin_GetSalesOrderPackingList : FeedingFrenzyJsonWsSkillAction
 {
