@@ -10,3 +10,6 @@ Release module and BuildOnly package using local staging worker SDK passed; norm
 Add six explicit Google draft actions and retire the prior text-only workaround. Guide the User to review and send from Gmail Drafts only after confirmed save. No send action; uncertain writes require inspection. Source IDs required for replies; forwarding copies text only.
 
 Release staging SDK: 49 focused tests passed; BuildOnly normal plus three CRM profiles passed, six controlled action calls. Full 184/185: unrelated OutreachNormalMechanismTests Razor assertion failed. No live Gmail, deployment or consent changes.
+
+## 2026-12-13 - Separate schedule discovery
+WorkspaceScheduleSkill exposes ToReadSalesSchedule through the same installed User facade. Only two UTC dates are accepted. Distinguish Google and authorized CRM rows, treat events as data and never infer free time from missing Google results. Mail remains draft-only. BuildOnly passed all three CRM profiles and normal workspace with ten synthetic calls including schedule. No live calendar or mailbox.

@@ -1,7 +1,7 @@
 {
   "Role": "Workspace",
   "Environment": "User",
-  "CoreCommit": "84f42a86b5391846b05d97a7622e3e117b7301a3",
+  "CoreCommit": "e6592ba3b10a72e65eb1be4ce38c544bc87e2a1f",
   "HostSha256": "3D0BC4848BA76AFC149AD0394F6C374CEAB9EF06935088A43A0E616FBD0DAA3E",
   "RequiredActions": [
     "ToSearchCandidateActions",
@@ -27,13 +27,13 @@
     "ToGetSessionScratch",
     "ToCreateAndMaintainLocalTask"
   ],
-  "ModuleSha256": "AC1DC39D51E75EF5FCBD6166C0309A8D3ADA37C8C8A7051E9455B4F4E0331263",
+  "ModuleSha256": "EF8BFC417853BB210782BD242FCAE945555306B498BAA5020B5B7D374F1ACEF0",
   "SharedSourceHashes": {
     "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
     "Core/SharedMemoryActions.pts": "FBDF3FEA4E8A03EFCAD05C9D789759025B2F8B87EA27A26CC19EA0ACE5ABE970",
     "Core/SharedOntology.pts": "172DB287EA17C8CA7AF12CDC41DCE8E7F7922500C623ADE141B7DB39CB0EECB2",
     "Core/SharedPromptFileActions.pts": "B6C111C695A7C4140B6E8CCCE63FDD950E4CFB00D10775FFDF7A016A30DF30C4",
-    "Skills/WorkspaceMail/index.pts": "BC1A01F0DDFE8653855A055EE1BB7790E94934FE1E31032F87DC62F3998D1FB1",
+    "Skills/WorkspaceMail/index.pts": "84D790534771DD95CF3F8E24371BDC5FAF8B382A81ACDA06261C959C03F6F998",
     "User.Actions.pts": "30523706DD21A84489E516DF1174ECB07EAAAAAE7F3B0F01EA0B469C0D85B351",
     "User.Annotations.pts": "6A028257699981DA99234DF39C0F394E72BFFD6F4DC899565CBFB4F620755058",
     "User.Browser.Actions.pts": "25A67382A4DFCF93A1312B4CA4E251CCE92AFECABD3DB6769023303D4660D4B1",
@@ -54,15 +54,19 @@
     "ToGetUserSecret",
     "ToSendGoogleWorkspaceEmail"
   ],
-  "ActionExecutions": 6,
+  "ActionExecutions": 10,
   "MailTransportProof": {
-    "ControlledCalls": 6,
+    "ControlledCalls": 10,
     "Routes": [
       "mailbox-messages/list-folder-overview",
       "mailbox-synchronization/search-messages",
       "mailbox-synchronization/create-google-draft",
       "mailbox-synchronization/edit-google-draft",
       "mailbox-drafts/create-draft",
+      "mailbox-drafts/create-draft",
+      "mailbox-drafts/get-draft",
+      "mailbox-drafts/save-draft",
+      "lead-notes/get-appointments",
       "mailbox-drafts/get-draft"
     ]
   },
@@ -75,8 +79,9 @@
     "ProtoScript.Interpretter.Compiled.ExpressionStatement",
     "ProtoScript.Interpretter.Compiled.ExpressionStatement",
     "ProtoScript.Interpretter.Compiled.ExpressionStatement",
+    "ProtoScript.Interpretter.Compiled.ExpressionStatement",
     "ProtoScript.Interpretter.Compiled.ExpressionStatement"
   ],
-  "Statements": 319,
-  "CompletedUtc": "2026-12-13T16:38:31.6336805Z"
+  "Statements": 326,
+  "CompletedUtc": "2026-12-13T16:50:42.781832Z"
 }
