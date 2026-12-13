@@ -2,8 +2,8 @@
   {
     "Role": "Administrator",
     "Environment": "User",
-    "CoreCommit": "d516c647351ea4ad10e3961ffc7efc336b686f9c",
-    "HostSha256": "3150381E73EF9F309A7B693F6527D63D9E1981ADD00F9F2815643E0C76C865CF",
+    "CoreCommit": "84f42a86b5391846b05d97a7622e3e117b7301a3",
+    "HostSha256": "3D0BC4848BA76AFC149AD0394F6C374CEAB9EF06935088A43A0E616FBD0DAA3E",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -28,7 +28,7 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "CF9F78B969A717BFCDF9E087C9E5D0C2FF099E2E5A081092B2875DBB441F3458",
+    "ModuleSha256": "AC1DC39D51E75EF5FCBD6166C0309A8D3ADA37C8C8A7051E9455B4F4E0331263",
     "SharedSourceHashes": {
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
       "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -83,8 +83,8 @@
     "ForbiddenActionsAbsent": [
       "ToExecutePowerShellOperation",
       "ToGetUserSecret",
-      "ToOpenBrowserSession",
-      "ToSendGoogleWorkspaceEmail"
+      "ToSendGoogleWorkspaceEmail",
+      "ToOpenBrowserSession"
     ],
     "ActionExecutions": 0,
     "MailTransportProof": null,
@@ -99,13 +99,13 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
     "Statements": 483,
-    "CompletedUtc": "2026-12-13T03:00:06.6080126Z"
+    "CompletedUtc": "2026-12-13T16:38:23.2885343Z"
   },
   {
     "Role": "SalesRepresentative",
     "Environment": "User",
-    "CoreCommit": "d516c647351ea4ad10e3961ffc7efc336b686f9c",
-    "HostSha256": "3150381E73EF9F309A7B693F6527D63D9E1981ADD00F9F2815643E0C76C865CF",
+    "CoreCommit": "84f42a86b5391846b05d97a7622e3e117b7301a3",
+    "HostSha256": "3D0BC4848BA76AFC149AD0394F6C374CEAB9EF06935088A43A0E616FBD0DAA3E",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -130,7 +130,7 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "CF9F78B969A717BFCDF9E087C9E5D0C2FF099E2E5A081092B2875DBB441F3458",
+    "ModuleSha256": "AC1DC39D51E75EF5FCBD6166C0309A8D3ADA37C8C8A7051E9455B4F4E0331263",
     "SharedSourceHashes": {
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
       "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -164,8 +164,8 @@
     "ForbiddenActionsAbsent": [
       "ToExecutePowerShellOperation",
       "ToGetUserSecret",
-      "ToOpenBrowserSession",
-      "ToSendGoogleWorkspaceEmail"
+      "ToSendGoogleWorkspaceEmail",
+      "ToOpenBrowserSession"
     ],
     "ActionExecutions": 0,
     "MailTransportProof": null,
@@ -180,13 +180,13 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
     "Statements": 301,
-    "CompletedUtc": "2026-12-13T03:00:07.2377955Z"
+    "CompletedUtc": "2026-12-13T16:38:24.0786918Z"
   },
   {
     "Role": "IFAccountingAdministrator",
     "Environment": "User",
-    "CoreCommit": "d516c647351ea4ad10e3961ffc7efc336b686f9c",
-    "HostSha256": "3150381E73EF9F309A7B693F6527D63D9E1981ADD00F9F2815643E0C76C865CF",
+    "CoreCommit": "84f42a86b5391846b05d97a7622e3e117b7301a3",
+    "HostSha256": "3D0BC4848BA76AFC149AD0394F6C374CEAB9EF06935088A43A0E616FBD0DAA3E",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -211,7 +211,7 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "CF9F78B969A717BFCDF9E087C9E5D0C2FF099E2E5A081092B2875DBB441F3458",
+    "ModuleSha256": "AC1DC39D51E75EF5FCBD6166C0309A8D3ADA37C8C8A7051E9455B4F4E0331263",
     "SharedSourceHashes": {
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
       "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -269,8 +269,8 @@
     "ForbiddenActionsAbsent": [
       "ToExecutePowerShellOperation",
       "ToGetUserSecret",
-      "ToOpenBrowserSession",
-      "ToSendGoogleWorkspaceEmail"
+      "ToSendGoogleWorkspaceEmail",
+      "ToOpenBrowserSession"
     ],
     "ActionExecutions": 0,
     "MailTransportProof": null,
@@ -286,6 +286,6 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
     "Statements": 515,
-    "CompletedUtc": "2026-12-13T03:00:07.9442746Z"
+    "CompletedUtc": "2026-12-13T16:38:25.7236904Z"
   }
 ]
