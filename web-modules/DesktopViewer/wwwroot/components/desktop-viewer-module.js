@@ -32,6 +32,13 @@ class DesktopViewerModule extends HTMLElement {
 		if (this._started) throw new Error("Desktop Viewer cannot be reconfigured after start().");
 		const screen = configuration && configuration.screen;
 		const state = configuration && configuration.state;
+		if (screen === "remote") {
+			if (!state || !/^[A-F0-9]{64}$/.test(state.Id) || !["Watch", "Handoff", "Console"].includes(state.Mode) ||
+				!Number.isSafeInteger(state.Deadline) || !Number.isInteger(state.Interval) || state.Interval < 50 || state.Interval > 5000 ||
+				typeof state.GitHub !== "boolean" || (state.GitHub && state.Mode !== "Console")) throw new Error("Invalid remote handoff.");
+			this._configuration = { screen, state };
+			return;
+		}
 		if (screen !== "window") throw new Error("Unsupported Desktop Viewer screen: " + screen);
 		if (!state || typeof state.ProcessName !== "string" || !state.ProcessName.trim()) throw new Error("ProcessName is required.");
 		if (typeof state.WindowTitle !== "string" || !state.WindowTitle.trim()) throw new Error("WindowTitle is required.");
@@ -40,7 +47,11 @@ class DesktopViewerModule extends HTMLElement {
 	}
 
 	connectedCallback() {
-		this._render();
+		if (this._configuration?.screen !== "remote") this._render();
+	}
+
+	disconnectedCallback() {
+		queueMicrotask(() => { if (!this.isConnected && this._configuration?.screen === "remote") this.dispose(); });
 	}
 
 	_render() {
@@ -52,6 +63,11 @@ class DesktopViewerModule extends HTMLElement {
 		if (!this._configuration) throw new Error("configure() must be called before start().");
 		if (this._started) return;
 		this._started = true;
+		if (this._configuration.screen === "remote") {
+			const { mountRemote } = await import("./remote.js");
+			if (!this._disposed && this.isConnected) this.stopRemote = mountRemote(this, this._configuration.state);
+			return;
+		}
 		this._disposed = false;
 		this._render();
 		const state = this._configuration.state;
@@ -62,6 +78,7 @@ class DesktopViewerModule extends HTMLElement {
 	}
 
 	dispose() {
+		this.stopRemote?.();
 		this._disposed = true;
 		if (this._timer) window.clearInterval(this._timer);
 		this._timer = 0;
