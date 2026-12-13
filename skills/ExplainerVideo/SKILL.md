@@ -21,6 +21,7 @@ Everything is a pure function of time, so any single frame, contact sheet or tra
 | `ToDefineExplainerVideoLookSkill` | Choose colour, type, layouts, motion and voice for this video; write `look/LOOK.md` and `theme.css`; approve one style frame. |
 | `ToNarrateExplainerVideoSkill` | Write the script, pick and generate the voice, time the lines and mix them. |
 | `ToQualityCheckExplainerVideoSkill` | Release checks with measured thresholds: format, layout, beat-to-still PSNR, transitions, holds, narration timing, loudness. |
+| `ToCreateProductUiExplainerVideoSkill` | Make product-interface videos, or a consistent series, from a reusable library of fictional screens; covers continuity, captions, extra checks, versioned delivery, committed source with rebuild proof and a shareable `METHODOLOGY.md`. |
 
 The workflow also uses `ToGetFFmpegVersion`, `ToGenerateTextToSpeechAudio`, `ToListTextToSpeechVoices`, `ToGenerateTextToSpeechVoiceSamples` and `ToAskModelViaBuffalyRuntime` (provider `openai`, image parts) to look at rendered frames.
 

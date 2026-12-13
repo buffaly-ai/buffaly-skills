@@ -74,6 +74,11 @@ Pass: integrated loudness between -15 and -17.5 LUFS, true peak at or below -1 d
 
 Watch the whole narrated video once at full size with sound. Check pronunciation of names and URLs, that each line matches what is on screen, and that the ending holds long enough to read the URL. If the user is available, they should do this pass too.
 
+## 9. Full decode and seek consistency
+
+- Decode the whole file with errors fatal: `ffmpeg -v error -xerror -i out\narrated.mp4 -f null -`. Pass: no output and exit 0.
+- Seek a sample of frames forward, then again in reverse order, and compare the page state. Pass: identical. A difference means some frame depends on seek history, and the capture can differ from the review.
+
 ## Report
 
 List the checks with their numbers (resolution, fps, frames, PSNR per beat, empty cells per transition, longest hold, LUFS, true peak) and anything fixed during checking. Deliver only when every check passes, or state exactly which one did not and why.

@@ -19,6 +19,7 @@ Everything is a pure function of time: any frame can be rendered on its own, whi
 | Look at a rendered image | `ToAskModelViaBuffalyRuntime` with `inputPartsJson` image parts (see step 6) |
 | Voice-over | `ToGenerateTextToSpeechAudio`, `ToListTextToSpeechVoices`, `ToGenerateTextToSpeechVoiceSamples` |
 | Send the result | `ToUploadGoogleWorkspaceDriveFileFromDisk`, then `ToShareGoogleWorkspaceDriveFile` (only when asked) |
+| Product-interface videos or a series built from a screen library | `ToCreateProductUiExplainerVideoSkill` |
 
 ## Step 0 - Set up the project
 
@@ -116,7 +117,8 @@ Run `ToQualityCheckExplainerVideoSkill` on the narrated file. Do not deliver a v
 
 1. Copy the final MP4 into the current session's `artifacts/` and return it as `[[file:<absolute-path>|<name>.mp4]]` so it previews inline.
 2. Upload and share (Google Drive or elsewhere) only when the user asks, and only with the people they name.
-3. Commit the project source (pages, `film.js`, `plan.json`, `LOOK.md`, voice files) when it lives in a repository. Never commit `node_modules/` or `out/`.
+3. Commit the project source (pages, `film.js`, `plan.json`, `LOOK.md`, voice files) when it lives in a repository. Never commit `node_modules/` or `out/`. Rebuild once from a clean checkout to prove the committed source reproduces the delivered file.
+4. Write each revision to a new versioned folder (`-v2`, `-v3`) instead of overwriting a delivered file.
 
 ## Alternative: Remotion
 

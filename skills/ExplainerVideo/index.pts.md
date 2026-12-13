@@ -58,3 +58,39 @@ The package also contains `SKILL.md` and the runnable `starter/` project (HTML s
   - The starter stills pass with exit 0.
   - New and old screenshots of all 18 fixtures are byte-identical, so the temporary neutralization does not change the rendered PNGs.
 - **Limitations:** clipping by `clip-path`, masks or `contain: paint` without overflow is still not checked. A page scrolled away from its origin is outside the supported still format.
+
+## 2026-12-13 - Product-UI video series method
+
+**What changed.**
+
+- Added the fifth prompt action, `ToCreateProductUiExplainerVideoSkill` (`PromptAction, ExplainerVideoSkillAction`, version 1.0.0). It points to the new `Prompts/CreateProductUiExplainerVideo.prompt.md`. Its five infinitive phrases cover product-UI videos, mockup-screen demos, consistent series, upgrading an existing video, and documenting the method.
+- **`CreateExplainerVideo.prompt.md`:**
+  - links the new action from Related actions;
+  - in Delivery, requires a rebuild from a clean checkout to prove the committed source;
+  - writes revisions to versioned folders instead of overwriting.
+- **`NarrateExplainerVideo.prompt.md`:** adds step 7, Captions (WebVTT from the narration plan).
+- **`QualityCheckExplainerVideo.prompt.md`:** adds check 9, a full error-fatal decode plus forward and reverse seek consistency.
+- **`SKILL.md`:** lists the new action.
+
+The existing prototype names, signatures and prompt paths are unchanged.
+
+**Why.** Matt asked for the method behind a series of product videos to be shareable with another user. Those videos were built from a reusable library of fictional product screens rather than per-beat stills. Review of that series against this skill found several things the skill did not describe:
+
+- the screen-library approach;
+- continuity across videos;
+- website cuts without a baked-in call to action;
+- captions;
+- every-frame, reverse-seek and negative-control checks;
+- versioned delivery;
+- the need to commit source and prove a rebuild. Two delivered videos had no committed source.
+
+The new prompt states these in general terms, with no internal product or film names.
+
+**How it was authored.** The files were edited directly in the owning source, `buffaly-skills/skills/ExplainerVideo`, which the extension publishing catalog names as this package's source directory. The typed prompt-action authoring tool writes only to the active project, not to this repository. The lazy sidecar was regenerated with `ToGenerateLazySkillSidecar` in an isolated temporary validation project containing `Imports.pts`, `Annotations.pts`, `Core/` and this skill. The skill was deliberately not included eagerly in that project; when it was, the generator reported that the module contributed no prototypes.
+
+**Validation.**
+
+- The sidecar generation succeeded: seven prototypes (the six existing ones plus `ToCreateProductUiExplainerVideoSkill`) and no diagnostics. The generator's current format prefixes each action description with one of its phrases.
+- `scripts/Test-ExtensionPackage.ps1 -PackageName ExplainerVideo` passed.
+- The one-package catalog dry run proposed version 0.1.3.
+- The first edit attempt was lost: a publish attempt was refused because the package path had uncommitted changes, and afterwards the working tree was found reset. The same changes were re-applied and committed before publishing.

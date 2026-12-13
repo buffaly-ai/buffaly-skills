@@ -56,3 +56,16 @@ prototype ToQualityCheckExplainerVideoSkill : PromptAction, ExplainerVideoSkillA
 	PromptPath = @"Skills/ExplainerVideo/Prompts/QualityCheckExplainerVideo.prompt.md";
 	Description = "Release checks for a rendered explainer video: file format, layout warnings, beat-to-still match by PSNR, transition and hold checks from contact sheets, narration timing, loudness and a listening pass, with measured thresholds.";
 }
+[SemanticProgram.InfinitivePhrase("to create a product ui explainer video")]
+[SemanticProgram.InfinitivePhrase("to make a product demo video from mockup screens")]
+[SemanticProgram.InfinitivePhrase("to build a consistent explainer video series")]
+[SemanticProgram.InfinitivePhrase("to upgrade an existing explainer video")]
+[SemanticProgram.InfinitivePhrase("to document a video production methodology")]
+prototype ToCreateProductUiExplainerVideoSkill : PromptAction, ExplainerVideoSkillAction
+{
+	IsPromptAction = true;
+	SkillKind = "prompt";
+	SkillVersion = "1.0.0";
+	PromptPath = @"Skills/ExplainerVideo/Prompts/CreateProductUiExplainerVideo.prompt.md";
+	Description = "Method for explainer videos and video series that show a software product: build a reusable library of fictional product screens, brief each video with approved claims and continuity rules, animate from library states, add captions, run every-frame and reverse-seek checks, save versioned output and committed source with a rebuild proof, and keep a shareable METHODOLOGY.md.";
+}

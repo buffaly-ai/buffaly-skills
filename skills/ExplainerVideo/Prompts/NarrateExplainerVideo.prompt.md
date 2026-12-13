@@ -65,3 +65,7 @@ When timing passes, it delays each line to its start, mixes them, normalises lou
 - Listen to the narrated file, or have the user listen. This is the only reliable check of pronunciation.
 - `ToTranscribeAudioArtifact` can confirm the words, but it returned HTTP 404 in an earlier attempt. If it fails, use `ffmpeg -i out/narrated.mp4 -af silencedetect=n=-35dB:d=0.3 -f null -` to confirm each line starts and stops where the plan says, and ask the user to listen.
 - Commit the voice files with the project so the mix can be rebuilt without regenerating audio.
+
+## 7. Captions
+
+When the video will play on a website or with sound off, build a WebVTT caption file from the same plan: one or two cues per line, timed from each line's start and measured length, with the spoken wording (not the on-screen headline). Deliver and commit it with the video.
