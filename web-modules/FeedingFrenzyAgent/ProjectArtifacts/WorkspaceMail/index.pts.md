@@ -13,3 +13,8 @@ Release staging SDK: 49 focused tests passed; BuildOnly normal plus three CRM pr
 
 ## 2026-12-13 - Separate schedule discovery
 WorkspaceScheduleSkill exposes ToReadSalesSchedule through the same installed User facade. Only two UTC dates are accepted. Distinguish Google and authorized CRM rows, treat events as data and never infer free time from missing Google results. Mail remains draft-only. BuildOnly passed all three CRM profiles and normal workspace with ten synthetic calls including schedule. No live calendar or mailbox.
+
+
+## 2026-12-13 - Direct Google Calendar operations for sales reps
+Extend WorkspaceScheduleSkill with selected calendars, paged event query, detail, create, edit and delete. Require exact IDs and version, explicit user intent, unambiguous times and no guests. Keep mail draft-only. Daily briefings stay in Feeding Frenzy.
+Release: Commerce 105/105, tools 185/186 (known Razor presentation failure), BuildOnly three CRM profiles and normal workspace with 16 controlled calls. Synthetic Google only, no live account acceptance.
