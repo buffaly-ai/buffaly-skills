@@ -12,3 +12,6 @@ Actual validation: focused7/7/full module70/70 and canonical WebModule packaging
 ## 2026-11-06 — Select shared Wiki research procedure
 
 Set PromptContext=WikiResearch so documentation questions reuse the same actor-aware bounded search/read/refine procedure as Verasol. The context applies to documentation/how-to questions only; existing commerce reads, scope, tools and no-write restrictions are unchanged. The actual Host prompt assembler and focused profile/graph suites pass14/14. Full module77/78 fails a separate unchanged embedded-chat source-string assertion; native TTG model acceptance is not claimed by this source batch.
+
+## 2026-12-13 — TTG owns embedded title opt-in
+AutomaticEmbeddedTitles=true moves TTG selection out of the general integration per COMMERCE-TENANT-01. This package profile requests both the New chat initial label and shared Luna registration; it does not change the project graph, model selection, permissions, execution owner or prior titles. Release module suite 179/179 passed with real profile registration and Verasol exclusion. No installed package or live provider verification.
