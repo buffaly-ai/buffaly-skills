@@ -92,3 +92,8 @@
 - Moved ToExecuteProtectedAwsSsmCommand and ToEnsureRemoteSsmTempDirectory intact to Buffaly.ToolExtensions/Skills/Aws/index.pts, preserving phrases, parameters, descriptions and sender calls; their action root now belongs to AwsSkillAction, derived from ProcessSkillAction. All generic Process execution/approval behavior remains core.
 - This is a cross-repository source-only removal/addition; the installed active-root upsert tool cannot express the move. No installed package or lazy cache was edited. The Aws source owns the DLL import so Process no longer requires it at compile/startup.
 - Validation: 145 passed/two skipped focused regressions including both real ProtoScript adapters against local CLI, exact-request approval, guidance, denial/cancel/no-send; 34/34 closure checks. No real AWS commands or deployment.
+
+## 2026-12-13 - RI-1.0 on-demand remote interaction
+
+- ToRunGitHubAuthLoginWithVisibleOutput now starts a real console instead of a focused output-only tool. ToOpenOperatorConsole selects a fixed profile. Process module compiled in a CoreLite fixture with the actual CoreAction declaration.
+- 36 process tests passed, then both terminal cases passed after adding rebind coverage. Staging acceptance pending.

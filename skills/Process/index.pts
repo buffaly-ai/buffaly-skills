@@ -279,34 +279,23 @@ commandLabel - optional display label for the visible console stream. Streams st
 [SemanticProgram.InfinitivePhrase("to run GitHub auth login with the tool window opened for the login code")]
 prototype ToRunGitHubAuthLoginWithVisibleOutput : ProcessSkillAction
 {
-	Description = @"Runs gh auth login with the tool window explicitly opened so the user can see the browser/device login instructions immediately.
-timeoutSeconds - maximum runtime in seconds (defaults to 180 when <= 0). Uses an isolated GH_CONFIG_DIR when ghConfigDirectory is provided; otherwise uses the current GitHub CLI config.";
-
+	Description = @"Open a private interactive GitHub.com HTTPS login. Approve on GitHub only. timeoutSeconds defaults to 180, maximum 1800. Empty ghConfigDirectory preserves the current configuration.";
 	function Execute(int timeoutSeconds, string ghConfigDirectory) : string
 	{
-		if (timeoutSeconds <= 0)
-		{
-			timeoutSeconds = 180;
-		}
-
-		string script = "gh auth login";
-		if (!StringUtil.IsEmpty(ghConfigDirectory))
-		{
-			script = "$env:GH_CONFIG_DIR = '" + ghConfigDirectory.Replace("'", "''") + "'\n" + script;
-		}
-
-		ProcessToolDisplayOptions displayOptions = new ProcessToolDisplayOptions
-		{
-			CommandLabel = "gh auth login",
-			ForceOpenToolWindow = true,
-			DisplayMode = "focused-popup",
-			DisplayTitle = "GitHub authentication",
-			DisplayMessage = "Watch this output for the GitHub login code."
-		};
-
-		return SystemOperations.RunPowerShellStreamingToRuntimeUi(script, "", timeoutSeconds, _opsAgent, displayOptions);
+		return SystemOperations.RunOperatorConsole(_opsAgent, "GitHub", ghConfigDirectory, timeoutSeconds);
 	}
 }
+
+[SemanticProgram.InfinitivePhrase("to open an interactive command profile")]
+prototype ToOpenOperatorConsole : ProcessSkillAction
+{
+	Description = @"Open an approved installed interactive program by profile name for direct operator input. No shell arguments or credentials. timeoutSeconds 1–1800.";
+	function Execute(string profile, int timeoutSeconds) : string
+	{
+		return SystemOperations.RunOperatorConsole(_opsAgent, profile, "", timeoutSeconds);
+	}
+}
+
 [SemanticProgram.InfinitivePhrase("to run a live tool input round trip test")]
 prototype ToRunLiveToolInputRoundTripTest : ProcessSkillAction
 {
