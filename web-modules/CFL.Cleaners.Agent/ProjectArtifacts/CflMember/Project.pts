@@ -13,9 +13,9 @@ prototype ToRunAction : CflRead
 }
 prototype CflSetup
 {
-	function Bind(string Site, string UserKey, string Session, string Grant, string Proof) : string
+	function Bind(string Site, string UserKey, string Session, string SealedGrant) : string
 	{
-		return MemberTools.Bind(Site, UserKey, Session, Grant, Proof);
+		return MemberTools.Bind(Site, UserKey, Session, SealedGrant);
 	}
 }
 [SemanticProgram.InfinitivePhrase("to read my plan")]
