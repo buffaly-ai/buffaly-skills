@@ -25,6 +25,16 @@ export function mountRemote(host, state) {
 	const life = new AbortController();
 	const on = (node, type, fn) => node.addEventListener(type, fn, { signal: life.signal });
 	host.innerHTML = `<div class="bf-remote"><div class="ops-v2-focused-tool-input-actions"><span role="status"></span><time></time></div><div class="bf-remote-display"></div></div>`;
+	// The generated shell excludes selectors used only by optional modules.
+	const layout = document.createElement("style");
+	layout.textContent = `
+	.bf-remote { display:grid; grid-template-rows:auto minmax(0,1fr); height:min(72dvh,920px); min-height:240px; }
+	.bf-remote .ops-v2-focused-tool-input-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+	.bf-remote [hidden] { display:none; }
+	.bf-remote-display { overflow:auto; min-width:0; }
+	.bf-remote-display img { display:block; max-width:100%; max-height:100%; margin:auto; }
+	.bf-remote-display .xterm { width:max-content; }`;
+	host.append(layout);
 	const bar = host.firstChild.firstChild, status = bar.firstChild, time = bar.lastChild, area = bar.nextSibling;
 	const button = (label, fn) => {
 		const b = document.createElement("button");
