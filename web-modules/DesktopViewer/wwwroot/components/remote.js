@@ -36,11 +36,15 @@ export function mountRemote(host, state) {
 	.bf-remote-display .xterm { width:max-content; }`;
 	host.append(layout);
 	const bar = host.firstChild.firstChild, status = bar.firstChild, time = bar.lastChild, area = bar.nextSibling;
-	const button = (label, fn) => {
+	const button = (label, icon, fn) => {
 		const b = document.createElement("button");
 		b.type = "button";
 		b.className = "ops-v2-focused-tool-input-minimize";
 		b.textContent = label;
+		const glyph = document.createElement("i");
+		glyph.className = `fas fa-${icon}`;
+		glyph.setAttribute("aria-hidden","true");
+		b.prepend(glyph, " ");
 		b.hidden = true;
 		on(b,"click",fn);
 		bar.append(b);
@@ -49,13 +53,18 @@ export function mountRemote(host, state) {
 	let socket, timer, watchdog, sequence, busy, controlling, terminal, picture, ended = false, generation = 0;
 	const pending = [];
 	let ending = false;
-	const activate = button(consoleMode ? "Start" : "Take control", () => send(consoleMode ? "Start" : "Take"));
-	const release = button("Release control", () => { reset(); send("Release"); });
-	const keyboard = button("Keyboard", () => (terminal || field).focus());
-	const finish = button(state.Mode === "Watch" ? "Stop watching" : "Hand back", () => { reset(); send("Finish"); });
-	const cancel = button("Cancel command", () => { reset(); send("Cancel"); });
-	const retry = button("Reconnect", connect);
-	const close = button("Close", () => host.dispatchEvent(new CustomEvent("buffaly-remote-close", { bubbles:true })));
+	const activate = button(consoleMode ? "Start" : "Take control", consoleMode ? "play" : "mouse-pointer", () => send(consoleMode ? "Start" : "Take"));
+	const release = button("Release control", "hand-paper", () => { reset(); send("Release"); });
+	const keyboard = button("Keyboard", "keyboard", () => (terminal || field).focus());
+	const finish = button(state.Mode === "Watch" ? "Stop watching" : "Hand back", "check", () => { reset(); send("Finish"); });
+	const cancel = button("Cancel command", "times", () => { reset(); send("Cancel"); });
+	const retry = button("Reconnect", "sync-alt", connect);
+	const close = button("Close", "times", () => host.dispatchEvent(new CustomEvent("buffaly-remote-close", { bubbles:true })));
+	function primary(command) {
+		for (const b of bar.querySelectorAll("button"))
+			b.className = "ops-v2-focused-tool-input-minimize" + (b === command ? " ops-v2-focused-tool-input-done" : "");
+	}
+	let frameDue = Infinity;
 	if (state.GitHub) {
 		const link = document.createElement("a");
 		link.href = "https://github.com/login/device";
@@ -93,6 +102,7 @@ export function mountRemote(host, state) {
 		status.textContent = label;
 		retry.hidden = ended || Date.now() >= state.Deadline;
 		close.hidden = !ended && !retry.hidden;
+		primary(retry.hidden ? close : retry);
 	}
 	function send(Action,Text = "",X = 0,Y = 0) {
 		if (ended || socket?.readyState !== WebSocket.OPEN) return;
@@ -115,6 +125,7 @@ export function mountRemote(host, state) {
 		const epoch = generation;
 		busy = ending = false;
 		sequence = 0;
+		frameDue = Infinity;
 		status.textContent = "Connecting…";
 		try {
 			if (consoleMode) {
@@ -157,6 +168,8 @@ export function mountRemote(host, state) {
 					if (status.textContent !== reply.Status) status.textContent = reply.Status;
 					const was = controlling;
 					controlling = ["Controlling","Running"].includes(reply.Status);
+					// Only a captured image moves the deadline. Input acknowledgements cannot defer it.
+					if (!consoleMode && reply.Data) frameDue = performance.now() + Math.min(140,state.Interval);
 					if (!controlling && !["Watching","Ready"].includes(reply.Status)) return lost(reply.Status);
 					if (was && !controlling && !pending.some(a => a[0] === "Finish" || a[0] === "Cancel")) reset();
 					activate.hidden = controlling;
@@ -166,9 +179,15 @@ export function mountRemote(host, state) {
 					else area.inert = false;
 					finish.hidden = consoleMode;
 					cancel.hidden = !consoleMode;
+					primary(!controlling ? activate : consoleMode ? keyboard : release);
 					if (!was && controlling) (terminal || field).focus();
-					if (pending.length) send(...pending.shift());
-					else { ending = false; timer = setTimeout(() => send(consoleMode ? "Read" : "Frame"), consoleMode && reply.Data ? 0 : controlling ? Math.min(140,state.Interval) : Math.max(500,state.Interval)); }
+					if (!consoleMode && controlling && !ending && performance.now() >= frameDue) send("Frame");
+					else if (pending.length) send(...pending.shift());
+					else {
+						ending = false;
+						const delay = !controlling ? Math.max(500,state.Interval) : consoleMode ? (reply.Data ? 0 : Math.min(140,state.Interval)) : Math.max(0,frameDue-performance.now());
+						timer = setTimeout(() => send(consoleMode ? "Read" : "Frame"), delay);
+					}
 				} catch { if (generation === epoch) lost("Display interrupted"); }
 			};
 		} catch { if (generation === epoch) lost("Unable to open the display"); }

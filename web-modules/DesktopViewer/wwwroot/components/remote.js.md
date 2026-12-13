@@ -7,3 +7,7 @@
 ## 2026-12-13 — Preserve remote panel height in Next
 
 Staging Chrome measured a zero-height empty display because the shell generator excludes optional module selectors. mountRemote now supplies its shared console and window layout when mounted. Node remote-surface and shell CSS checks passed. Authenticated input remains untested on staging.
+
+## 2026-12-13 — RI review: frame fairness and commands
+
+Only image replies advance the control refresh deadline. A due frame runs before the next queued input without replay or relaxing the relay. Buttons reuse the focused Done treatment and Font Awesome icons. Sustained Node input and runtime console contracts passed, as did 45 relay/coordinate and 7 viewer tests. Chrome source preview with staging styles and simulated replies verified four toolbar states; not a deployed or authenticated test.
