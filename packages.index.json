@@ -24450,7 +24450,7 @@
       "PackageType": "WebModule",
       "Title": "CFL Cleaners Reference Agent",
       "Description": "Buffaly Web Module package for CFL Cleaners Reference Agent.",
-      "Version": "0.1.25",
+      "Version": "0.1.26",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/CFL.Cleaners.Agent",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/CFL.Cleaners.Agent",
@@ -24460,12 +24460,16 @@
       ],
       "Files": [
         {
+          "Path": "Buffaly.Chat.Client.dll",
+          "Sha256": "66ca6a3c9f1a38678c718f2998e9a4fe5ab8ac19a233a6a0c18b89232bce629d"
+        },
+        {
           "Path": "CFL.Cleaners.Agent.dll",
-          "Sha256": "2c9151bf87886fec74439bd6a083d3a2aafba31d6ff014014d9e6a3f27561d53"
+          "Sha256": "4df8f20ab4e7efd9ace071de1f166822ed2d66d762dc9f7850498c6e6cb674b9"
         },
         {
           "Path": "CFL.Cleaners.Contracts.dll",
-          "Sha256": "01e6c5554ae01a6ab900e2f92b0ba9934dd3ecf423a7b554ce38f35ce971a77f"
+          "Sha256": "18fe50359bc3c8514b9d76ccf8e9852b14fac1f126c5f9c2b773e2b9dceb88b5"
         },
         {
           "Path": "ProjectArtifacts/Agents/customer-cfl-cleaners-agent.agent.json",
@@ -24484,6 +24488,38 @@
           "Sha256": "81bcc8171dd799955cf9905dc9635d1dc99cfbac2e556c4c610b89b0d095c6bf"
         },
         {
+          "Path": "ProjectArtifacts/CflMember/Agents/cfl-member.agent.json",
+          "Sha256": "37c3a43e609e57d08544731d171bab371bba77503d535b2b07dd6bfb0a04b11d"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/Agents/cfl-member.agent.json.md",
+          "Sha256": "1e1bb1cbbfa84518c81d93e739109b063dabef5829ff6df48fa992fbd9dc302a"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/Core/SharedOntology.pts",
+          "Sha256": "18888dba4275ea2600dbe5de08dde1cb9843be00a30e5cd24e9054bb1ba9b3e6"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/Project.pts",
+          "Sha256": "03889811c5fa33d97e3a8a8af1cae0a121eaad0bd46819a1878842b147e5d8c2"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/Prompts/Member.prompt.md",
+          "Sha256": "4666ffd70a47cc38c24ab627c1f916203ddb35d35bf62f47b0b34c48126813fc"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/Prompts/Member.prompt.md.md",
+          "Sha256": "1e1bb1cbbfa84518c81d93e739109b063dabef5829ff6df48fa992fbd9dc302a"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/User.Annotations.pts",
+          "Sha256": "d47ba053cb8cefb2e40b87ddd1989858087a3681265656a4c9381455f7a7cb9d"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/User.Imports.pts",
+          "Sha256": "4cd00bd14f85050dc09e148dbf0a7225980741336368b58c03c49db1e3c1db35"
+        },
+        {
           "Path": "ProjectArtifacts/ScrubrzLocal/Project.pts",
           "Sha256": "7e8ef2d853acf5b895a261c625752049df8f0b8e1b232d8e1d9dd4c2160f6c34"
         },
@@ -24493,7 +24529,7 @@
         },
         {
           "Path": "web-module.json",
-          "Sha256": "90a4913b1881adfc205c8e1d8688a09fa6cda075047614c4c3b9b02bb1ff18e8"
+          "Sha256": "a9074891878db336d7db755eea4939e1f9284d5fc37745e3825de2e65aa03e46"
         }
       ],
       "ProjectArtifacts": [
@@ -24511,6 +24547,11 @@
           "ProjectName": "Agents",
           "SourcePath": "ProjectArtifacts/Agents/",
           "InstallAsProject": false
+        },
+        {
+          "ProjectName": "CflMember",
+          "SourcePath": "ProjectArtifacts/CflMember/",
+          "InstallAsProject": true
         }
       ],
       "Dependencies": [],

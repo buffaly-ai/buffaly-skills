@@ -1,0 +1,89 @@
+reference CFL.Cleaners.Agent CflConnector;
+import CflConnector CFL.Cleaners.Agent.MemberTools MemberTools;
+prototype CflRead : OpsAction;
+prototype CflEntity : SemanticEntityBase;
+prototype CflSetup
+{
+	function Bind(string Site, string UserKey, string Session, string Grant, string Proof) : string
+	{
+		return MemberTools.Bind(Site, UserKey, Session, Grant, Proof);
+	}
+}
+[SemanticProgram.InfinitivePhrase("to read my plan")]
+prototype CflAccount : CflRead
+{
+	function Execute() : string
+	{
+		return MemberTools.Account();
+	}
+	Description = "Plan, hourly allowance and invoice access. No usage balance.";
+}
+[SemanticProgram.InfinitivePhrase("to read my business profile")]
+prototype CflBusiness : CflRead
+{
+	function Execute() : string
+	{
+		return MemberTools.Business();
+	}
+	Description = "Saved company contact details and service area.";
+}
+[SemanticProgram.InfinitivePhrase("to find my customers")]
+prototype CflCustomers : CflRead
+{
+	function Execute(string Search, int Skip) : string
+	{
+		return MemberTools.Customers(Search, Skip);
+	}
+	Description = "Search name, email or phone. Requires invoice access. Start Skip at 0, then use returned NextSkipRows. Empty Search lists a page.";
+}
+[SemanticProgram.InfinitivePhrase("to find my invoices")]
+prototype CflInvoices : CflRead
+{
+	function Execute(string Search, int Skip) : string
+	{
+		return MemberTools.Invoices(Search, Skip);
+	}
+	Description = "Exact Paid or Unpaid, or a substring of number, customer or due date. Start Skip at 0, then use returned NextSkipRows. Empty Search lists a page.";
+}
+[SemanticProgram.InfinitivePhrase("to find my quotes")]
+prototype CflQuotes : CflRead
+{
+	function Execute(string Search, int Skip) : string
+	{
+		return MemberTools.Quotes(Search, Skip);
+	}
+	Description = "Recipient, business, link state or update timestamp. Returns private editor links, not prices. Start Skip at 0, then use returned NextSkipRows. Empty Search lists a page.";
+}
+[SemanticProgram.InfinitivePhrase("to get an existing customer quote link")]
+prototype CflQuoteLink : CflRead
+{
+	function Execute(int Quote) : string
+	{
+		return MemberTools.QuoteLink(Quote);
+	}
+	Description = "Only when explicitly asked for a customer link. Use one selected quote from Quotes. Never creates a link.";
+}
+[SemanticProgram.InfinitivePhrase("to find my checklists")]
+prototype CflChecklists : CflRead
+{
+	function Execute(string Search, int Skip) : string
+	{
+		return MemberTools.Checklists(Search, Skip);
+	}
+	Description = "Search saved title or timestamp. Start Skip at 0, then use returned NextSkipRows. Empty Search lists a page.";
+}
+[SemanticProgram.InfinitivePhrase("to find my marketing designs")]
+prototype CflDesigns : CflRead
+{
+	function Execute(string Search, int Skip) : string
+	{
+		return MemberTools.Designs(Search, Skip);
+	}
+	Description = "Search saved title, area or timestamp. Start Skip at 0, then use returned NextSkipRows. Empty Search lists a page.";
+}
+
+include "User.Imports.pts";
+
+include "User.Annotations.pts";
+
+include "Core/SharedOntology.pts";

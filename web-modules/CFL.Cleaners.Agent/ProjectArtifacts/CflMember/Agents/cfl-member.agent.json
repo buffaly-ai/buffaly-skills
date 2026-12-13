@@ -1,0 +1,20 @@
+{
+  "AgentName": "cfl-member",
+  "DisplayName": "CFL AI chat",
+  "ProjectFilePath": "Project.pts",
+  "PromptFile": "Prompts/Member.prompt.md",
+  "PromptContext": "cfl-member",
+  "RootActionPrototypeName": "CflRead",
+  "RootEntityPrototypeName": "CflEntity",
+  "Provider": "openai",
+  "DefaultModelName": "gpt-5.5",
+  "DefaultReasoningLevel": "medium",
+  "UiPage": "conversations",
+  "IsReadOnly": true,
+  "IsHidden": true,
+  "CanChangeModel": false,
+  "CompanionAgents": [],
+  "CompanionAttachment": null,
+  "UserProjectFilePath": "Project.pts",
+  "EnableImmediateProtoScriptCommands": false
+}
