@@ -24450,7 +24450,7 @@
       "PackageType": "WebModule",
       "Title": "CFL Cleaners Reference Agent",
       "Description": "Buffaly Web Module package for CFL Cleaners Reference Agent.",
-      "Version": "0.1.27",
+      "Version": "0.1.28",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/CFL.Cleaners.Agent",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/CFL.Cleaners.Agent",
@@ -24465,11 +24465,11 @@
         },
         {
           "Path": "CFL.Cleaners.Agent.dll",
-          "Sha256": "3311c3180a6d4d9d28451fcea357922345d6929c4bb4724ef64fbe3534a59afa"
+          "Sha256": "54a0065c1e1af0ee45d7d55386c7d87367b2719a1df22e994e4efe8ade5f2cea"
         },
         {
           "Path": "CFL.Cleaners.Contracts.dll",
-          "Sha256": "e5950b0c4e80faacb5507eeff7ce16bd9e96ac3393cf24fde4358d90d74c68d6"
+          "Sha256": "366ab981c35a28dfd74e95683272b23eaca529ec84526db3e6dc9d3d90150451"
         },
         {
           "Path": "ProjectArtifacts/Agents/customer-cfl-cleaners-agent.agent.json",
@@ -24497,11 +24497,15 @@
         },
         {
           "Path": "ProjectArtifacts/CflMember/Project.pts",
-          "Sha256": "03889811c5fa33d97e3a8a8af1cae0a121eaad0bd46819a1878842b147e5d8c2"
+          "Sha256": "0992d06e3f091d3bc9652100e52b3e28783ae35ece4d0a6818aa1863be0f33c6"
         },
         {
           "Path": "ProjectArtifacts/CflMember/Prompts/Member.prompt.md",
           "Sha256": "4666ffd70a47cc38c24ab627c1f916203ddb35d35bf62f47b0b34c48126813fc"
+        },
+        {
+          "Path": "ProjectArtifacts/CflMember/Prompts/ToolUse.RunAction.md",
+          "Sha256": "3cf9ff12e35c58d52e92cba6301c9b44b0764fa4531264b05da6915014baa8b6"
         },
         {
           "Path": "ProjectArtifacts/CflMember/User.Annotations.pts",

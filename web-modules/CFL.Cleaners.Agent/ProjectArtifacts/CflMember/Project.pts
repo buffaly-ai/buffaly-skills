@@ -2,6 +2,15 @@ reference CFL.Cleaners.Agent CflConnector;
 import CflConnector CFL.Cleaners.Agent.MemberTools MemberTools;
 prototype CflRead : OpsAction;
 prototype CflEntity : SemanticEntityBase;
+[SemanticProgram.InfinitivePhrase("to run a discovered action")]
+prototype ToRunAction : CflRead
+{
+	function Execute(string prototypeName, JsonObject args) : string
+	{
+		return UserDiscovery.RunAction(prototypeName, args);
+	}
+	Description = "Run a CFL read action by exact prototypeName with an object args. Prefer the eight directly registered member reads.";
+}
 prototype CflSetup
 {
 	function Bind(string Site, string UserKey, string Session, string Grant, string Proof) : string
