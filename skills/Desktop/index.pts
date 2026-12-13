@@ -391,11 +391,7 @@ chord - key chord like ctrl+shift+s, win+r, or enter.";
 [SemanticProgram.InfinitivePhrase("to test browser control of a desktop application window")]
 prototype ToOpenExperimentalBlockingDesktopWindowControl : DesktopSkillAction
 {
-	Description = @"Experimental blocking desktop-window handoff. Opens an interactive browser surface, streams one matched foreground application window, and sends browser mouse/keyboard input back to that desktop window. This is not a detached or persistent stream: the tool call blocks until the user clicks Done/Cancel/Close or the timeout expires. The current implementation repeatedly restores/foregrounds the target window while active, so use only for controlled manual validation.
-processName - process name such as notepad.
-windowTitleContains - optional title substring.
-frameIntervalMs - desktop stream frame interval.
-timeoutSeconds - maximum seconds to wait for the browser to close the control.";
+	Description = @"Pause for the operator to take control of one unique visible processName and windowTitleContains match. Use for manual browser sign-in. Never ask for credentials in chat. Hand back ends control; verify the destination separately. frameIntervalMs 100–5000; timeoutSeconds up to 1800.";
 
 	function Execute(string processName, string windowTitleContains, int frameIntervalMs, int timeoutSeconds) : string
 	{
@@ -410,7 +406,7 @@ timeoutSeconds - maximum seconds to wait for the browser to close the control.";
 
 prototype ToOpenDesktopWindowControl : DesktopSkillAction
 {
-	Description = @"Compatibility alias for ToOpenExperimentalBlockingDesktopWindowControl. Prefer the experimental blocking name because this tool is not a persistent stream and may repeatedly foreground the matched desktop window while the browser control is open.";
+	Description = @"Pause for the operator to take control of one unique visible processName and windowTitleContains match. Use for manual browser sign-in. Never ask for credentials in chat. Hand back ends control; verify the destination separately. frameIntervalMs 100–5000; timeoutSeconds up to 1800.";
 
 	function Execute(string processName, string windowTitleContains, int frameIntervalMs, int timeoutSeconds) : string
 	{
@@ -439,7 +435,7 @@ prototype ToListVisibleDesktopWindows : DesktopSkillAction
 [SemanticProgram.InfinitivePhrase("to watch a selected application window")]
 prototype ToViewDesktopWindowInteractiveSite : DesktopSkillAction
 {
-	Description = @"Launch the registered Desktop Viewer component for one exact visible window selected from ToListVisibleDesktopWindows.
+	Description = @"Watch without waiting. For sign-in use ToOpenDesktopWindowControl. Launch Desktop Viewer for one exact visible window selected from ToListVisibleDesktopWindows.
 processName - exact ProcessName from the inventory.
 windowTitle - exact WindowTitle from the inventory.
 frameIntervalMs - frame interval from 100 through 5000 milliseconds.
@@ -447,9 +443,7 @@ timeoutSeconds - maximum interactive-site lifetime; the general Done/Close mecha
 
 	function Execute(string processName, string windowTitle, int frameIntervalMs, int timeoutSeconds) : string
 	{
-		WebModuleComponentLaunchRequestContract request = DesktopViewerInteractiveSiteConfiguration.BuildWindowLaunchRequest(processName, windowTitle, frameIntervalMs, timeoutSeconds, _opsAgent.GetCurrentToolMessageKeyOrEmpty(), _opsAgent.GetCurrentToolInvocationIdOrEmpty());
-		InteractiveSiteLaunchResultContract result = _opsAgent.LaunchWebModuleComponent(request);
-		return "Desktop Viewer interactive site exited with status: " + result.Status + "; value: " + result.Value;
+		return DesktopAutomation.WatchWindow(_opsAgent, processName, windowTitle, frameIntervalMs, timeoutSeconds);
 	}
 }
 
