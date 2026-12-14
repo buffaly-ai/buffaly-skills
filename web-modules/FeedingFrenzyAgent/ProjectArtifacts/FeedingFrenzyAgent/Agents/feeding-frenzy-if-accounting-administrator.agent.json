@@ -6,6 +6,10 @@
   ],
   "ProjectFilePath": "IFAccountingAdministrator.pts",
   "UserProjectFilePath": "User.IFAccountingAdministrator.pts",
+  "UserCompanionAgents": [
+    { "AgentName": "recall-companion", "EnabledByDefault": true },
+    { "AgentName": "online-session-memory-critic", "EnabledByDefault": false }
+  ],
   "PromptFile": "Prompts/IFAccountingAdministrator.prompt.md",
   "PromptContext": "IntelligenceFactoryAccountingSkill",
   "RootActionPrototypeName": "FeedingFrenzyJsonWsSkillAction",

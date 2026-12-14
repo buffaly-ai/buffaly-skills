@@ -7,6 +7,10 @@
   ],
   "ProjectFilePath": "Administrator.pts",
   "UserProjectFilePath": "User.Administrator.pts",
+  "UserCompanionAgents": [
+    { "AgentName": "recall-companion", "EnabledByDefault": true },
+    { "AgentName": "online-session-memory-critic", "EnabledByDefault": false }
+  ],
   "PromptFile": "Prompts/FeedingFrenzyAgent.prompt.md",
   "PromptContext": "feeding-frenzy-agent",
   "RootActionPrototypeName": "FeedingFrenzyJsonWsSkillAction",

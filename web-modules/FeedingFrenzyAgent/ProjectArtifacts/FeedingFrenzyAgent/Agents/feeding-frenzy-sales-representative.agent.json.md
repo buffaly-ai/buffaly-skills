@@ -21,3 +21,12 @@ Changed only DefaultModelName from gpt-5.5 to gpt-6-astra, preserving medium rea
 - **Validation actually performed:** profile tests in `FeedingFrenzyUserEnvironmentTests` (92/92 run): only the two role profiles declare a User entry, and the prompt path is under `Prompts/` and ends `.md`.
 - **Limitation:** proven live only by the staging launch.
 
+## 2026-12-14 - Restricted User companions (history correction for 2f9ef7d6)
+
+`UserCompanionAgents` enables `recall-companion` by default and requires explicit opt-in for `online-session-memory-critic`. Buffaly resolves both restricted children from OpsAgent. The sales representative stays on `User.SalesRepresentative.pts` with the same role restrictions and unchanged Root configuration. Session opt-outs still apply. Recall can advise only the originating active turn; Memory can create structured entities only in that same User's verified parent session.
+
+**Verification:** This role received JSON declaration checks, not a sales worker run. The original isolated SQL fixture used an administrator and an ordinary User to verify new and restored bindings, deduplication, Memory opt-in, forged and replayed request rejection, and separate memory save/reloads. The manager's outgoing requests were captured, not delivered to live providers. Publication used the real compiler with a synthetic schema. Separate original runs passed 153 core, 85 sidebar and 99 Recall tests.
+
+**Correction:** Compared the profile with the parent of `2f9ef7d6`; only `UserCompanionAgents` changed. This documentation update reviewed the recorded results and did not rerun runtime tests or deploy anything.
+
+**2026-12-14 — Runtime dependencies:** The profile alone cannot activate these companions. It requires a compatible Buffaly host with restricted `UserCompanionAgents` support, parent-only returns and `User.MemoryCritic.pts` (core `78383fc01`), plus the matching Recall package with `Skills/Recall/User.Companion.pts` (`c57be439`). These references identify the sources tested together, not an installed release.
