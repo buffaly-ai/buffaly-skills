@@ -1,5 +1,7 @@
 # Use Browser Skill
 
+For interactive sign-in or manual consent, follow `ToAuthenticateInteractivelySkill` before initiating the request. Never choose a window just because its title mentions login.
+
 Use this prompt skill when the user asks to use, control, inspect, or automate a web browser.
 
 ## Browser capability stack

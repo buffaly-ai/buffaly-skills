@@ -23,3 +23,14 @@ prototype UsePlaywrightBrowserSkill : PromptAction, PlaywrightBrowserSkillAction
 	PromptPath = @"Skills/BrowserSession/Prompts/UseBrowserSkill.prompt.md";
 	Description = @"Prompt/routing skill for explicit Playwright browser automation. Do not use for unqualified browser requests.";
 }
+
+[SemanticProgram.InfinitivePhrase("to authenticate interactively")]
+[SemanticProgram.InfinitivePhrase("to hand off a browser sign-in")]
+prototype ToAuthenticateInteractivelySkill : PromptAction, BrowserSessionSkillAction
+{
+	IsPromptAction = true;
+	SkillKind = "prompt";
+	SkillVersion = "1.0.0";
+	PromptPath = @"Skills/BrowserSession/Prompts/AuthenticateInteractively.prompt.md";
+	Description = "Use for manual sign-in on the VM. Identify the official page before control, follow related windows and verify the originating application after handback.";
+}

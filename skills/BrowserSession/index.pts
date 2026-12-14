@@ -2,6 +2,8 @@ reference Buffaly.Agent.Tools.Browser Buffaly.Agent.Tools.Browser;
 import Buffaly.Agent.Tools.Browser Buffaly.Agent.Tools.Browser.BrowserTools BrowserTools;
 import Buffaly.Agent.Tools.Browser Buffaly.Agent.Tools.Browser.BrowserSessionTools BrowserSessionTools;
 
+import Buffaly.Agent.Tools.Browser Buffaly.Agent.Tools.Browser.BrowserInteraction BrowserInteraction;
+
 prototype BrowserSessionSkillAction : OpsAction
 {
 	Description = @"Base action type for the canonical default Browser Skill deterministic browser tools. Discover and load browser actions when needed; not a default coding-context tool root.";
@@ -313,4 +315,34 @@ prototype ToFillBrowserPasswordWithSecret : BrowserSessionSkillAction
 function MaterializeBrowserSecretValue(StringRef value) : string
 {
 	return value;
+}
+
+[SemanticProgram.InfinitivePhrase("to capture a browser window snapshot")]
+prototype ToCaptureBrowserWindowSnapshot : BrowserSessionSkillAction
+{
+	Description = "Root only. Before interactive authentication, snapshot an already running managed browser. Empty browserKey selects the configured default. Returns a session-only ticket valid five minutes.";
+	function Execute(string browserKey) : string
+	{
+		return BrowserInteraction.Capture(_opsAgent, browserKey);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to find related browser windows")]
+prototype ToFindRelatedBrowserWindows : BrowserSessionSkillAction
+{
+	Description = "Count newly opened pages at one exact HTTPS origin after the snapshot. No paths, titles or query strings.";
+	function Execute(string ticket, string origin) : string
+	{
+		return BrowserInteraction.Find(_opsAgent, ticket, origin);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to open a browser interaction")]
+prototype ToOpenBrowserInteraction : BrowserSessionSkillAction
+{
+	Description = "Give the operator live control of a unique new page at the expected origin in Desktop Viewer. Supply the snapshot ticket, exact HTTPS origin, comma-separated additional trusted HTTPS origins without spaces or empty string, and timeoutSeconds 1-1800. Wait for handback. Verify the originating app separately.";
+	function Execute(string ticket, string origin, string relatedOrigins, int timeoutSeconds) : string
+	{
+		return BrowserInteraction.Open(_opsAgent, ticket, origin, relatedOrigins, timeoutSeconds);
+	}
 }

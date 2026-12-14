@@ -7,16 +7,20 @@
     "BrowserSkill": "Skills/BrowserSession/index.pts",
     "PlaywrightBrowserSkill": "Skills/BrowserSession/index.pts",
     "PlaywrightBrowserSkillAction": "Skills/BrowserSession/index.pts",
+    "ToAuthenticateInteractivelySkill": "Skills/BrowserSession/index.pts",
     "ToCaptureBrowserScreenshot": "Skills/BrowserSession/index.pts",
+    "ToCaptureBrowserWindowSnapshot": "Skills/BrowserSession/index.pts",
     "ToClickBrowserSelector": "Skills/BrowserSession/index.pts",
     "ToCloseBrowserSession": "Skills/BrowserSession/index.pts",
     "ToFillBrowserPasswordWithSecret": "Skills/BrowserSession/index.pts",
     "ToFillBrowserSelectorWithSecret": "Skills/BrowserSession/index.pts",
+    "ToFindRelatedBrowserWindows": "Skills/BrowserSession/index.pts",
     "ToGetBrowserConsoleEvents": "Skills/BrowserSession/index.pts",
     "ToGetBrowserSelectorAttribute": "Skills/BrowserSession/index.pts",
     "ToGetBrowserSelectorText": "Skills/BrowserSession/index.pts",
     "ToInsertFocusedBrowserText": "Skills/BrowserSession/index.pts",
     "ToListBrowserSessions": "Skills/BrowserSession/index.pts",
+    "ToOpenBrowserInteraction": "Skills/BrowserSession/index.pts",
     "ToOpenBrowserSession": "Skills/BrowserSession/index.pts",
     "ToOpenBrowserUrl": "Skills/BrowserSession/index.pts",
     "ToOpenManagedCdpBrowserSession": "Skills/BrowserSession/index.pts",
@@ -125,6 +129,15 @@
       "to fill a browser password field with a secret",
       "to type a secret into a browser password input"
     ],
+    "ToCaptureBrowserWindowSnapshot": [
+      "to capture a browser window snapshot"
+    ],
+    "ToFindRelatedBrowserWindows": [
+      "to find related browser windows"
+    ],
+    "ToOpenBrowserInteraction": [
+      "to open a browser interaction"
+    ],
     "UseBrowserSkill": [
       "to automate a web page",
       "to control the browser",
@@ -136,19 +149,27 @@
       "to use Playwright",
       "to use Playwright browser automation",
       "to use an isolated Playwright browser"
+    ],
+    "ToAuthenticateInteractivelySkill": [
+      "to authenticate interactively",
+      "to hand off a browser sign-in"
     ]
   },
   "ActionSignatures": {
+    "ToAuthenticateInteractivelySkill": "ToAuthenticateInteractivelySkill.Execute() : String",
     "ToCaptureBrowserScreenshot": "ToCaptureBrowserScreenshot.Execute(subAgentId: String, relativePath: String) : Prototype",
+    "ToCaptureBrowserWindowSnapshot": "ToCaptureBrowserWindowSnapshot.Execute(browserKey: String) : String",
     "ToClickBrowserSelector": "ToClickBrowserSelector.Execute(subAgentId: String, selector: String, timeoutMs: Int32) : String",
     "ToCloseBrowserSession": "ToCloseBrowserSession.Execute(subAgentId: String) : String",
     "ToFillBrowserPasswordWithSecret": "ToFillBrowserPasswordWithSecret.Execute(subAgentId: String, secretValue: StringReference, selector: String, timeoutMs: Int32) : String",
     "ToFillBrowserSelectorWithSecret": "ToFillBrowserSelectorWithSecret.Execute(subAgentId: String, selector: String, secretValue: StringReference, timeoutMs: Int32) : String",
+    "ToFindRelatedBrowserWindows": "ToFindRelatedBrowserWindows.Execute(ticket: String, origin: String) : String",
     "ToGetBrowserConsoleEvents": "ToGetBrowserConsoleEvents.Execute(subAgentId: String, maxCount: Int32, clearAfterRead: Boolean) : String",
     "ToGetBrowserSelectorAttribute": "ToGetBrowserSelectorAttribute.Execute(subAgentId: String, selector: String, attributeName: String, timeoutMs: Int32) : String",
     "ToGetBrowserSelectorText": "ToGetBrowserSelectorText.Execute(subAgentId: String, selector: String, timeoutMs: Int32) : String",
     "ToInsertFocusedBrowserText": "ToInsertFocusedBrowserText.Execute(subAgentId: String, expectedFocusedSelector: String, text: String) : String",
     "ToListBrowserSessions": "ToListBrowserSessions.Execute() : String",
+    "ToOpenBrowserInteraction": "ToOpenBrowserInteraction.Execute(ticket: String, origin: String, relatedOrigins: String, timeoutSeconds: Int32) : String",
     "ToOpenBrowserSession": "ToOpenBrowserSession.Execute(profileName: String) : String",
     "ToOpenBrowserUrl": "ToOpenBrowserUrl.Execute(subAgentId: String, url: String) : String",
     "ToOpenManagedCdpBrowserSession": "ToOpenManagedCdpBrowserSession.Execute(browserKey: String, url: String) : String",
@@ -165,16 +186,20 @@
     "UsePlaywrightBrowserSkill": "UsePlaywrightBrowserSkill.Execute() : String"
   },
   "ActionDescriptions": {
+    "ToAuthenticateInteractivelySkill": "to hand off a browser sign-in\nUse for manual sign-in on the VM. Identify the official page before control, follow related windows and verify the originating application after handback.",
     "ToCaptureBrowserScreenshot": "to take a browser page screenshot\nThin wrapper over BrowserTools.BrowserScreenshotTool(_opsAgent, subAgentId, relativePath).",
+    "ToCaptureBrowserWindowSnapshot": "to capture a browser window snapshot\nRoot only. Before interactive authentication, snapshot an already running managed browser. Empty browserKey selects the configured default. Returns a session-only ticket valid five minutes.",
     "ToClickBrowserSelector": "to click a browser selector\nThin wrapper over BrowserTools.BrowserClickSelectorTool(_opsAgent, subAgentId, selector, timeoutMs).",
     "ToCloseBrowserSession": "to close a browser subagent\nThin wrapper over BrowserTools.BrowserSubAgentCloseTool(_opsAgent, subAgentId).",
     "ToFillBrowserPasswordWithSecret": "to type a secret into a browser password input\nFills a browser password field with a StringRef secret without returning or logging the secret. The ProtoScript wrapper explicitly materializes the StringRef before calling the dedicated C# password helper; the helper still fails closed if an unresolved handle reaches it. selector defaults to input[type=password]. Returns redacted JSON only.",
     "ToFillBrowserSelectorWithSecret": "to type a secret into a browser password field\nFills a browser selector with a StringRef secret without returning or logging the secret. The ProtoScript wrapper explicitly materializes the StringRef before calling the C# string helper; the helper still fails closed if an unresolved handle reaches it. Returns redacted JSON only.",
+    "ToFindRelatedBrowserWindows": "to find related browser windows\nCount newly opened pages at one exact HTTPS origin after the snapshot. No paths, titles or query strings.",
     "ToGetBrowserConsoleEvents": "to read browser console diagnostics\nThin wrapper over BrowserTools.BrowserConsoleEventsTool(_opsAgent, subAgentId, maxCount, clearAfterRead).",
     "ToGetBrowserSelectorAttribute": "to get browser selector attribute\nThin wrapper over BrowserTools.BrowserGetSelectorAttributeTool(_opsAgent, subAgentId, selector, attributeName, timeoutMs).",
     "ToGetBrowserSelectorText": "to get browser selector text\nThin wrapper over BrowserTools.BrowserGetSelectorTextTool(_opsAgent, subAgentId, selector, timeoutMs).",
     "ToInsertFocusedBrowserText": "to insert text into a focused browser editor\nInsert text through trusted browser input into the already-focused editor in this managed browser session. Requires document focus and an active element matching expectedFocusedSelector; does not focus an element or mutate DOM. Use the managed subAgentId, not a legacy CdpBrowser helper session ID. This inserts text, not clipboard paste or guaranteed multi-cell TSV. Focus validation and input dispatch are separate operations.",
     "ToListBrowserSessions": "to list active browser subagents\nThin wrapper over BrowserTools.BrowserSubAgentListTool(_opsAgent). Returns active browser subagents for the current session.",
+    "ToOpenBrowserInteraction": "to open a browser interaction\nGive the operator live control of a unique new page at the expected origin in Desktop Viewer. Supply the snapshot ticket, exact HTTPS origin, comma-separated additional trusted HTTPS origins without spaces or empty string, and timeoutSeconds 1-1800. Wait for handback. Verify the originating app separately.",
     "ToOpenBrowserSession": "to start a browser session\nCanonical generic browser opener backed by C# CDP. For ordinary research and the installation default, pass an empty profileName so the configured managed persistent browser is resolved; do not invent a disposable profile. Returns a selection receipt containing backend, non-secret profile/session identity, created/reused state, and fallback fields. Explicit Playwright/UI testing must use ToOpenPlaywrightBrowserSession instead.",
     "ToOpenBrowserUrl": "to navigate a browser page\nThin wrapper over BrowserTools.BrowserOpenTool(_opsAgent, subAgentId, url).",
     "ToOpenManagedCdpBrowserSession": "to search Bing in the persistent browser\nAuthoritative route for ordinary web research, search-engine access, and registered persistent/default or existing-login browsers. Atomically resolves the configured managed CDP browser, invokes its pre-approved launcher when unavailable, waits for bounded health recovery, and opens an agent-owned tab. An empty browserKey uses Browser Feature DefaultManagedBrowserKey; never guess a key, launcher, profile, executable, or port. Managed failure is terminal and never silently falls back to Playwright. Returns backend/profile/session, created/reused, recovery, launcher, and fallback receipts.",

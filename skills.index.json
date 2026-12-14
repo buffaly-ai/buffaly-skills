@@ -147,7 +147,7 @@
       "SkillName": "BrowserSession",
       "Title": "Browser Session",
       "Description": "Buffaly skill package for Browser Session.",
-      "Version": "0.1.19",
+      "Version": "0.1.20",
       "PackageKind": "OpsAgentProtoScriptSkill",
       "Phrases": [
         "Browser Session",
@@ -157,27 +157,35 @@
       "Files": [
         {
           "Path": "index.pts",
-          "Sha256": "79eb0c29a066c2439f5a63303bfd3f060adfd53426a6b1816ae24c798a97c0ed"
+          "Sha256": "563a7bfb66f08c8501a6ee68c7fd1d046b7c4b176f1d1565d3930526254f28f5"
         },
         {
           "Path": "index.pts.lazy.json",
-          "Sha256": "37ac769cfcfe8cdbadff3178fc05b2870ef4edaa8fb378ba7d35e3522c182244"
+          "Sha256": "ff62cfcbf3de97a1cf340b7e62fddf316403886454f53b43a18fc1c726d35c51"
         },
         {
           "Path": "index.pts.md",
-          "Sha256": "5cd8bc0fb32aa26902c048bcbb8bc8bd925526ffcf7a5b71f108b16dbeafb9ee"
+          "Sha256": "9c5cb356d027d637caf8ddb10e805af13ef8d3e3cbea7f4c2944a0d38620ed67"
         },
         {
           "Path": "PromptActions.pts",
-          "Sha256": "81333004c8885a52f4ebbe147a677a448e4f954c4f381f9036d062531c771f5b"
+          "Sha256": "9a32ea042d149d0b032199ae326c91f4e928a73c9c47b147d163aa3c4fe0db84"
+        },
+        {
+          "Path": "PromptActions.pts.md",
+          "Sha256": "87b4e3c1339b92e859275c591a8d83f64e327cd68c55c57336cdae48450ceff0"
+        },
+        {
+          "Path": "Prompts/AuthenticateInteractively.prompt.md",
+          "Sha256": "62bd5be3faab61438f9ab022b7f188097d2516aabec1f81c37b129859420c2d2"
         },
         {
           "Path": "Prompts/UseBrowserSkill.prompt.md",
-          "Sha256": "36fb46ab4921efe2b4e87fa336154061800579ef3f6c74c608345b6dbb09c5a1"
+          "Sha256": "15038b8d5cc60c467095d08dca58f04f1bf329cd584e55dac4d58ab63b44d291"
         },
         {
           "Path": "Prompts/UseBrowserSkill.prompt.md.md",
-          "Sha256": "a872ebe4992b0124adcb61b2d590b6ae69d0b502357fb8b3eb3608eab0f627a9"
+          "Sha256": "915b3acf0266b3ddfc138c5a0025801299b9fafa33e3f153d929e7e8a9a6408f"
         },
         {
           "Path": "SKILL.md",
