@@ -12,7 +12,8 @@ CREATE OR ALTER PROCEDURE [dbo].[Messages_GetByUserAndAssistantSearch_Sp]
     @MaxRows int = 25,
     @SearchScope nvarchar(20) = N'recent',
     @MaxMessageScanCount int = 0,
-    @SessionKey nvarchar(256) = N''
+    @SessionKey nvarchar(256) = N'',
+    @EnvironmentUserKey nvarchar(64) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -41,6 +42,24 @@ BEGIN
     IF @SearchScope NOT IN (N'this', N'recent', N'deep', N'all')
         THROW 50023, 'SearchScope must be this, recent, deep, or all.', 1;
 
+    -- Scope before ranking both role windows, not after TOP. Root calls omit the parameter.
+    -- As in the sidebar, a hidden ancestor excludes the branch. Do not include detached children.
+    CREATE TABLE #SearchWorkspace (SessionID int NOT NULL PRIMARY KEY);
+    IF @EnvironmentUserKey IS NOT NULL
+    BEGIN
+        IF @EnvironmentUserKey = N'' THROW 50027, 'Workspace identity is required.', 1;
+        ;WITH Visible AS
+        (
+            SELECT SessionID FROM dbo.Sessions
+            WHERE EnvironmentUserKey = @EnvironmentUserKey AND IsArchived = 0 AND SidebarShowInSessionList = 1
+                AND ParentSessionID IS NULL AND SessionKey NOT IN (N'Browser Profiles', N'browser-profiles')
+            UNION ALL
+            SELECT child.SessionID FROM dbo.Sessions child JOIN Visible parent ON child.ParentSessionID = parent.SessionID
+            WHERE child.EnvironmentUserKey = @EnvironmentUserKey AND child.IsArchived = 0 AND child.SidebarShowInSessionList = 1
+        )
+        INSERT #SearchWorkspace SELECT SessionID FROM Visible OPTION (MAXRECURSION 32767);
+    END;
+
     IF @SearchScope = N'this'
     BEGIN
         IF @SessionKey IS NULL OR LTRIM(RTRIM(@SessionKey)) = N''
@@ -54,6 +73,7 @@ BEGIN
         INNER JOIN dbo.Sessions s WITH (NOLOCK)
             ON s.SessionID = m.SessionID
         WHERE s.SessionKey = @SessionKey
+            AND (@EnvironmentUserKey IS NULL OR m.SessionID IN (SELECT SessionID FROM #SearchWorkspace))
             AND (
                 (@RoleFilter = N'both' AND m.Role IN (N'user', N'assistant'))
                 OR (@RoleFilter = N'user' AND m.Role = N'user')
@@ -99,8 +119,8 @@ BEGIN
         FROM dbo.Messages m WITH (NOLOCK)
         INNER JOIN dbo.Sessions s WITH (NOLOCK)
             ON s.SessionID = m.SessionID
-        WHERE
-            (
+        WHERE (@EnvironmentUserKey IS NULL OR m.SessionID IN (SELECT SessionID FROM #SearchWorkspace))
+            AND (
                 (@RoleFilter = N'both' AND m.Role IN (N'user', N'assistant'))
                 OR (@RoleFilter = N'user' AND m.Role = N'user')
                 OR (@RoleFilter = N'assistant' AND m.Role = N'assistant')
@@ -114,7 +134,8 @@ BEGIN
             AND CHARINDEX(N'[label: Level 2]', LTRIM(m.Content)) <> 1
             AND CHARINDEX(N'[timeline-label: Level 2]', LTRIM(m.Content)) <> 1
         ORDER BY
-            m.MessageID DESC;
+            m.MessageID DESC
+        OPTION (RECOMPILE);
 
         RETURN;
     END;
@@ -128,6 +149,7 @@ BEGIN
             FROM dbo.Messages m WITH (NOLOCK, INDEX(IX_Messages_Role_MessageID_Desc))
             WHERE
                 m.Role = N'user'
+                AND (@EnvironmentUserKey IS NULL OR m.SessionID IN (SELECT SessionID FROM #SearchWorkspace))
             ORDER BY
                 m.MessageID DESC
         ),
@@ -138,6 +160,7 @@ BEGIN
             FROM dbo.Messages m WITH (NOLOCK, INDEX(IX_Messages_Role_MessageID_Desc))
             WHERE
                 m.Role = N'assistant'
+                AND (@EnvironmentUserKey IS NULL OR m.SessionID IN (SELECT SessionID FROM #SearchWorkspace))
             ORDER BY
                 m.MessageID DESC
         ),
@@ -179,6 +202,7 @@ BEGIN
         FROM dbo.Messages m WITH (NOLOCK, INDEX(IX_Messages_Role_MessageID_Desc))
         WHERE
             m.Role = @RoleFilter
+            AND (@EnvironmentUserKey IS NULL OR m.SessionID IN (SELECT SessionID FROM #SearchWorkspace))
         ORDER BY
             m.MessageID DESC
     )
