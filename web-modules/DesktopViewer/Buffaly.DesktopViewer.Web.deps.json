@@ -12,6 +12,7 @@
           "Buffaly.DesktopAutomation": "1.0.0",
           "BasicUtilities": "1.0.0.0",
           "Buffaly.Common": "1.0.0.0",
+          "RooTrax.Common.DB": "1.0.0.0",
           "WebAppUtilities": "1.0.0.0"
         },
         "runtime": {
@@ -630,6 +631,14 @@
           }
         }
       },
+      "RooTrax.Common.DB/1.0.0.0": {
+        "runtime": {
+          "RooTrax.Common.DB.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
       "WebAppUtilities/1.0.0.0": {
         "runtime": {
           "WebAppUtilities.dll": {
@@ -649,14 +658,6 @@
       "RooTrax.Cache/1.0.0.0": {
         "runtime": {
           "RooTrax.Cache.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
-        }
-      },
-      "RooTrax.Common.DB/1.0.0.0": {
-        "runtime": {
-          "RooTrax.Common.DB.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -1068,6 +1069,11 @@
       "serviceable": false,
       "sha512": ""
     },
+    "RooTrax.Common.DB/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
     "WebAppUtilities/1.0.0.0": {
       "type": "reference",
       "serviceable": false,
@@ -1079,11 +1085,6 @@
       "sha512": ""
     },
     "RooTrax.Cache/1.0.0.0": {
-      "type": "reference",
-      "serviceable": false,
-      "sha512": ""
-    },
-    "RooTrax.Common.DB/1.0.0.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""
