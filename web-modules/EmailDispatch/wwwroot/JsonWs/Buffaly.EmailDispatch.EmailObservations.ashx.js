@@ -224,6 +224,39 @@ class EmailObservationsService {
         );
     }
 
+    GetCombinedInbox(Search, UnreadOnly, PageToken, NumRows, Callback) {
+        return this.GetCombinedInboxObject({ Search:Search,UnreadOnly:UnreadOnly,PageToken:PageToken,NumRows:NumRows }, Callback);
+    }
+
+    GetCombinedInboxObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetCombinedInbox, this.GetCombinedInbox.onValidationError);
+
+        var pageUrl = this.Url + "/get-combined-inbox";
+        return this._invoke(
+            pageUrl,
+            "GetCombinedInbox",
+            { Search: oObject.Search,UnreadOnly: oObject.UnreadOnly,PageToken: oObject.PageToken,NumRows: oObject.NumRows },
+            this.GetCombinedInbox,
+            Callback
+        );
+    }
+
+    async GetCombinedInboxAsync(Search,UnreadOnly,PageToken,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetCombinedInbox,
+            [ Search,UnreadOnly,PageToken,NumRows ]
+        );
+    }
+
+    async GetCombinedInboxObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetCombinedInboxObject,
+            [ oObject ]
+        );
+    }
+
     GetConversation(AccountKey, ThreadId, SkipRows, NumRows, Callback) {
         return this.GetConversationObject({ AccountKey:AccountKey,ThreadId:ThreadId,SkipRows:SkipRows,NumRows:NumRows }, Callback);
     }
@@ -1462,6 +1495,13 @@ var EmailObservationsValidators = {
             AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
             DraftID : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid DraftID"} ,
             DraftVersion : {Validators: [Validators.Text], InvalidMessage: "Invalid DraftVersion"} 
+    },
+
+    GetCombinedInbox : {
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
+            UnreadOnly : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid UnreadOnly"} ,
+            PageToken : {Validators: [Validators.Text], InvalidMessage: "Invalid PageToken"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
     },
 
     GetConversation : {

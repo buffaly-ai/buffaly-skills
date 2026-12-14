@@ -130,6 +130,44 @@
 		},
 		{
 			"Parameters":[{
+					"Name":"Search",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"UnreadOnly",
+					"IsNullable":"false",
+					"Type":"Boolean",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"PageToken",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetCombinedInbox",
+			"UrlName":"",
+			"KebabName":"get-combined-inbox",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"Task`1"
+		},
+		{
+			"Parameters":[{
 					"Name":"AccountKey",
 					"IsNullable":"true",
 					"Type":"String",

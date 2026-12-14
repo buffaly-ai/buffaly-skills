@@ -11,6 +11,8 @@ window.EmailDispatchUi = (() => {
   const row = event.target.closest("tr[data-row-href]");
   if (!row || event.target.closest("a,button,input,select,textarea,label,[contenteditable]")) return;
   if (window.getSelection()?.toString()) return;
+  const external=row.querySelector('a[target="_blank"]');
+  if(external && external.getAttribute("href")===row.dataset.rowHref){external.click();return;}
   location.hash = row.dataset.rowHref;
  });
   const notify = (message, kind = "Success") => { UserMessages._CurrentMessageCount = 0; UserMessages.DisplayNow(message, kind, false); };
@@ -143,7 +145,7 @@ window.EmailDispatchUi = (() => {
   class CursorGrid extends PagedGrid {
    constructor(content,pager,search,load,render,empty) {
     const state={tokens:new Map([[0,""]]),version:0};
-    super(content,pager,search,args=>{const version=state.version;return load({Search:args.Search??"",PageToken:state.tokens.get(args.SkipRows),NumRows:args.NumRows}).then(page=>{if(version===state.version){if(page.NextPageToken)state.tokens.set(args.SkipRows+args.NumRows,page.NextPageToken);else state.tokens.delete(args.SkipRows+args.NumRows);}return {Items:page.Items,HasMore:!!page.NextPageToken};});},render,empty);
+    super(content,pager,search,args=>{const version=state.version;return load({Search:args.Search??"",PageToken:state.tokens.get(args.SkipRows),NumRows:args.NumRows}).then(page=>{if(version===state.version){if(page.NextPageToken)state.tokens.set(args.SkipRows+args.NumRows,page.NextPageToken);else state.tokens.delete(args.SkipRows+args.NumRows);}return {...page,HasMore:!!page.NextPageToken};});},render,empty);
     this.cursorState=state;
    }
     reset(){this.cursorState.version++;this.cursorState.tokens.clear();this.cursorState.tokens.set(0,"");super.reset();}

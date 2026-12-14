@@ -134,8 +134,43 @@
    $("sync-status").textContent=syncName; $("sync-status").className="ed-status ed-status-"+syncKind;
     if(!$("view-evidence").hidden)$("sync-evidence").replaceChildren(...values.map(value=>details(filled(accountRows(value)))));
     syncControls();
-   if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts")location.hash="#accounts";
+   if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"&&!combinedRoute())location.hash="#accounts";
   }
+  function combinedRoute(){return location.hash==="#all-ifmail"&&!window.EmailFF;}
+  // Each reader owns one account for its entire document lifetime, including drafts and reply credentials.
+  function combinedRows(items){
+   return `<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">Participants</th><th>Conversation</th><th class="ed-time-cell">Last active</th></tr></thead><tbody>${items.map(({AccountKey,Email,Conversation:c})=>{
+    const href=escape(EmailDispatchAccounts.threadUrl(AccountKey,c.ConversationID));
+    const subject=escape(c.Subject||"No subject"),people=escape(c.Participants||"No participants"),when=escape(date(c.LatestMessageUtc,true));
+    const unread=c.UnreadCount>0?`<strong>${c.UnreadCount} unread · </strong>`:"";
+    return `<tr data-row-href="${href}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${people}">${people}</span></td>
+     <td><a href="${href}" target="_blank" rel="noopener" title="${subject}">${unread}${subject}<span class="visually-hidden"> (opens in new tab)</span></a>
+     <span class="ed-cell-secondary" title="${escape(Email)}">${escape(Email)}</span><span class="ed-cell-secondary ed-mobile-meta">${when} · ${people}</span>
+     <span class="ed-cell-secondary">${escape(c.Snippet)}</span></td><td class="ed-time-cell" title="${escape(date(c.LatestMessageUtc))}">${when}</td></tr>`;
+   }).join("")}</tbody></table>`;
+  }
+  let combinedSearch="";
+  const combined=new EmailDispatchUi.CursorGrid("combined-list","combined-pager","combined-search",
+   args=>request(EmailObservations,"GetCombinedInbox",{...args,Search:combinedSearch,UnreadOnly:$("combined-unread").checked}),
+   combinedRows,"No conversations match. Change the search or check mail again.");
+  const combinedBusy=combined.busy.bind(combined),combinedComplete=combined.OnComplete;
+  combined.busy=value=>{
+   combinedBusy(value);
+   $("combined-count").textContent=value?"Checking inboxes…":"";
+   $("combined-issues").hidden=true;
+   $("combined-form").inert=value;
+   if(value)$("combined-pager").hidden=true;
+  };
+  combined.OnComplete=()=>{
+   combinedComplete();
+   const {AccountCount,Unavailable,Items}=combined.page,issues=$("combined-issues");
+   $("combined-count").textContent=AccountCount?`${AccountCount-Unavailable.length} of ${AccountCount} inboxes checked`:"";
+   issues.hidden=!Unavailable.length;
+   issues.textContent=Unavailable.length?`Could not check ${Unavailable.join(", ")}. Choose Check mail to retry or reconnect in Accounts.`:"";
+   if(!AccountCount)$("combined-list").replaceChildren(link("Connect an IF.Mail mailbox in Accounts","#accounts"));
+   else if(!Items.length&&Unavailable.length===AccountCount)$("combined-list").replaceChildren();
+  };
+  function checkCombined(){combinedSearch=$("combined-search").value;combined.reset();}
 function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  async function checkGmail() {
   if(syncBusy||!syncAvailable) return;
@@ -563,7 +598,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
       if(window.EmailFF&&!EmailFF.active)return;
       if(window.EmailFF&&!EmailFF.canDispatch&&!location.hash.startsWith("#mail")){location.hash="#mail/Inbox";return;}
       if(!accountsAt)await accounts();
-      if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"){location.hash="#accounts";return;}
+      if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"&&!combinedRoute()){location.hash="#accounts";return;}
       if((!location.hash||location.hash==="#inbox")&&EmailDispatchAccounts.current?.Provider==="IF.Mail"){location.hash="#mail/Inbox";return;}
       if(location.hash==="#mail/Inbox"&&EmailDispatchAccounts.current?.Provider==="Gmail"){location.hash="#inbox";return;}
       if(!EmailMail.canLeave())return;
@@ -572,8 +607,10 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    if(!inboxSelection.running)inboxSelection.clear();
      emailHash=null;conversationThread=null;EmailConversations.cancel();EmailMail.cancel();EmailGmailReply.cancel();++bodyRequest;
   for(const open of document.querySelectorAll("dialog[open]")) open.close();
-  const [name,id,part]=location.hash.slice(1).split("/");
-    if(["mail","mail-thread","mail-message","mail-draft","mail-reply","mail-file"].includes(name)) await EmailMail.route(show);
+   const [name,id,part]=location.hash.slice(1).split("/");
+    $("mailbox-select").closest(".ed-account").hidden=combinedRoute();
+    if(combinedRoute()){show("all-ifmail");checkCombined();}
+    else if(["mail","mail-thread","mail-message","mail-draft","mail-reply","mail-file"].includes(name)) await EmailMail.route(show);
      else if(name==="conversations"){history.replaceState(history.state,"","#inbox");await route();return;}
      else if(["thread","message"].includes(name)) await EmailConversations.route(show,openEmail);
     else if(name==="email"&&id){
@@ -591,7 +628,10 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
       else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.resume(inboxIdle,10000);scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
  }
  function submit(id,control,action,background=false){$(id).addEventListener("submit",event=>{event.preventDefault();run(background?null:$(control),action);});}
- function click(id,action,background=false){$(id).addEventListener("click",()=>run(background?null:$(id),action));}
+  function click(id,action,background=false){$(id).addEventListener("click",()=>run(background?null:$(id),action));}
+  submit("combined-form","combined-form",checkCombined);
+  click("combined-refresh",checkCombined);
+  $("combined-unread").addEventListener("change",checkCombined);
   submit("search-form","search-form",()=>inboxGrid.reset());$("state").addEventListener("change",()=>run(null,async()=>{reviewPreferences.set(reviewFilterKey,$("state").value);await inboxGrid.reset();}));submit("rule-search-form","rule-search-form",()=>rulesGrid.reset());
   $("confirm-form").addEventListener("submit",event=>{
    event.preventDefault();

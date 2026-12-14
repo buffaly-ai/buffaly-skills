@@ -4,6 +4,8 @@ window.EmailDispatchAccounts=(()=>{
  const {$,text,escape,date,syncStatus,request,dialog,confirmation,run,notify,PagedGrid,SingleGridSelection}=EmailDispatchUi;
  const key=window.EmailFF?.key??new URL(location.href).searchParams.get("account")??"";
  const accountDialog=dialog("account-dialog"),disconnectDialog=dialog("disconnect-dialog");
+ const combinedLink=EmailDispatchUi.link("All IF.Mail","#all-ifmail");
+ combinedLink.id="all-ifmail-nav";
  const rebuildConfirm=confirmation("rebuild-history-dialog");
   let values=[],reconnect=null,disconnect=null,saving=false,selected=null;
   const viewingAccounts=()=>location.hash==="#accounts"&&!$("view-accounts").hidden&&!document.hidden;
@@ -42,6 +44,11 @@ window.EmailDispatchAccounts=(()=>{
   $("mailbox-select").addEventListener("focus",()=>awareness.visibility());
   $("mailbox-select").addEventListener("pointerdown",()=>awareness.visibility());
  function mailboxUrl(account){const url=new URL(location.href);url.searchParams.set("account",account.AccountKey);url.hash=account.Provider==="IF.Mail"?"mail/Inbox":"inbox";return url;}
+ function threadUrl(accountKey,conversationID){
+  const url=mailboxUrl({AccountKey:accountKey,Provider:"IF.Mail"});
+  url.hash="mail-thread/"+encodeURIComponent(conversationID);
+  return url.pathname+url.search+url.hash;
+ }
  function openMailbox(account){location.assign(mailboxUrl(account));}
  function fields(){const google=$("account-provider").value==="Gmail";$("account-ifmail").hidden=google;$("account-google").hidden=!google;$("account-email").disabled=google;$("account-password").disabled=google;$("google-account").disabled=!google||!!reconnect;}
  async function open(control,account=null){
@@ -84,11 +91,14 @@ window.EmailDispatchAccounts=(()=>{
   if(changed&&awareness.flight)await awareness.flight;
   const refresh=awareness.refresh(changed);
   // Inbox snapshots need an arrival boundary. Accounts can show the rows before counts arrive.
-  if(location.hash!=="#accounts")await refresh;
+  if(location.hash!=="#accounts"&&location.hash!=="#all-ifmail")await refresh;
   return values;
  }
  function render(){
   const select=$("mailbox-select"),connected=values.filter(a=>a.Connected);
+  if(!window.EmailFF&&connected.some(a=>a.Provider==="IF.Mail")){
+   if(!combinedLink.isConnected)$("mail-nav").after(combinedLink);
+  }else combinedLink.remove();
   if(select.options.length!==connected.length+1||connected.some((a,i)=>select.options[i+1].value!==a.AccountKey)){
    const placeholder=text("option","Choose account");placeholder.value="";placeholder.disabled=true;select.replaceChildren(placeholder);
    for(const account of connected){const option=text("option",account.Email);option.value=account.AccountKey;select.append(option);}
@@ -134,5 +144,5 @@ window.EmailDispatchAccounts=(()=>{
   await request(EmailSyncAccounts,"DisconnectAccount",{AccountKey:disconnect.AccountKey});disconnectDialog.close();await load();document.dispatchEvent(new Event("email-accounts"));
   if(disconnect.AccountKey===key)location.hash="#accounts";notify("Account disconnected. Stored and remote mail were not deleted.");
  });});
-   return {key,load,render,watchInbox,refreshAwareness:()=>awareness.refresh(true),get current(){return values.find(a=>a.AccountKey===key);},get canOpen(){return values.some(a=>a.AccountKey===key&&a.Connected);}};
+  return {key,load,render,watchInbox,threadUrl,refreshAwareness:()=>awareness.refresh(true),get current(){return values.find(a=>a.AccountKey===key);},get canOpen(){return values.some(a=>a.AccountKey===key&&a.Connected);}};
 })();

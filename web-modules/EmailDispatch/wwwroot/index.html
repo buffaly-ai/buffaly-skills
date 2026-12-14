@@ -5,9 +5,9 @@
 <title>Email Dispatch</title>
 <link rel="stylesheet" href="css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="css/email-dispatch.css?v=0.12.1">
 <script src="js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="js/kcs/grid4.js?v=0.2.0"></script>
-<script src="JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.1"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.6.1"></script>
+<script src="JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.2"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.6.1"></script>
   <script defer src="js/IFMail/WorkspaceControls.js?v=shared-mail-v1.2"></script><script defer src="js/IFMail/ComposeControls.js?v=compose-v2"></script><script defer src="js/IFMail/WorkspaceMarkup.js?v=navigation-v1"></script><script defer src="js/IFMail/Workspace.js?v=commands-v3"></script>
-<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.5"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.1"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.5"></script>
+<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.6"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.2"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.6"></script>
 <script defer src="js/email-dispatch-scribe.js?v=1"></script>
 </head>
 <body>
@@ -16,6 +16,16 @@
 <main class="ed-shell" id="main">
 <div id="mail-workspace-host"></div>
 <div id="status" class="ed-message" role="status" aria-live="polite" hidden></div>
+<section id="view-all-ifmail" class="ed-view" aria-labelledby="combined-title" hidden>
+<div class="ed-heading"><h1 id="combined-title" tabindex="-1">All IF.Mail inboxes</h1><span class="ed-meta" id="combined-count" role="status"></span></div>
+<form id="combined-form" class="ed-toolbar">
+<div class="ed-search"><label for="combined-search">Search</label><input id="combined-search" class="form-control" type="search" maxlength="200"><button class="btn btn-primary" type="submit"><i class="fas fa-search" aria-hidden="true"></i>Search</button></div>
+<div class="ed-filter"><input type="checkbox" id="combined-unread"><label for="combined-unread">Unread only</label></div>
+<button type="button" class="btn btn-outline-secondary" id="combined-refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i>Check mail</button>
+</form>
+<div id="combined-issues" class="ed-message" role="status" hidden></div>
+<div id="combined-list" class="ed-grid-host" aria-busy="true"></div><div id="combined-pager" class="ed-pager" aria-label="All IF.Mail pages"></div>
+</section>
 <section id="view-inbox" class="ed-view" aria-labelledby="inbox-title">
 <div class="ed-heading"><div><h1 id="inbox-title" tabindex="-1">Inbox</h1></div><div class="ed-actions"><div id="review-commands" class="ed-actions"></div><div class="ed-sync-tools"><span id="sync-status" class="ed-status ed-status-neutral">Loading mailbox…</span><button id="check-now" class="btn btn-outline-secondary ed-icon-button" type="button" title="Check mail now" aria-label="Check mail now" disabled><i class="fas fa-sync-alt" aria-hidden="true"></i></button></div></div></div>
 <form id="search-form" class="ed-toolbar"><div class="ed-search"><label class="visually-hidden" for="search">Search email</label><input id="search" class="form-control" type="search" placeholder="Search stored sender or subject"><button class="btn btn-primary" type="submit"><i class="fas fa-search" aria-hidden="true"></i>Search</button></div><div class="ed-filter"><label for="state">Show</label><select id="state" class="form-select"><option value="" selected>All email</option><option value="NotIgnored">All except ignored</option><option value="NeedsAttention">Needs my decision</option><option value="Suggested">Ready to confirm</option><option value="Pending">Waiting for the dispatch agent</option><option value="Accepted">Accepted by destination</option><option value="Reviewed">Processed &amp; archived</option></select></div></form>
