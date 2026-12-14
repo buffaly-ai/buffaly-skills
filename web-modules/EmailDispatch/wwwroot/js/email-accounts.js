@@ -6,9 +6,20 @@ window.EmailDispatchAccounts=(()=>{
  const accountDialog=dialog("account-dialog"),disconnectDialog=dialog("disconnect-dialog");
  const rebuildConfirm=confirmation("rebuild-history-dialog");
   let values=[],reconnect=null,disconnect=null,saving=false,selected=null;
-  const awareness=new EmailMailAwareness.AccountController(()=>request(EmailSyncAccounts,"GetMailboxSummaries",{}),renderIndicators);
+  const viewingAccounts=()=>location.hash==="#accounts"&&!$("view-accounts").hidden&&!document.hidden;
+  const awareness=new EmailMailAwareness.AccountController(()=>{
+   // Recheck the current page on the existing summary cadence, only while Accounts is visible.
+   if(viewingAccounts())void grid.refreshQuietly(()=>viewingAccounts()&&!document.querySelector("dialog[open]"));
+   return request(EmailSyncAccounts,"GetMailboxSummaries",{});
+  },renderIndicators);
   function renderIndicators(){
-   for(const option of $("mailbox-select").options){const account=values.find(a=>a.AccountKey===option.value);if(account)option.textContent=awareness.label(account);}
+   // Counts arrive separately from the paged accounts. Only update the count, not the row or selection.
+   const rows=$("accounts").querySelectorAll("[data-unread-key]");
+   if(rows.length){
+    const byKey=new Map(grid.page.Items.map(account=>[account.AccountKey,account]));
+    for(const cell of rows){const account=byKey.get(cell.dataset.unreadKey);if(account)showUnread(cell,account);}
+   }
+   for(const option of $("mailbox-select").options){const account=values.find(a=>a.AccountKey===option.value);if(account){const label=awareness.label(account);if(option.textContent!==label)option.textContent=label;}}
    const count=values.filter(account=>account.Connected&&account.AccountKey!==key&&awareness.hasNew(account.AccountKey)).length;
    const notice=$("account-new-mail"),message=count?`New mail in ${count} other ${count===1?"account":"accounts"}`:"";notice.hidden=count===0;if(notice.textContent!==message)notice.textContent=message;
   }
@@ -17,7 +28,9 @@ window.EmailDispatchAccounts=(()=>{
   function watchInbox(grid,eligible){
    const read=grid.load,complete=grid.OnComplete;
    grid.load=async args=>{const arrival=document.hidden?null:awareness.capture(key);return {...await read(args),Arrival:arrival};};
-   grid.OnComplete=()=>{complete();if(eligible(grid.loadedArgs)&&grid.loadedArgs?.SkipRows===0&&!grid.loadedArgs.Search)awareness.acknowledge(grid.page.Arrival);};
+   const acknowledge=()=>{if(eligible(grid.loadedArgs)&&grid.loadedArgs?.SkipRows===0&&!grid.loadedArgs.Search)awareness.acknowledge(grid.page.Arrival);};
+   grid.OnComplete=()=>{complete();acknowledge();};
+   grid.onUnchanged=acknowledge;
   }
   document.addEventListener("visibilitychange",()=>awareness.visibility());
   window.addEventListener("focus",()=>awareness.visibility());
@@ -42,23 +55,65 @@ window.EmailDispatchAccounts=(()=>{
   fields();accountDialog.open(control);if(account?.Provider==="Gmail")$("account-connect").focus();
  }
   function commands(account){selected=account;$("account-check").hidden=!account?.Connected||!account?.Available;$("account-rebuild-history").hidden=!account?.Connected||!account.Available||account.Provider!=="IF.Mail"||!account.Error;$("account-disconnect").hidden=!account?.Connected;$("account-reconnect").hidden=!account||account.Connected&&account.Available;}
- function connection(account){return account.Connected?account.Available?["Connected","success"]:["Reconnect needed","warning"]:["Disconnected","neutral"];}
- const grid=new PagedGrid("accounts","account-pager","account-search",args=>request(EmailSyncAccounts,"GetAccountPage",args),items=>`<table class="ed-grid Grid"><thead><tr><th>Email</th><th>Provider</th><th>Connection</th><th>Last synchronized</th></tr></thead><tbody>${items.map(account=>{const [label,kind]=connection(account);const url=mailboxUrl(account);return `<tr><td>${account.Connected?`<a href="${escape(url.pathname+url.search+url.hash)}">${escape(account.Email)}</a>`:escape(account.Email)}</td><td>${escape(account.Provider)}</td><td><span class="ed-status ed-status-${kind}">${escape(label)}</span></td><td>${account.LastSuccessUtc?escape(date(account.LastSuccessUtc)):"Not checked yet"}</td></tr>`;}).join("")}</tbody></table>`,"No accounts match. Choose Add account to connect a mailbox.");
+ function showUnread(cell,account){
+  const {count,reason}=account.Connected?awareness.unread(account):{reason:"Disconnected"};
+  const label=reason?(reason==="Checking…"?"…":"—"):count.toLocaleString();
+  if(cell.textContent!==label)cell.textContent=label;
+  cell.classList.toggle("ed-has-unread",count>0);
+  cell.title=reason||`${label} unread Inbox ${count===1?"conversation":"conversations"}`;
+  cell.setAttribute("aria-label",cell.title);
+ }
+ function syncStatus(account){
+  if(!account.Connected)return ["Disconnected","neutral"];
+  if(!account.Available)return ["Reconnect needed","warning"];
+  if(account.Error)return ["Sync failed","danger"];
+  if(account.Phase==="Baseline")return ["Loading history","info"];
+  return account.LastSuccessUtc?["Connected","success"]:["Not yet synced","neutral"];
+ }
+ function accountRow(account){
+  const [label,kind]=syncStatus(account),url=mailboxUrl(account),email=escape(account.Email);
+  const address=account.Connected?`<a href="${escape(url.pathname+url.search+url.hash)}">${email}</a>`:email;
+  const last=account.LastSuccessUtc?`<time title="${escape(date(account.LastSuccessUtc))}">${escape(DateUtil.ToShortDateTime(DateUtil.UTCToLocal(account.LastSuccessUtc)))}</time>`:"Never";
+  return `<tr><td class="ed-account-address">${address}<span class="ed-cell-secondary">${escape(account.Provider)}</span></td>
+   <td class="ed-account-count"><span data-unread-key="${escape(account.AccountKey)}" role="img"></span></td>
+   <td class="ed-account-status"><span class="ed-status ed-status-${kind}">${label}</span></td>
+   <td class="ed-account-time">${last}</td></tr>`;
+ }
+ const grid=new PagedGrid("accounts","account-pager","account-search",args=>request(EmailSyncAccounts,"GetAccountPage",args),items=>`<table class="ed-grid Grid"><thead><tr><th>Account</th><th class="ed-account-count">Unread</th><th class="ed-account-status">Status</th><th class="ed-account-time">Last successful sync</th></tr></thead><tbody>${items.map(accountRow).join("")}</tbody></table>`,"No accounts match. Choose Add account to connect a mailbox.");
  new SingleGridSelection(grid,account=>account.AccountKey,account=>account.Email,commands);
-  async function load(){const prior=JSON.stringify(values.map(a=>[a.AccountKey,a.Connected,a.Available]));values=await request(EmailSyncAccounts,"GetAccounts",{});render();const changed=prior!==JSON.stringify(values.map(a=>[a.AccountKey,a.Connected,a.Available]));if(changed&&awareness.flight)await awareness.flight;await awareness.refresh(changed);return values;}
+ const complete=grid.OnComplete;
+ grid.OnComplete=()=>{complete();renderIndicators();};
+ async function load(){
+  const bindings=()=>JSON.stringify(values.map(a=>[a.AccountKey,a.Connected,a.Available]));
+  const prior=bindings();values=await request(EmailSyncAccounts,"GetAccounts",{});
+  const changed=prior!==bindings();
+  render();
+  if(changed&&awareness.flight)await awareness.flight;
+  const refresh=awareness.refresh(changed);
+  // Inbox snapshots need an arrival boundary. Accounts can show the rows before counts arrive.
+  if(location.hash!=="#accounts")await refresh;
+  return values;
+ }
  function render(){
-  const select=$("mailbox-select");select.replaceChildren();
-  const placeholder=text("option","Choose account");placeholder.value="";placeholder.disabled=true;select.append(placeholder);
-  for(const account of values.filter(a=>a.Connected)){const option=text("option",account.Email);option.value=account.AccountKey;select.append(option);}
-   select.value=values.some(a=>a.AccountKey===key&&a.Connected)?key:"";
-   renderIndicators();
-   grid.Refresh(true);
+  const select=$("mailbox-select"),connected=values.filter(a=>a.Connected);
+  if(select.options.length!==connected.length+1||connected.some((a,i)=>select.options[i+1].value!==a.AccountKey)){
+   const placeholder=text("option","Choose account");placeholder.value="";placeholder.disabled=true;select.replaceChildren(placeholder);
+   for(const account of connected){const option=text("option",account.Email);option.value=account.AccountKey;select.append(option);}
+   select.value=connected.some(a=>a.AccountKey===key)?key:"";
+  }
+  renderIndicators();
+  if(!$("view-accounts").hidden&&location.hash==="#accounts")grid.Refresh(true);
   }
   $("account-search-form").addEventListener("submit",event=>{event.preventDefault();grid.reset();});
-   $("account-check").addEventListener("click",event=>{const account=selected;if(!account)return;run(event.currentTarget,async()=>{await request(EmailSyncAccounts,"Synchronize",{AccountKey:account.AccountKey});await load();document.dispatchEvent(new Event("email-accounts"));notify("Mailbox check completed.");});});
+   async function checkAccount(method,account){
+    try{await request(EmailSyncAccounts,method,{AccountKey:account.AccountKey});}
+    catch(error){if(viewingAccounts())void grid.refreshQuietly(viewingAccounts);throw error;}
+    await load();document.dispatchEvent(new Event("email-accounts"));
+   }
+   $("account-check").addEventListener("click",event=>{const account=selected;if(!account)return;run(event.currentTarget,async()=>{await checkAccount("Synchronize",account);notify("Mailbox check completed.");});});
     $("account-rebuild-history").addEventListener("click",event=>{const account=selected,control=event.currentTarget;if(!account)return;run(control,async()=>{
     if(!await rebuildConfirm("Rebuild mail history?",account.Email,"Refresh stored messages from this mailbox. Existing dispatch decisions are retained.","Rebuild history",control))return;
-    await request(EmailSyncAccounts,"RebuildIfMailHistory",{AccountKey:account.AccountKey});await load();document.dispatchEvent(new Event("email-accounts"));notify("Mailbox history refresh started.");
+    await checkAccount("RebuildIfMailHistory",account);notify("Mailbox history refresh started.");
    });});
   $("account-reconnect").addEventListener("click",event=>{if(selected)run(event.currentTarget,()=>open(event.currentTarget,selected));});
   $("account-disconnect").addEventListener("click",event=>{if(!selected)return;disconnect=selected;$("disconnect-email").textContent=selected.Email;disconnectDialog.open(event.currentTarget);});

@@ -5,7 +5,7 @@ window.EmailMail=(()=>{
  const awarenessControllers=[];
  const local=window.EmailFF?.local===true;
  const call=(method,args={})=>local?EmailFF.mail(method,args):EmailDispatchUi.request(EmailObservations,method,{AccountKey:key,...args});
- return IFMailWorkspace.create({root,ui:EmailDispatchUi,compose:EmailComposeControls,
+ return IFMailWorkspace.create({root,ui:EmailDispatchUi,compose:EmailComposeControls,directSend:true,
  pendingKey:"EmailDispatch.Mail.Pending."+key,call,
  account:()=>{if(local)return Promise.resolve(EmailFF.mailbox);if(EmailDispatchAccounts.current?.Provider!=="IF.Mail"||!EmailDispatchAccounts.current?.Connected)throw new EmailDispatchUi.UserError("Choose a connected IF.Mail account in Accounts.");return call("GetMailAccount");},
  stateChanged:()=>document.dispatchEvent(new Event("email-mail-state")),

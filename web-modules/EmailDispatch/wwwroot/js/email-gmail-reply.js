@@ -10,20 +10,22 @@ window.EmailGmailReply=(()=>{
  function save(s){sessionStorage.setItem(key(s),JSON.stringify(s));}
   function active(s){return current===s&&!element.hidden&&EmailDispatchAccounts.key===s.AccountKey&&sourceCurrent();}
   function cancel(){element.hidden=true;current=null;sourceCurrent=()=>false;}
-  function changed(){if(current?.Phase==="Editing"){current.Text=composer.get("text").value;save(current);}}
+   function changed(){if(current?.Phase==="Editing"&&active(current)){current.Text=composer.get("text").value;save(current);}}
  function identity(view,s){if(view.From!==s.From||view.Provider!=="Gmail")throw new UserError("The reply account changed. Reopen the original email.");}
  function render(s){
   if(!active(s))return;
-  const prepared=s.Review;
-   composer.bind({MailboxAddressID:s.From,To:prepared?.To??[],Cc:prepared?.Cc??[],Bcc:[],Subject:prepared?.Subject??s.Subject,Text:s.Text,Html:null},[{MailboxAddressID:s.From,Address:s.From,CanSend:true}],s.Phase==="Editing",{envelope:false,formatted:false,attachments:false});
+   const prepared=s.Review,editing=s.Phase==="Editing"&&!!s.SourceReference;
+    composer.bind({MailboxAddressID:s.From,To:prepared?.To??s.Envelope?.To??[],Cc:prepared?.Cc??[],Bcc:[],Subject:prepared?.Subject??s.Envelope?.Subject??s.Subject,Text:s.Text,Html:null},[{MailboxAddressID:s.From,Address:s.From,CanSend:true}],editing,{envelope:false,formatted:false,attachments:false});
    composer.get("title").textContent="Reply";
-   // No recipient is guessed from the captured sender: the provider derives Reply-To during preparation.
-   composer.get("to").closest(".ed-envelope-row").hidden=false;
-   composer.get("to").placeholder=prepared?"":"Available after saving draft";
    composer.get("status").textContent=({Editing:"",Preparing:"Saving draft…",Prepared:"Draft saved",Sending:"Sending email",Accepted:"Email accepted for delivery",Refused:"Email delivery failed",OutcomeUnknown:"Delivery uncertain. Do not resend.",PrepareUnknown:"Draft could not be verified. Inspect the saved draft before trying again."})[s.Phase];
    const extra=s.Phase==="Editing"?[]:[link("Open saved draft","https://mail.google.com/mail/u/?authuser="+encodeURIComponent(s.From)+"#drafts")];
    for(const anchor of extra){anchor.target="_blank";anchor.rel="noopener";}
-   composer.commands({send:s.Phase==="Prepared"?control=>operation(s=>send(s,control)):null,save:s.Phase==="Editing"?()=>operation(prepare):null,close:()=>{if(busy)throw new UserError("Wait for the draft operation to finish.");cancel();},check:s.PreparedReference&&["Prepared","Sending","OutcomeUnknown","Refused"].includes(s.Phase)?()=>operation(check):null,primary:s.Phase==="Editing"?"save":"send",extra});
+    composer.commands({
+     send:editing||s.Phase==="Prepared"?()=>operation(send):null,
+     save:editing?()=>operation(prepare):null,
+     close:()=>{if(busy)throw new UserError("Wait for the draft operation to finish.");cancel();},
+     check:s.PreparedReference&&["Prepared","Sending","OutcomeUnknown","Refused"].includes(s.Phase)?()=>operation(check):null,extra
+    });
    element.querySelectorAll("#gmail-reply-commands button").forEach(button=>button.disabled=busy);
  }
  async function operation(action){
@@ -37,7 +39,12 @@ window.EmailGmailReply=(()=>{
    identity(view,s);
    // MIME serializes CRLF and may terminate a plain-text body with one final newline.
    const saved=typeof view.Text==="string"?view.Text.replace(/\r\n/g,"\n"):null,input=s.Text.replace(/\r\n/g,"\n");
-   if(!view.PreparedReplyReference||!Array.isArray(view.To)||!view.To.length||!Array.isArray(view.Cc)||!view.InReplyTo||(saved!==input&&saved!==input+"\n"))throw new UserError("The saved draft differs from your reply. Inspect it in Gmail before sending.");
+    if(!view.PreparedReplyReference||!Array.isArray(view.To)||!view.To.length||!Array.isArray(view.Cc)||!view.InReplyTo||(saved!==input&&saved!==input+"\n"))throw new UserError("The saved draft differs from your reply. Inspect it in Gmail before sending.");
+    // A changed Reply-To must never silently redirect a one-click reply. Previously saved
+    // drafts also have a displayed envelope, even if opened before this UI change.
+    const shown=s.Envelope??s.Review;
+    if(!shown||view.To.length!==1||view.To[0]!==shown.To[0]||view.Cc.length||view.Subject!==shown.Subject||view.InReplyTo!==shown.InReplyTo)
+     throw new UserError("The saved recipient, subject or conversation changed. Inspect the draft in Gmail.");
    return view;
  }
  async function review(s){
@@ -53,16 +60,22 @@ window.EmailGmailReply=(()=>{
   const stored=sessionStorage.getItem(key(base)),s=stored?JSON.parse(stored):base;
   if(s.AccountKey!==base.AccountKey||s.ObservationKey!==base.ObservationKey||s.SourceRevision!==base.SourceRevision||s.From!==base.From)throw new UserError("The source email changed. Inspect your saved Gmail draft before replying.");
   if(s.Phase==="Preparing"){s.Phase="PrepareUnknown";save(s);}
-  if(s.Phase==="Sending"){s.Phase="OutcomeUnknown";save(s);}
+   if(s.Phase==="Sending"){s.Phase="OutcomeUnknown";save(s);}
+   if(s.Phase==="Editing"){s.SourceReference=null;s.Envelope=null;}
    current=s;sourceCurrent=isCurrent;composer.mount(document.getElementById("view-email"),true);render(s);element.scrollIntoView({block:"start"});
   await operation(async()=>{
-   if(s.Phase==="Accepted")return;
+    // Once submitted, the original draft may be gone. Only status checks can resolve
+    // that attempt; a transient draft lookup failure must never re-enable Send.
+    if(["Accepted","OutcomeUnknown","Refused"].includes(s.Phase))return;
     if(s.PreparedReference){try{await review(s);if(s.Phase==="PrepareUnknown"){s.Phase="Prepared";save(s);}render(s);}catch(error){s.Phase="PrepareUnknown";save(s);throw error;}return;}
    if(s.Phase!=="Editing")return;
    const source=await request(EmailObservations,"GetEmailReplySource",{ObservationKey:s.ObservationKey,ExpectedSourceRevision:s.SourceRevision});
    identity(source,s);if(!source.ReplySourceReference)throw new UserError("Reply source is unavailable. Reopen this email.");
    if(!isCurrent()||!active(s))return;
-   s.SourceReference=source.ReplySourceReference;save(s);render(s);$("gmail-reply-text").focus();
+    if(!Array.isArray(source.To)||source.To.length!==1||!source.To[0]||!source.ReplySubject||!source.InReplyTo)
+     throw new UserError("The reply address could not be verified. Reopen the message in Gmail.");
+    s.Envelope={To:source.To,Subject:source.ReplySubject,InReplyTo:source.InReplyTo};
+    s.SourceReference=source.ReplySourceReference;save(s);render(s);$("gmail-reply-text").focus();
   });
  }
   composer.get("form").addEventListener("input",changed);
@@ -79,11 +92,12 @@ window.EmailGmailReply=(()=>{
     s.Review=validateReview(view,s);await review(s);s.Phase="Prepared";save(s);render(s);
    }catch(error){s.Phase="PrepareUnknown";save(s);render(s);throw error;}
   }
-  async function send(s,control){
-  if(s.Phase!=="Prepared"||!s.PreparedReference)throw new UserError("Review the saved draft before sending.");
-   await review(s);if(!active(s))return;
-   render(s);
-   if(!await EmailComposeControls.confirm("Send email",s.Review.Subject,"Send this email to the recipients shown?","Send",control)||!active(s))return;
+  async function send(s){
+   // Only the shared Send command reaches this function. Form submit and Save draft stop at prepare.
+   if(s.Phase==="Editing")await prepare(s);
+   else await review(s);
+   if(!active(s))return;
+   if(s.Phase!=="Prepared"||!s.PreparedReference)throw new UserError("Review the saved draft before sending.");
   // Persist before the side effect. Closing/reloading or losing a receipt cannot enable another Send.
   s.Phase="Sending";save(s);render(s);
   try{

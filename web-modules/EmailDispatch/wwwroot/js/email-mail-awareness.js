@@ -64,14 +64,19 @@ window.EmailMailAwareness=(()=>{
     if(this.sequence(arrival.Cursor)>this.sequence(prior))this.storage.set(key,arrival.Cursor);
     this.changed();
    }
+   unread(account){
+    if(!account.Available)return {reason:"Reconnect needed"};
+    const item=this.items.get(account.AccountKey);
+    if(!item)return {reason:this.failed?"Count unavailable":this.loaded?"Account unavailable":"Checking…"};
+    if(item.ReconnectNeeded)return {reason:"Reconnect needed"};
+    if(item.InboxUnreadConversationCount===null)return {reason:"Count unavailable"};
+    if(this.failed||Date.now()-Date.parse(item.CountsAsOfUtc)>120000)return {reason:"Count out of date"};
+    return {count:item.InboxUnreadConversationCount};
+   }
    label(account){
-    if(!account.Available)return account.Email+" — Reconnect needed";
-    const item=this.items.get(account.AccountKey);let suffix;
-    if(!item)suffix=this.failed?"Count unavailable":this.loaded?"Account unavailable":"Checking…";
-    else if(item.ReconnectNeeded)suffix="Reconnect needed";
-    else if(item.InboxUnreadConversationCount===null)suffix="Count unavailable";
-    else if(this.failed||Date.now()-Date.parse(item.CountsAsOfUtc)>120000)suffix="Count out of date";
-    else suffix=item.InboxUnreadConversationCount>0?item.InboxUnreadConversationCount+" unread":"";
+    const {count,reason}=this.unread(account);
+    if(!account.Available)return account.Email+" — "+reason;
+    const suffix=reason||(count>0?count+" unread":"");
     return account.Email+(suffix?" — "+suffix:"")+(this.hasNew(account.AccountKey)?" — New":"");
    }
    schedule(){clearTimeout(this.timer);if(!document.hidden)this.timer=setTimeout(()=>this.refresh(true),this.delay+Math.floor(Math.random()*3000));}

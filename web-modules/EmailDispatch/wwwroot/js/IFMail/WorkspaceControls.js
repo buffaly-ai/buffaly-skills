@@ -125,10 +125,64 @@ window.IFMailWorkspaceControls = (()=>{
  class PagedGrid extends JsonWsGrid3 {
   constructor(content, pager, search, load, render, empty) { super(); this.ContentControlID=content; this.PagingControlID=pager; this.SearchControlID=search; this.SkipSize=25; this.load=load; this.render=render; this.empty=empty; this.request=0; this.page={Items:[],HasMore:false}; this.OnBeforeRefresh=()=>this.busy(true); this.OnDataReceived=page=>{this.page=page;return page.Items.length?render(page.Items):`<div class="ed-empty">${empty}</div>`;}; this.OnComplete=()=>{this.busy(false);host.formatGrid?.(this.ContentControlID);}; }
   busy(value) { $(this.ContentControlID).setAttribute("aria-busy",String(value));$(this.ContentControlID).inert=value;$(this.PagingControlID).inert=value; }
-   MakeDataRequest(callback) { const request=++this.request,args={Search:this.search,SkipRows:this.skip,NumRows:this.SkipSize,...this.parameters?.()}; this.m_iConcurrentCalls++; this.load(args).then(page=>{if(request!==this.request){this.m_iConcurrentCalls--;return;}this.loadedArgs=args;this.loadedAt=Date.now();this.loadedKey=this.viewKey();callback(page,request);}).catch(error=>{this.m_iConcurrentCalls--;if(request!==this.request)return;this.loadedAt=0;this.busy(false);$(this.ContentControlID).replaceChildren(text("p","Could not load this list.","ed-empty"),button("Try again",()=>this.Refresh(true))); notify("Could not load this list. Try again.","Error"); console.error(error);}); }
+   MakeDataRequest(callback,stillCurrent=null) {
+    const request=++this.request,key=this.viewKey(),args={Search:this.search,SkipRows:this.skip,NumRows:this.SkipSize,...this.parameters?.()};
+    this.m_iConcurrentCalls++;
+    return this.load(args).then(page=>{
+     if(request!==this.request||stillCurrent&&!stillCurrent()){this.m_iConcurrentCalls--;return;}
+     this.loadedArgs=args;this.loadedAt=Date.now();this.loadedKey=key;this.stale=false;
+     // A bounded page can be confirmed without rebuilding its table, handlers and pager.
+     // Arrival is read metadata, not row data. Keep the objects bound to existing controls.
+     if(stillCurrent&&page.HasMore===this.page.HasMore&&JSON.stringify(page.Items)===JSON.stringify(this.page.Items)){
+      this.m_iConcurrentCalls--;this.page={...page,Items:this.page.Items};this.onUnchanged?.();return;
+     }
+     callback(page,request);
+    }).catch(error=>{
+     this.m_iConcurrentCalls--;if(request!==this.request)return;
+     if(stillCurrent){this.stale=true;console.error("Background list refresh failed",error);if(stillCurrent())notify("Could not refresh the list. Try again.","Error");return;}
+     this.loadedAt=0;
+     this.loadedKey=null;this.busy(false);$(this.ContentControlID).replaceChildren(text("p","Could not load this list.","ed-empty"),button("Try again",()=>this.Refresh(true))); notify("Could not load this list. Try again.","Error"); console.error(error);
+    });
+   }
+   // Reconcile an already rendered server page without entering the foreground busy lifecycle.
+   // Never apply a result to a different query, or replace a control while it is being used.
+   refreshQuietly(eligible){
+    const list=find(this.ContentControlID),pager=find(this.PagingControlID);
+    const current=()=>this.loadedKey===this.viewKey()&&list.getAttribute("aria-busy")==="false"&&eligible()&&
+     !list.contains(document.activeElement)&&!pager.contains(document.activeElement)&&!list.querySelector("button:disabled");
+    if(!current())return;
+    if(this.background?.request===this.request)return this.background.flight;
+    const flight=this.MakeDataRequest(page=>{this.RefreshGrid_CB(page);this.BindCount();},current);
+    this.background={request:this.request,flight};
+    return flight.finally(()=>{if(this.background?.flight===flight)this.background=null;});
+   }
+   // Capture before hash navigation scrolls the old view. Only keyboard activation
+   // restores focus; mouse navigation must not pin the list's automatic refresh.
+   rememberRowOnReturn(){
+    find(this.ContentControlID).addEventListener("click",event=>{
+     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+     const row=event.target.closest("tr[data-row-href]");
+     if(!row||event.target.closest("button,input,label,select,textarea")||window.getSelection()?.toString())return;
+     const link=event.target.closest("a");
+     this.returnPoint={row,top:row.getBoundingClientRect().top,focus:event.detail===0?link:null};
+    });
+   }
+   // Only resume the exact server query still on screen. A different folder, filter,
+   // missing page or explicit invalidation still requires an authoritative first load.
+   resume(eligible,maxAge=0){
+    const point=this.returnPoint;this.returnPoint=null;
+    if(!this.loadedAt||this.loadedKey!==this.viewKey()||find(this.ContentControlID).inert){this.Refresh(true);return;}
+    if(point?.row.isConnected){
+     // Override the shell's smooth scroll to the heading, even at zero distance.
+     window.scrollTo({top:window.scrollY+point.row.getBoundingClientRect().top-point.top,behavior:"instant"});
+     point.focus?.focus({preventScroll:true});
+    }
+    if(this.stale||Date.now()-this.loadedAt>=maxAge)return this.refreshQuietly(eligible);
+   }
   viewKey(){return JSON.stringify([find(this.SearchControlID)?.value??"",this.skip,this.extraKey?.()??""]);}
   activate(maxAge=10000){if(!this.loadedAt||find(this.ContentControlID).getAttribute("aria-busy")==="true"||this.loadedKey!==this.viewKey()||Date.now()-this.loadedAt>=maxAge)this.Refresh(true);}
-  invalidate(){this.loadedAt=0;}
+  markStale(){this.stale=true;if(this.background?.request===this.request)this.request++;}
+  invalidate(){this.markStale();this.loadedAt=0;}
   RefreshCount() { this.BindCount(); }
   BindCount() { const pager=$(this.PagingControlID); pager.replaceChildren(); pager.hidden=this.skip===0&&!this.page.HasMore; const count=this.page.Items.length; pager.append(text("span",count?`${this.skip+1}–${this.skip+count}`:"No results","ed-page-range")); const previous=button("Previous",()=>{this.skip=Math.max(0,this.skip-this.SkipSize);this.Refresh(true);}); previous.disabled=this.skip===0; const next=button("Next",()=>{this.skip+=this.SkipSize;this.Refresh(true);}); next.disabled=!this.page.HasMore; pager.append(previous,next); }
   // Opt-in live search retains bounded server paging and never filters downloaded rows.

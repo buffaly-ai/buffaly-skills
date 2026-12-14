@@ -11,9 +11,10 @@
    let emailHash=null,conversationThread=null,mailReview=null;
    const isCurrentEmail=key=>location.hash===emailHash&&selectedEmail?.Email.ObservationKey===key&&(!mailReview||mailReview.IsCurrent());
  const isOpen=work=>!submissions.has(work.WorkKey)&&!work.MessageKey&&!work.LocalDisposition&&openStates.includes(work.State);
-  const isConfirmable=work=>isOpen(work)&&["Suggested","AutomaticReady"].includes(work.State)&&!!work.Destination;
+  const readyStates=["Suggested","AutomaticReady"];
+  const isConfirmable=work=>isOpen(work)&&readyStates.includes(work.State)&&!!work.Destination;
   const analysisNote="Choose the best existing destination session for this email. If it contains multiple issues, select the primary owner and scope the assignment. Do not send.";
-  const behaviors={Route:rule=>"Send to "+(rule.WorkSession||"its session"),Processor:()=>"Run its processor",Agent:()=>"Offer agent analysis",Notice:()=>"Record as a notice",Disabled:()=>"Off"};
+  const behaviors={Route:rule=>"Suggest "+(rule.WorkSession||"its session"),Processor:()=>"Run its processor",Agent:()=>"Offer agent analysis",Notice:()=>"Record as a notice",Disabled:()=>"Off",Archive:()=>"Archive in Email Dispatch",AutoDispatch:()=>"Auto-dispatch to a verified session"};
  const behavior=rule=>(behaviors[rule.Outcome]??behaviors.Agent)(rule);
    const testLabels={RouteSelected:"A rule suggests a session",ProcessorSelected:"A processor rule matched",AgentEvaluationRequired:"Agent analysis available",Notice:"Notice only",Disabled:"The matching rule is off",Unclassified:"No rule matched",NeedsReview:"Needs review",Conflict:"Two rules matched",Error:"The rule check failed"};
    // Evidence shows the typed records (EmailAccountView, EmailDecisionView, EmailLearningStep, EmailDeliveryView) as human facts in
@@ -30,6 +31,10 @@
    const deliveryRows=d=>[["Status",status(d.Status,d.Destination)],["Destination",d.Destination]];
    function replayGrid(steps){const host=document.createElement("div");host.className="ed-grid-host ed-replay-evidence";const table=text("table","","ed-grid Grid"),head=document.createElement("thead"),heading=document.createElement("tr"),body=document.createElement("tbody");for(const name of ["Step","Status","When"])heading.append(text("th",name));head.append(heading);for(const step of steps){const row=document.createElement("tr"),state=document.createElement("td");state.append(status(step.Status));row.append(text("td",describe("learningStep",step.Action)??""),state,text("td",when(step.Utc)??""));body.append(row);}table.append(head,body);host.append(table);return host;}
   const confirmDialog=dialog("confirm-dialog"), noteDialog=dialog("note-dialog"), pickDialog=dialog("pick-dialog"), createDialog=dialog("create-dialog"), clearDialog=dialog("clear-dialog");
+  const arrivalDialog=dialog("arrival-dialog");
+  let arrivalSource=null;
+  testLabels.Archive="Would archive in Email Dispatch";
+  testLabels.AutoDispatch="Would check the session before dispatch";
   function show(name) { document.querySelectorAll(".ed-view").forEach(view=>view.hidden=view.id!=="view-"+name); const nativeMail=name==="mail"||name.startsWith("mail-");$("mail-workspace").hidden=!nativeMail; const view=document.getElementById("view-"+name);if(view.closest("#conversation-reader"))$("view-conversation").hidden=false; const mail=nativeMail||["conversation","conversations","message","email","inbox","evidence"].includes(name); document.querySelectorAll(".ed-nav a").forEach(a=>a.toggleAttribute("aria-current",mail?a.id==="mail-nav":a.hash==="#"+(name==="rule"?"rules":name))); document.querySelectorAll('.ed-nav a[aria-current]').forEach(a=>a.setAttribute("aria-current","page")); window.scrollTo(0,0); const heading=$("view-"+name).querySelector("h1"); heading?.focus({preventScroll:true,focusVisible:false}); }
   const inboxGrid=new PagedGrid("inbox","inbox-pager","search", args=>request(EmailObservations,"GetInbox",{AccountKey:EmailDispatchAccounts.key,State:$("state").value,...args}), items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Email</th><th class="ed-time-cell">Received</th><th class="ed-state-cell">Status</th></tr></thead><tbody>${items.map(item=>{const [name,kind]=EmailDispatchUi.state(item.ReviewState);return `<tr data-row-href="#email/${encodeURIComponent(item.ObservationKey)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#email/${encodeURIComponent(item.ObservationKey)}" title="${escape(item.Subject)}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc))}</span></td><td class="ed-time-cell" title="${escape(date(item.ReceivedUtc))}">${escape(date(item.ReceivedUtc,true))}</td><td class="ed-state-cell"><span class="ed-status ed-status-${kind}">${escape(name)}</span></td></tr>`;}).join("")}</tbody></table>`,"No emails match. Change the search or filter.");
    let reviewPosition=null;
@@ -40,16 +45,18 @@
    if([...$("state").options].some(option=>option.value===saved)&&$("state").value!==saved){$("state").value=saved;inboxGrid.skip=0;}
   }
  // Rule nodes come from the published rule snapshot, so the list never waits on the dispatch agent's session.
- const rulesGrid=new PagedGrid("program","rule-pager","rule-search",args=>request(EmailObservations,"GetRuleNodes",{...args,Search:args.Search??""}),items=>`<table class="ed-grid ed-grid-rules Grid"><thead><tr><th class="ed-rule-name">Rule</th><th>What happens</th><th class="ed-rule-state">Status</th></tr></thead><tbody>${items.map(rule=>`<tr><td><a href="#rule/${encodeURIComponent(rule.PrototypeName)}" title="${escape(rule.EntityName)}">${escape(rule.EntityName)}</a></td><td class="ed-rule-behavior">${escape(behavior(rule))}</td><td><span class="ed-status ed-status-${rule.Outcome==="Disabled"?"neutral":"success"}">${rule.Outcome==="Disabled"?"Off":"Active"}</span></td></tr>`).join("")}</tbody></table>`,"No rules match. To add one, open an email and choose Make this a rule.");
+ const rulesGrid=new PagedGrid("program","rule-pager","rule-search",args=>request(EmailObservations,"GetRuleNodes",{...args,Search:args.Search??""}),items=>`<table class="ed-grid ed-grid-rules Grid"><thead><tr><th class="ed-rule-name">Rule</th><th>What happens</th><th class="ed-rule-state">Status</th></tr></thead><tbody>${items.map(rule=>`<tr><td><a href="#rule/${encodeURIComponent(rule.PrototypeName)}" title="${escape(rule.EntityName)}">${escape(rule.EntityName)}</a>${["Archive","AutoDispatch"].includes(rule.Outcome)?`<span class="ed-cell-secondary">${escape(rule.ContextSummary)}</span>`:""}</td><td class="ed-rule-behavior">${escape(behavior(rule))}</td><td><span class="ed-status ed-status-${rule.Outcome==="Disabled"?"neutral":"success"}">${rule.Outcome==="Disabled"?"Off":"Active"}</span></td></tr>`).join("")}</tbody></table>`,"No rules match. To add one, open an email and choose Buffaly → Create rule.");
  // Pick a session: Buffaly's recent sessions, server-searched and paged; archived sessions and the dispatch agent are excluded by the server.
  const pickGrid=new PagedGrid("pick-grid","pick-pager","pick-search",args=>request(EmailObservations,"GetRecentSessions",{...args,Search:args.Search??""}),items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-pick-cell"><span class="visually-hidden">Select</span></th><th>Session</th><th class="ed-time-cell">Last active</th></tr></thead><tbody>${items.map((session,index)=>`<tr><td class="ed-pick-cell"><input type="radio" name="pick-session" id="pick-${index}" value="${escape(session.SessionKey)}" data-name="${escape(session.Name)}"${picked?.SessionKey===session.SessionKey?" checked":""}></td><td><label for="pick-${index}" class="ed-pick-label">${escape(session.Name)}</label><span class="ed-cell-secondary">${escape(session.Purpose)}</span></td><td class="ed-time-cell">${escape(date(session.LastUpdated))}</td></tr>`).join("")}</tbody></table>`,"No sessions match. Change the search.");
  pickGrid.SkipSize=10;
  pickGrid.liveSearch(()=>{picked=null;pickSelection();},()=>$("pick-dialog").open);
  $("pick-dialog").addEventListener("close",()=>pickGrid.cancelSearch());
+   inboxGrid.rememberRowOnReturn();
    inboxGrid.extraKey=()=>$('state').value;
    inboxGrid.parameters=()=>({State:$("state").value});
-  const inboxSelection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,inboxGrid,document.getElementById("review-commands"),item=>item.ObservationKey,()=>!$("view-inbox").hidden,async item=>{
-    const email=await readEmail(item.ObservationKey);
+  const inboxSelection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,inboxGrid,document.getElementById("review-commands"),item=>item.ObservationKey,()=>!$("view-inbox").hidden&&(!location.hash||location.hash==="#inbox"),async item=>{
+     const email=await readEmail(item.ObservationKey);
+     if(email.Email.ObservationKey!==item.ObservationKey||email.Email.ThreadId!==item.ThreadId)throw new EmailDispatchUi.UserError("The email changed. Reopen it to review its status.");
    for(const work of email.Works)if(!work.LocalDisposition&&work.State!=="Superseded")await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:"Archived"});
    },()=>EmailConversations.invalidate());
     const inboxAnalyze=inboxSelection.addAction("Analyze selected",async(items,control)=>{
@@ -75,7 +82,7 @@
      control.refresh();
     }else control.clear();
     },"fa-search",true);
-    // Use the same registered batch operations for one row, without changing checkbox selection first.
+    // Analyze keeps the batch lock. Inline Archive only removes its own conversation.
     // Current email/revision/mailbox checks remain in those operations, not in the rendered status.
     const inboxComplete=inboxGrid.OnComplete;
     inboxGrid.OnComplete=()=>{
@@ -88,15 +95,19 @@
       const actions=document.createElement("span");actions.className="ed-row-actions";
       if(["Unclassified","AgentEvaluationRequired","Disabled"].includes(state))
        actions.append(button("Analyze email",()=>inboxSelection.executeCommand(inboxAnalyze,[item]),true,"fa-search",true,true));
+      else if(readyStates.includes(state))
+       actions.append(button("Review and send",control=>confirmFromInbox(item,control),true,"fa-arrow-right",true,true));
       else if(openStates.includes(state)&&state!=="Pending"){
        const choose=["NeedsDestination","NeedsReview","Conflict","Error","PreparationFailed"].includes(state);
        const label=choose?"Select destination":"Review and send",anchor=link("","#email/"+encodeURIComponent(item.ObservationKey)+(choose?"/pick":""));
        anchor.title=label;anchor.setAttribute("aria-label",label);const icon=text("i","","fas "+(choose?"fa-location-arrow":"fa-arrow-right"));icon.setAttribute("aria-hidden","true");anchor.append(icon);actions.append(anchor);
       }
       if(!["Archived","Dismissed","Trash","Spam"].includes(state))
-       actions.append(button("Archive",()=>inboxSelection.executeCommand(inboxSelection.command,[item]),false,"fa-archive",true,true));
+       actions.append(button("Archive",()=>inboxSelection.archiveRow(item),false,"fa-archive",true,true));
       group.append(actions);
      });
+     inboxSelection.bindArchiveRows();
+     inboxSelection.reportArchiveErrors();
     };
    // Gmail's existing inbox is the stored Email review list; IF.Mail acknowledges only its native Inbox.
    EmailDispatchAccounts.watchInbox(inboxGrid,args=>EmailDispatchAccounts.current?.Provider==="Gmail"&&!$("view-inbox").hidden&&(location.hash==="#inbox"||!location.hash)&&args.State==="");
@@ -121,7 +132,8 @@
      $("mail-nav").hidden=!account?.Connected;$("mail-nav").href=account?.Provider==="IF.Mail"?"#mail/Inbox":"#inbox";
    const [syncName,syncKind]=EmailDispatchUi.syncState(account);
    $("sync-status").textContent=syncName; $("sync-status").className="ed-status ed-status-"+syncKind;
-    $("sync-evidence").replaceChildren(...values.map(value=>details(filled(accountRows(value)))));syncControls();
+    if(!$("view-evidence").hidden)$("sync-evidence").replaceChildren(...values.map(value=>details(filled(accountRows(value)))));
+    syncControls();
    if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts")location.hash="#accounts";
   }
 function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
@@ -131,8 +143,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   try {
    notify("Checking mailbox…");
    await request(EmailSyncAccounts,"Synchronize",{AccountKey:EmailDispatchAccounts.key});
-    await accounts();
-    inboxGrid.invalidate();EmailConversations.invalidate();inboxGrid.Refresh(true);
+    EmailConversations.invalidate();inboxGrid.markStale();
+    await Promise.all([accounts(),inboxGrid.refreshQuietly(inboxIdle)]);
    notify("Mailbox check completed.");
   } finally { syncBusy=false; syncControls(); }
  }
@@ -225,6 +237,11 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     // Ignore sender belongs with the grouped Buffaly commands for a readable received email whose sender is not ignored.
     const source=selectedEmail;
     if(source.Frame&&!source.SenderIgnored&&source.Email.ReviewState!=="Spam"&&!source.Frame.Labels.some(label=>["SENT","DRAFT","OUTGOING"].includes(label))){
+     if(source.Frame.Subject?.trim()&&source.Frame.Sender&&!source.Frame.Labels.some(label=>["SPAM","TRASH"].includes(label))){
+      const create=button("Create rule",control=>openArrival(source,control),false,"fa-filter",false);
+      if(mailReview)create.classList.replace("btn-outline-secondary","btn-light");
+      menu.items.append(create);
+     }
      const ignore=button("Ignore sender",control=>run(null,()=>ignoreSender(source,control)),false,"fa-ban",false);
      if(mailReview)ignore.classList.replace("btn-outline-secondary","btn-light");
      ignore.id=mailReview?"mail-ignore-sender":"email-ignore-sender";menu.items.append(ignore);
@@ -306,19 +323,55 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     if(disposition) { if(conversationThread){location.hash="#thread/"+encodeURIComponent(conversationThread);return;} location.hash="#inbox"; }
    else { await reload(true); notify("Restored to review."); }
   }
-   function openConfirm(work,control,repeat=false) { $("confirm-send-archive").hidden=!!mailReview; actingWork=work; confirmMethod=repeat?"SendAgain":"ConfirmDispatch"; confirmSourceRevision=selectedEmail.SourceRevision; $("confirm-title").textContent=repeat?"Send again":"Confirm dispatch"; $("confirm-send").lastChild.textContent=repeat?"Send again":"Send"; $("confirm-send-archive").lastChild.textContent=repeat?"Send again and archive":"Send and archive"; $("confirm-subject").textContent=selectedEmail.Email.Subject||"No subject"; $("confirm-sentence").textContent=(repeat?"Sends your follow-up and this email to ":"Sends this email to ")+work.Destination+"."; document.querySelector('label[for="confirm-note"]').textContent=repeat?"Follow-up instructions":"Note to the agent (optional)"; $("confirm-note").value=failedInstructions.get(confirmMethod+":"+work.WorkKey)?.Note??""; confirmDialog.open(control); }
+   // A row is a summary, not authority to send. Resolve one current decision without
+   // mounting the reader, changing its selection or borrowing its active email.
+   let inboxRequest=0,confirmRow=null;
+   const onInbox=row=>!$("view-inbox").hidden&&(!location.hash||location.hash==="#inbox")&&row.AccountKey===EmailDispatchAccounts.key;
+   async function confirmFromInbox(item,control){
+    const ticket=++inboxRequest;
+    const current=()=>ticket===inboxRequest&&onInbox(item)&&control.isConnected&&!inboxSelection.running&&!inboxSelection.loading&&!document.querySelector("dialog[open]");
+    if(!current())return;
+    const detail=await readEmail(item.ObservationKey);
+    if(!current())return;
+    const {Email:row,Frame:frame}=detail, choices=detail.Works.filter(isConfirmable);
+    if(row.ObservationKey!==item.ObservationKey||row.ThreadId!==item.ThreadId||row.Subject!==item.Subject||row.ReviewState!==item.ReviewState||
+       detail.SenderIgnored||!frame||frame.AccountKey!==row.AccountKey||frame.ThreadId!==row.ThreadId||
+       choices.length!==1||choices[0].State!==row.ReviewState||!choices[0].DecisionRevision){
+     inboxSelection.refresh();
+     throw new EmailDispatchUi.UserError("Open the email to review its current dispatch options.");
+    }
+    openConfirm(choices[0],control,false,row);
+   }
+   $("confirm-dialog").addEventListener("close",()=>{if(!$("confirm-dialog").open)confirmRow=null;});
+   function openConfirm(work,control,repeat=false,row=null) {
+    confirmRow=row;
+    $("confirm-send-archive").hidden=!!mailReview;
+    $("confirm-send").classList.toggle("btn-primary",!!mailReview);
+    $("confirm-send").classList.toggle("btn-outline-secondary",!mailReview);
+    actingWork=work;confirmMethod=repeat?"SendAgain":"ConfirmDispatch";
+    confirmSourceRevision=repeat?selectedEmail.SourceRevision:"";
+    $("confirm-title").textContent=repeat?"Send again":"Confirm dispatch";
+    $("confirm-send").lastChild.textContent=repeat?"Send again":"Send";
+    $("confirm-send-archive").lastChild.textContent=repeat?"Send again and archive":"Send and archive";
+    $("confirm-subject").textContent=(row??selectedEmail.Email).Subject||"No subject";
+    $("confirm-sentence").replaceChildren(repeat?"Sends your follow-up and this email to ":"Sends this email to ",text("strong",work.Destination),".");
+    document.querySelector('label[for="confirm-note"]').textContent=repeat?"Follow-up instructions":"Note to the agent (optional)";
+    $("confirm-note").value=failedInstructions.get(confirmMethod+":"+work.WorkKey)?.Note??"";
+    confirmDialog.open(control);
+   }
    function openNote(work,control) { actingWork=work; $("note-text").value=failedInstructions.get("DispatchWithGuidance:"+work.WorkKey)?.Note??failedInstructions.get("AddDispatchNote:"+work.WorkKey)?.Note??""; $("note-subject").textContent=selectedEmail.Email.Subject||"No subject"; noteDialog.open(control); }
   function openPick(mode,work,control) { const failed=mode==="send"?failedInstructions.get("PickSession:"+work.WorkKey):null; pickMode=mode; actingWork=work; picked=failed?.Selection??null; $("pick-title").textContent=mode==="send"?"Choose destination and send":"Choose the rule's session"; $("pick-subject").textContent=mode==="send"?(selectedEmail.Email.Subject||"No subject"):selectedRule.EntityName; $("pick-note-field").hidden=mode!=="send"; $("pick-note").value=failed?.Note??""; $("pick-search").value=""; $("pick-confirm").lastChild.textContent=mode==="send"?"Send to selected session":"Use this session"; pickSelection(); pickDialog.open(control); pickGrid.reset(); }
   function pickSelection() { $("pick-count").textContent=picked?"Selected: "+picked.Name:"No session selected"; $("pick-confirm").disabled=!picked; }
   function openCreate(work,control) { actingWork=work;const failed=failedInstructions.get("CreateSessionAndSend:"+work.WorkKey);$("create-subject").textContent=selectedEmail.Email.Subject||"No subject";$("create-name").value=work.Creation?.Name??failed?.SessionName??"";$("create-name").readOnly=!!work.Creation;$("create-note").value=failed?.Note??"";createDialog.open(control); }
  // Reports the work's new state, so a send the destination did not accept is never described as sent.
-  async function submitInstructions(control,method,values,restore,archiveAfterSend=false) {
-   const work=actingWork, key=selectedEmail.Email.ObservationKey, subject=selectedEmail.Email.Subject||"No subject", selection=method==="PickSession"?picked:null;
+   async function submitInstructions(control,method,values,restore,archiveAfterSend=false,row=null) {
+    const source=row??selectedEmail.Email;
+    const work=actingWork, key=source.ObservationKey, subject=source.Subject||"No subject", selection=method==="PickSession"?picked:null;
    let accepted=false;
    if(submissions.has(work.WorkKey)) return;
    // Capture the exact command before closing: another email/dialog may become active while it runs.
-    submissions.add(work.WorkKey); control?.close(); works();
-   if(archiveAfterSend) location.hash="#inbox";
+     submissions.add(work.WorkKey); control?.close(); if(!row)works();
+    if(archiveAfterSend&&!row) location.hash="#inbox";
    else notify("Submitting instructions…","Info");
    try {
       const result=await request(EmailWorks,method,values);
@@ -331,14 +384,15 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
         notify(`Not archived: “${subject}”. ${EmailDispatchUi.state(result.Status)[0]}. Open the email to review it.`,"Warning");
        } else {
         failedInstructions.delete(method+":"+work.WorkKey);
-        await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:"Archived"});
-        EmailConversations.invalidate();
+         await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:"Archived"});
+         if(row&&onInbox(row))inboxSelection.selected.delete(key);
+         EmailConversations.invalidate();
         notify(`Sent and archived: “${subject}”.`,"Success");
        }
        submissions.delete(work.WorkKey);
        inboxGrid.invalidate();
-       if(!$('view-inbox').hidden)inboxGrid.Refresh(true);
-       if(isCurrentEmail(key)&&!document.querySelector("dialog[open]"))await run(null,()=>reload(false));
+        if(!row&&!$('view-inbox').hidden)inboxGrid.Refresh(true);
+        if(isCurrentEmail(key)&&!document.querySelector("dialog[open]"))await run(null,()=>reload(false));
        return;
       }
       inboxGrid.invalidate();
@@ -359,13 +413,13 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      // A failed archive must never offer to resend an already accepted delivery; keep the two outcomes distinct.
      if(!accepted)failedInstructions.set(method+":"+work.WorkKey,{...values});
      inboxGrid.invalidate();
-     if(!$('view-inbox').hidden)inboxGrid.Refresh(true);
-     console.error("Send and archive failed",error);
+      if(!row&&!$('view-inbox').hidden)inboxGrid.Refresh(true);
+      console.error("Send and archive failed",error);
      notify(accepted?`Sent, but not archived: “${subject}”. Open the email and choose Archive; do not send it again.`:`Send could not be confirmed: “${subject}”. Not archived. Open the email to check delivery before trying again.`,"Error");
      if(isCurrentEmail(key)&&!document.querySelector("dialog[open]"))await run(null,()=>reload(false));
      return;
     }
-    failedInstructions.set(method+":"+work.WorkKey,{...values,Selection:selection});
+     failedInstructions.set(method+":"+work.WorkKey,{...values,Selection:selection});
      if(isCurrentEmail(key)&&!document.querySelector("dialog[open]")) {
       // A refused command may have changed durable state. Read it before restoring any command.
        const updated=await readEmail(key);
@@ -377,12 +431,49 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
        if(current?.DecisionRevision===work.DecisionRevision){restore(current);failedInstructions.delete(method+":"+work.WorkKey);}
      }
     }
-    // The shared error owner reports the failure; retained fields allow correction, never automatic retry.
-    throw error;
-   }
+     // The shared error owner reports the failure; retained fields allow correction, never automatic retry.
+     throw error;
+    }finally{
+     // Refresh the current page without discarding unrelated checkbox selections.
+     if(row){inboxGrid.invalidate();if(onInbox(row))inboxSelection.refresh();}
+    }
   }
  // Listed rules come from the published snapshot (GetRuleNodes), which never waits on the agent session. Only a node that is
  // not yet a rule ("Make this a rule") is read from the tree (GetRuleNode), which fails fast while a classification pass runs.
+ function openArrival(source,control){
+  const account=EmailDispatchAccounts.current;
+  if(!account||account.AccountKey!==source.Email.AccountKey||source.Frame.AccountKey!==source.Email.AccountKey){
+   notify("Open this email in its own mailbox before creating a rule.","Warning");return;
+  }
+  arrivalSource=source;
+  const {Sender,Subject}=source.Frame;
+  const shared=Sender.toLowerCase()==="drive-shares-dm-noreply@google.com"&&Subject.startsWith("Document shared with you:");
+  const play=Sender.toLowerCase()==="googleplay-noreply@google.com"&&Subject.startsWith("Upcoming changes to Google Play purchase");
+  $("arrival-source").replaceChildren(facts([["Account",account.Email],["From",Sender],["This email",Subject]]));
+  $("arrival-match").value=shared?"Prefix":"Exact";
+  $("arrival-subject").value=shared?"Document shared with you:":Subject;
+  $("arrival-action").value=shared?"AutoDispatch":play?"Archive":"";
+  arrivalEffect();arrivalDialog.open(control);
+ }
+ function arrivalEffect(){
+  const action=$("arrival-action").value;
+  const targets=[...new Set(arrivalSource.Works.filter(work=>["Accepted","Suggested","AutomaticReady"].includes(work.State)&&work.Destination).map(work=>work.Destination))];
+  const example=targets.length===1?`Session shown for this email: ${targets[0]}. `:"";
+  $("arrival-effect").textContent=(action==="Archive"?"Matching conversations skip the Email Dispatch Inbox. Your mailbox is unchanged. ":
+   action==="AutoDispatch"?example+"Each new email goes to a session only if the agent’s choice matches the saved route. Otherwise it stays for review. ":"")+"This rule won’t run on older emails.";
+ }
+ $("arrival-action").addEventListener("change",arrivalEffect);
+ $("arrival-match").addEventListener("change",()=>{if($("arrival-match").value==="Exact")$("arrival-subject").value=arrivalSource.Frame.Subject;});
+ submit("arrival-form","arrival-install",async()=>{
+  const {Email,SourceRevision,Frame}=arrivalSource;
+  if(!isCurrentEmail(Email.ObservationKey)||SourceRevision!==selectedEmail.SourceRevision||Email.AccountKey!==EmailDispatchAccounts.key)
+   throw new EmailDispatchUi.UserError("Reopen this email before installing a rule.");
+  const Match=$("arrival-match").value,Subject=$("arrival-subject").value,Outcome=$("arrival-action").value;
+  if(!Subject.trim()||!(Match==="Exact"?Frame.Subject===Subject:Frame.Subject.startsWith(Subject)))
+   throw new EmailDispatchUi.UserError("Use the subject of this email or the beginning of that subject.");
+  const saved=await request(EmailObservations,"InstallArrivalRule",{AccountKey:Email.AccountKey,ObservationKey:Email.ObservationKey,ExpectedSourceRevision:SourceRevision,Match,Subject,Outcome});
+  rulesGrid.invalidate();arrivalDialog.close();notify(`Rule installed: ${behavior(saved)}. Manage it in Rules.`,"Success");
+ });
  async function openRule(name) {
   const page=await request(EmailObservations,"GetRuleNodes",{Search:name,SkipRows:0,NumRows:25});
   selectedRule=page.Items.find(rule=>rule.PrototypeName===name)??await request(EmailObservations,"GetRuleNode",{PrototypeName:name});
@@ -391,6 +482,10 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  function renderRule() {
   $("editor-title").textContent=selectedRule.IsRule?selectedRule.EntityName:"Make "+selectedRule.EntityName+" a rule";
   $("rule-context").textContent=selectedRule.ContextSummary; $("rule-matches").value=selectedRule.Rule;
+  const installed=["Archive","AutoDispatch"].includes(selectedRule.Outcome);
+  $("save-rule").hidden=$("rule-outcome").disabled=$("rule-matches").hidden=$("rule-form").querySelector("label[for=rule-matches]").hidden=installed;
+  $("arrival-summary").hidden=!installed;
+  $("arrival-summary").textContent=installed?behavior(selectedRule)+" for new messages. To change this rule, stop it and create a new one from an email.":"";
   // Processors are registered owners: the editor keeps a node's existing processor but cannot invent one (ValidateBinding).
   const processor=$("rule-outcome").querySelector("option[value=Processor]"); processor.hidden=processor.disabled=!selectedRule.Processor;
   $("rule-outcome").value=selectedRule.IsRule?selectedRule.Outcome:(selectedRule.WorkSession?"Route":"Agent");
@@ -434,13 +529,18 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  }
  // Refresh only the current server-paged inbox. Keep its search, filter and page, and never
  // replace a focused row or overlap a pending read. Detail polling remains separate.
+ function inboxIdle(){
+  return (!location.hash||location.hash==="#inbox")&&!$("view-inbox").hidden&&!document.hidden&&
+   !inboxSelection.archiving()&&!inboxSelection.running&&!inboxSelection.loading&&!inboxSelection.selected.size&&!document.querySelector("dialog[open]");
+ }
  function scheduleInbox() {
   clearTimeout(inboxTimer);
   inboxTimer=setTimeout(async()=>{
    if($("view-inbox").hidden) return;
-    if(!document.hidden&&!inboxSelection.running&&!inboxSelection.selected.size&&!document.querySelector("dialog[open]")&&!$("inbox").contains(document.activeElement)&&$("inbox").getAttribute("aria-busy")!=="true") {
-    inboxGrid.Refresh(true);
-    await run(null,accounts);
+    inboxSelection.reportArchiveErrors();
+    if(inboxIdle()) {
+     void inboxGrid.refreshQuietly(inboxIdle);
+     await run(null,accounts);
    }
    if(!$("view-inbox").hidden) scheduleInbox();
   },10000);
@@ -459,6 +559,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     reviewPosition=null;
    }
   async function route() {
+      ++inboxRequest;
       if(window.EmailFF&&!EmailFF.active)return;
       if(window.EmailFF&&!EmailFF.canDispatch&&!location.hash.startsWith("#mail")){location.hash="#mail/Inbox";return;}
       if(!accountsAt)await accounts();
@@ -487,12 +588,22 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   else if(name==="rule"&&id) await openRule(decodeURIComponent(id));
   else if(name==="evidence") await openEvidence(id&&decodeURIComponent(id),part&&decodeURIComponent(part));
   else if(name==="accounts"){show("accounts");await accounts();EmailSenderExclusionsUi.show();}
-      else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.activate();scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
+      else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.resume(inboxIdle,10000);scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
  }
  function submit(id,control,action,background=false){$(id).addEventListener("submit",event=>{event.preventDefault();run(background?null:$(control),action);});}
  function click(id,action,background=false){$(id).addEventListener("click",()=>run(background?null:$(id),action));}
   submit("search-form","search-form",()=>inboxGrid.reset());$("state").addEventListener("change",()=>run(null,async()=>{reviewPreferences.set(reviewFilterKey,$("state").value);await inboxGrid.reset();}));submit("rule-search-form","rule-search-form",()=>rulesGrid.reset());
-  $("confirm-form").addEventListener("submit",event=>{event.preventDefault();const archive=event.submitter?.id==="confirm-send-archive",note=$("confirm-note").value,method=confirmMethod,values={WorkKey:actingWork.WorkKey,ExpectedDecisionRevision:actingWork.DecisionRevision,Note:note};if(method==="SendAgain")values.ExpectedSourceRevision=confirmSourceRevision;run(null,()=>submitInstructions(confirmDialog,method,values,work=>{openConfirm(work,null,method==="SendAgain");$("confirm-note").value=note;},archive));});
+  $("confirm-form").addEventListener("submit",event=>{
+   event.preventDefault();
+   if(!$("confirm-dialog").open)return;
+   const row=confirmRow;
+   if(row&&!onInbox(row)){confirmDialog.close();return;}
+   const archive=event.submitter?.id==="confirm-send-archive",note=$("confirm-note").value,method=confirmMethod;
+   const values={WorkKey:actingWork.WorkKey,ExpectedDecisionRevision:actingWork.DecisionRevision,Note:note};
+   if(method==="SendAgain")values.ExpectedSourceRevision=confirmSourceRevision;
+   const submitDecision=()=>submitInstructions(confirmDialog,method,values,work=>{openConfirm(work,null,method==="SendAgain");$("confirm-note").value=note;},archive,row);
+   run(null,()=>row?inboxSelection.execute(submitDecision,[row]):submitDecision());
+  });
     $("note-form").addEventListener("submit",event=>{event.preventDefault();const note=$("note-text").value,method=event.submitter?.id==="note-dispatch"?"DispatchWithGuidance":"AddDispatchNote";run(null,()=>submitInstructions(noteDialog,method,{WorkKey:actingWork.WorkKey,ExpectedDecisionRevision:actingWork.DecisionRevision,Note:note},work=>{openNote(work);$("note-text").value=note;}));});
    submit("create-form","create-send",()=>{const name=$("create-name").value,note=$("create-note").value;return submitInstructions(createDialog,"CreateSessionAndSend",{WorkKey:actingWork.WorkKey,ExpectedDecisionRevision:actingWork.DecisionRevision,SessionName:name,Note:note},work=>{openCreate(work);$("create-note").value=note;});},true);
  $("pick-grid").addEventListener("change",event=>{const input=event.target.closest("input[name=pick-session]");if(!input)return;picked={SessionKey:input.value,Name:input.dataset.name};pickSelection();});

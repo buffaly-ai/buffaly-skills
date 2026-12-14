@@ -8,6 +8,7 @@ var EmailObservationsValidatorsFields = {
 		ThreadId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
 		Outcome : {Validators : [Validators.String], InvalidMessage: "Invalid Outcome. " + ValidatorDescriptions.Length(1, 255) },
 		ExpectedSourceRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedSourceRevision. " + ValidatorDescriptions.Length(1, 255) },
+		Subject : {Validators : [Validators.String], InvalidMessage: "Invalid Subject. " + ValidatorDescriptions.Length(1, 255) },
 		ConversationID : {Validators : [Validators.Integer], InvalidMessage: "Invalid ConversationID. " + ValidatorDescriptions.Integer() },
 		FromUtc : {Validators : [Validators.Date], InvalidMessage: "Invalid FromUtc. " + ValidatorDescriptions.Date() },
 		ExpectedRulesRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedRulesRevision. " + ValidatorDescriptions.Length(1, 255) },
@@ -16,6 +17,7 @@ var EmailObservationsValidatorsFields = {
 		SubmissionID : {Validators : [Validators.Integer], InvalidMessage: "Invalid SubmissionID. " + ValidatorDescriptions.Integer() },
 		Folder : {Validators : [Validators.String], InvalidMessage: "Invalid Folder. " + ValidatorDescriptions.Length(1, 255) },
 		Rule : {Validators : [Validators.String], InvalidMessage: "Invalid Rule. " + ValidatorDescriptions.Length(1, 255) },
+		Match : {Validators : [Validators.String], InvalidMessage: "Invalid Match. " + ValidatorDescriptions.Length(1, 255) },
 		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
 		Label : {Validators : [Validators.String], InvalidMessage: "Invalid Label. " + ValidatorDescriptions.Length(1, 255) },
 		WorkSession : {Validators : [Validators.String], InvalidMessage: "Invalid WorkSession. " + ValidatorDescriptions.Length(1, 255) },
@@ -1080,6 +1082,39 @@ class EmailObservationsService {
         );
     }
 
+    InstallArrivalRule(AccountKey, ObservationKey, ExpectedSourceRevision, Match, Subject, Outcome, Callback) {
+        return this.InstallArrivalRuleObject({ AccountKey:AccountKey,ObservationKey:ObservationKey,ExpectedSourceRevision:ExpectedSourceRevision,Match:Match,Subject:Subject,Outcome:Outcome }, Callback);
+    }
+
+    InstallArrivalRuleObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.InstallArrivalRule, this.InstallArrivalRule.onValidationError);
+
+        var pageUrl = this.Url + "/install-arrival-rule";
+        return this._invoke(
+            pageUrl,
+            "InstallArrivalRule",
+            { AccountKey: oObject.AccountKey,ObservationKey: oObject.ObservationKey,ExpectedSourceRevision: oObject.ExpectedSourceRevision,Match: oObject.Match,Subject: oObject.Subject,Outcome: oObject.Outcome },
+            this.InstallArrivalRule,
+            Callback
+        );
+    }
+
+    async InstallArrivalRuleAsync(AccountKey,ObservationKey,ExpectedSourceRevision,Match,Subject,Outcome) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.InstallArrivalRule,
+            [ AccountKey,ObservationKey,ExpectedSourceRevision,Match,Subject,Outcome ]
+        );
+    }
+
+    async InstallArrivalRuleObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.InstallArrivalRuleObject,
+            [ oObject ]
+        );
+    }
+
     PrepareConversationMessage(AccountKey, ThreadId, MessageId, Callback) {
         return this.PrepareConversationMessageObject({ AccountKey:AccountKey,ThreadId:ThreadId,MessageId:MessageId }, Callback);
     }
@@ -1585,6 +1620,15 @@ var EmailObservationsValidators = {
             Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
             SkipRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid SkipRows"} ,
             NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    InstallArrivalRule : {
+            AccountKey : {Validators: [Validators.Text], InvalidMessage: "Invalid AccountKey"} ,
+            ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} ,
+            ExpectedSourceRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedSourceRevision"} ,
+            Match : {Validators: [Validators.Text], InvalidMessage: "Invalid Match"} ,
+            Subject : {Validators: [Validators.Text], InvalidMessage: "Invalid Subject"} ,
+            Outcome : {Validators: [Validators.Text], InvalidMessage: "Invalid Outcome"} 
     },
 
     PrepareConversationMessage : {
