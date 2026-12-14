@@ -27,3 +27,6 @@ Use available height and width with undistorted image scaling, Fit, zoom, touch 
 ## 2026-12-14 - Browser navigation and popup control
 
 mountRemote keeps the user controlling the selected page, drops queued input on refresh and uses the existing toolbar for Switch to new window and Return to original. Closing the popup hides its image. Keyboard, zoom, fullscreen, release and end keep their existing roles. Release tests passed: DesktopAutomation 136, DesktopViewer 8, Process 43, plus Node remote-surface. Deployed staging UI not tested at commit time.
+
+## 2026-12-14 - Keep control during visible focus changes
+In mountRemote, a visible blur drops queued gestures without releasing the selected window. Hidden pages and transport loss still clear control. Compact the desktop toolbar, keep the masked input as the keyboard target, use shared icon controls for release and fullscreen, and make Keyboard primary while controlling. Node viewer, runtime console contract and Chrome focused-console-browser tests passed; live staging pending.

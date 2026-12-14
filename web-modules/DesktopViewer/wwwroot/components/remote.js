@@ -109,6 +109,7 @@ function desktopViewport(host, area, button, on, signal) {
 	});
 	const smaller = button('', 'minus', () => scale(.8));
 	const larger = button('', 'plus', () => scale(1.25));
+	for (const key of [fitButton, smaller, larger]) key.setAttribute('data-view','');
 	for (const [key, label] of [[smaller,'Zoom out'], [larger,'Zoom in']]) {
 		key.title = label;
 		key.setAttribute('aria-label', label);
@@ -146,8 +147,19 @@ export function mountRemote(host, state) {
 	.bf-desktop-host .bf-remote { height:100%; min-height:0; grid-template-columns:minmax(0,1fr); }
 	.bf-desktop-host .bf-remote-display { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); min-height:0; overscroll-behavior:contain; touch-action:pan-x pan-y pinch-zoom; }
 	.bf-desktop-host .bf-remote-display img { max-width:none; max-height:none; height:auto; user-select:none; }
-	.bf-desktop-host .ops-v2-focused-tool-input-actions { gap:.25rem; padding:.2rem; }
-	.bf-desktop-host input { min-width:3rem; width:7rem; flex:1 1 5rem; }
+	.bf-desktop-host .ops-v2-focused-tool-input-actions { gap:.35rem; padding:.45rem .5rem; position:relative; }
+	.bf-desktop-host .ops-v2-focused-tool-input-actions button { min-height:2.5rem; min-width:2.5rem; white-space:nowrap; padding-inline:.65rem; }
+	.bf-desktop-host .bf-remote-display { background:var(--buffaly-page-bg,#101827); }
+	.bf-desktop-host [role=status] { font-weight:600; }
+	.bf-desktop-host time { margin-inline-end:auto; }
+	.bf-desktop-host input { position:absolute; width:1px; height:1px; clip-path:inset(50%); padding:0; border:0; }
+	.bf-desktop-host button[data-view] { order:1; }
+	.bf-desktop-host button[data-end] { order:2; margin-inline-start:.25rem; }
+	@media(max-width:640px) {
+		.bf-desktop-host .ops-v2-focused-tool-input-actions { gap:.25rem; padding:.35rem; }
+		.bf-desktop-host .ops-v2-focused-tool-input-actions button { padding-inline:.45rem; }
+		.bf-desktop-host button[data-end] { margin-inline-start:auto; }
+	}
 	.bf-desktop-host:fullscreen { background:var(--buffaly-page-panel,#fff); }
 	.bf-desktop-host time { font-variant-numeric:tabular-nums; }
 	.bf-remote-display .xterm { width:max-content; }
@@ -180,16 +192,14 @@ export function mountRemote(host, state) {
 	};
 	let socket, timer, watchdog, sequence, busy, controlling, terminal, picture, ended = false, generation = 0;
 	const pending = [];
-	let ending = false, finishRequested = false, taking = false, retries = 0, bound = false;
+	let ending = false, finishRequested = false, retries = 0, bound = false;
 	const activate = button(consoleMode ? "Start" : "Take control", consoleMode ? "play" : "mouse-pointer", () => {
-		taking = !consoleMode;
 		send(consoleMode ? "Start" : "Take");
 	});
 	const release = button("Release control", "hand-paper", () => { reset(); send("Release"); });
 	// A window change is an explicit takeover, never a replay of the last gesture.
 	function changeWindow(action) {
 		reset();
-		taking = true;
 		switchWindow.hidden = returnWindow.hidden = true;
 		send(action);
 	}
@@ -215,7 +225,12 @@ export function mountRemote(host, state) {
 	const desktop = consoleMode ? null : desktopViewport(host, area, button, on, life.signal);
 	function showExpansion(full) {
 		expand.firstChild.className = full ? 'fas fa-compress' : 'fas fa-expand';
-		expand.lastChild.textContent = full ? 'Restore' : 'Full screen';
+		const label = full ? 'Restore' : 'Full screen';
+		if (consoleMode) expand.lastChild.textContent = label;
+		else {
+			expand.title = label;
+			expand.setAttribute('aria-label', label);
+		}
 		expand.setAttribute('aria-pressed', String(full));
 	}
 	const expand = button('Full screen', 'expand', async () => {
@@ -268,10 +283,20 @@ export function mountRemote(host, state) {
 	field.setAttribute("aria-label","Type in the selected window");
 	field.placeholder = "Type in window";
 	field.hidden = true;
-	if (!consoleMode) bar.append(field);
+	if (!consoleMode) {
+		bar.append(field);
+		finish.setAttribute('data-end','');
+		expand.setAttribute('data-view','');
+		time.title = 'Time remaining';
+		// Keep the shared button glyphs and accessible names without a second text entry row.
+		for (const [key, label] of [[expand,'Full screen'],[release,'Release control']]) {
+			key.title = label;
+			key.setAttribute('aria-label',label);
+			if (key.lastChild?.nodeType === 3) key.lastChild.textContent = '';
+		}
+	}
 	function reset() {
 		pending.length = 0;
-		taking = false;
 		controlling = false;
 		field.value = "";
 		field.hidden = true;
@@ -392,7 +417,6 @@ export function mountRemote(host, state) {
 					if (!consoleMode && reply.Data) frameDue = performance.now() + Math.min(140,state.Interval);
 					const closed = reply.Status === 'Window closed' && reply.CanReturn;
 					if (!controlling && !closed && !["Watching","Ready"].includes(reply.Status)) return lost(reply.Status, reply.Status.startsWith('Paused'));
-					if (controlling) taking = false;
 					if (!consoleMode && reply.Data) { desktop(picture); retries = 0; }
 					if (was && !controlling && !pending.some(a => a[0] === "Finish" || a[0] === "Cancel")) reset();
 					switchWindow.hidden = !reply.CanSwitch;
@@ -410,8 +434,8 @@ export function mountRemote(host, state) {
 						if (link) link.hidden = !controlling;
 					}
 					expand.hidden = !view?.canExpand && !document.fullscreenEnabled;
-					primary(closed ? returnWindow : reply.CanSwitch ? switchWindow : !controlling ? activate : consoleMode ? enter : release);
-					if (!was && controlling && (!consoleMode || !window.matchMedia('(any-pointer: coarse)').matches)) (terminal || field).focus();
+					primary(closed ? returnWindow : reply.CanSwitch ? switchWindow : !controlling ? activate : consoleMode ? enter : keyboard);
+					if (!was && controlling && !window.matchMedia('(any-pointer: coarse)').matches) (terminal || field).focus();
 					if (!consoleMode && controlling && !ending && performance.now() >= frameDue) send("Frame");
 					else if (pending.length) send(...pending.shift());
 					else {
@@ -450,12 +474,12 @@ export function mountRemote(host, state) {
 	on(bar,"keydown",e => {
 		if (e.key === "Escape" && e.target !== field) host.dispatchEvent(new CustomEvent("buffaly-remote-hide", { bubbles:true }));
 	});
-	// Losing focus is not a transport failure. Drop pending input and surrender the
-	// writer, but keep a visible stream. Hidden pages release via socket teardown.
+	// Browser chrome, fullscreen transitions and the IME can blur a visible viewer.
+	// Discard unfinished gestures, not the lease. Hidden pages still tear down the socket.
 	on(window,'blur',() => {
-		if (!consoleMode && !ended && !ending && !finishRequested && (controlling || taking)) {
-			reset();
-			send('Release');
+		if (!consoleMode && controlling && !ending && !finishRequested) {
+			pending.length = 0;
+			field.value = '';
 		}
 	});
 	function resume() {
@@ -473,7 +497,7 @@ export function mountRemote(host, state) {
 	on(window,"pagehide",stop);
 	const clock = setInterval(() => {
 		const seconds = Math.ceil((state.Deadline-Date.now())/1000);
-		time.textContent = ended ? "" : `${Math.max(0,seconds)}s left`;
+		time.textContent = ended ? '' : consoleMode ? `${Math.max(0,seconds)}s left` : `${Math.floor(Math.max(0,seconds)/60)}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
 		if (seconds <= 0 && !ended) { ended = true; lost("Time expired"); }
 		if (ended) clearInterval(clock);
 	},1000);
