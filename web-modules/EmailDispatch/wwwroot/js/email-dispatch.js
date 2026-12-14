@@ -449,7 +449,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   const {Sender,Subject}=source.Frame;
   const shared=Sender.toLowerCase()==="drive-shares-dm-noreply@google.com"&&Subject.startsWith("Document shared with you:");
   const play=Sender.toLowerCase()==="googleplay-noreply@google.com"&&Subject.startsWith("Upcoming changes to Google Play purchase");
-  $("arrival-source").replaceChildren(facts([["Account",account.Email],["From",Sender],["This email",Subject]]));
+  $("arrival-source").replaceChildren(details([["Account",account.Email],["From",Sender],["This email",Subject]]));
   $("arrival-match").value=shared?"Prefix":"Exact";
   $("arrival-subject").value=shared?"Document shared with you:":Subject;
   $("arrival-action").value=shared?"AutoDispatch":play?"Archive":"";
@@ -459,8 +459,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   const action=$("arrival-action").value;
   const targets=[...new Set(arrivalSource.Works.filter(work=>["Accepted","Suggested","AutomaticReady"].includes(work.State)&&work.Destination).map(work=>work.Destination))];
   const example=targets.length===1?`Session shown for this email: ${targets[0]}. `:"";
-  $("arrival-effect").textContent=(action==="Archive"?"Matching conversations skip the Email Dispatch Inbox. Your mailbox is unchanged. ":
-   action==="AutoDispatch"?example+"Each new email goes to a session only if the agent’s choice matches the saved route. Otherwise it stays for review. ":"")+"This rule won’t run on older emails.";
+  $("arrival-effect").textContent=action==="Archive"?"When a new email matches, the conversation goes straight to the Email Dispatch archive.":
+   action==="AutoDispatch"?example+"Email Dispatch sends new matches only when the agent and the saved route point to the same session. Other matches stay for review.":"";
  }
  $("arrival-action").addEventListener("change",arrivalEffect);
  $("arrival-match").addEventListener("change",()=>{if($("arrival-match").value==="Exact")$("arrival-subject").value=arrivalSource.Frame.Subject;});

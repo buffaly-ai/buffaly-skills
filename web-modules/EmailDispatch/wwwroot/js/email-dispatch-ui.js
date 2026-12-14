@@ -78,14 +78,26 @@ window.EmailDispatchUi = (() => {
    return result;
   };
  const status = (value,destination) => { const [name, kind] = state(value,destination); return text("span", name, "ed-status ed-status-" + kind); };
-  // Mailbox sync answer used by the page header and the evidence table (UI-STD-01 Principle 13). EmailAccountView.Error can
-  // hold an exception type and message (EmailDispatchApplication.Synchronize), so only its presence is used, never its text.
-  const syncState = account => !account?["Choose a mailbox","warning"]:!account.Connected?["Account disconnected","warning"]:!account.Available?["Needs reauthorization","warning"]:account.Error?["Mailbox check interrupted","warning"]:account.Phase==="Current"?["Stored mailbox synchronized","success"]:["Updating stored mailbox","warning"];
+  // Accounts, Inbox and Evidence share this answer. Error can contain private exception text.
+  // A previous success can survive a new baseline or catch-up, so check the current phase first.
+  function syncState(account) {
+   if(!account)return ["Choose a mailbox","warning"];
+   if(!account.Connected)return ["Disconnected","neutral"];
+   if(!account.Available)return ["Reconnect needed","warning"];
+   if(account.Error)return ["Sync failed","danger"];
+   switch(account.Phase){
+    case "Baseline":return ["Loading history","info"];
+    case "CatchUp":return ["Catching up","info"];
+    case "Current":return account.LastSuccessUtc?["Mail synchronized","success"]:["Not yet synced","neutral"];
+    case "NotStarted":return ["Not yet synced","neutral"];
+    default:return ["Needs inspection","warning"];
+   }
+  }
   const syncStatus = account => { const [name, kind] = syncState(account); return text("span", name, "ed-status ed-status-" + kind); };
   // Evidence vocabularies (UI-STD-01 Principle 4): the page shows these labels, never the sync phase, decision outcome,
   // tree-change kind or learning action tokens. An unmapped token reads as the shared "Needs inspection".
   const vocabularies = {
-   syncPhase:{NotStarted:"Not started",Baseline:"Reading recent mail",CatchUp:"Catching up on new mail",Current:"Up to date"},
+   syncPhase:{NotStarted:"Not started",Baseline:"Reading recent mail",CatchUp:"Catching up on new mail",Current:"New mail checks"},
    decisionOutcome:{Route:"Send to a session",NeedsDestination:"No suitable session",Notice:"Notice only",NoAction:"No action needed"},
    routingChange:{None:"Uses an existing category",AddChild:"Adds a new category",AddCommonParent:"Groups existing categories under a new one"},
    learningStep:{ToAddDispatchChild:"Add the new category",ToAddDispatchCommonParent:"Group categories under the new one",ToSetDispatchAttachment:"Route the category to the destination",ToRecordHistoricalDispatch:"Record this email as an example"}

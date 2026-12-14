@@ -7,7 +7,7 @@
 <script src="js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="js/kcs/grid4.js?v=0.2.0"></script>
 <script src="JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.1"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.6.1"></script>
   <script defer src="js/IFMail/WorkspaceControls.js?v=shared-mail-v1.2"></script><script defer src="js/IFMail/ComposeControls.js?v=compose-v2"></script><script defer src="js/IFMail/WorkspaceMarkup.js?v=navigation-v1"></script><script defer src="js/IFMail/Workspace.js?v=commands-v3"></script>
-<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.4"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.0"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.4"></script>
+<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.5"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.1"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.5"></script>
 <script defer src="js/email-dispatch-scribe.js?v=1"></script>
 </head>
 <body>
@@ -79,9 +79,10 @@
 <form id="arrival-form" class="ed-dialog-frame"><div class="ed-dialog-body">
 <h2 id="arrival-title" class="ed-dialog-title">Create rule</h2><p class="ed-message ed-dialog-message" role="alert" hidden></p>
 <div id="arrival-source"></div>
-<label for="arrival-match">Subject</label>
+<label for="arrival-match">Subject match</label>
 <select class="form-select" id="arrival-match"><option value="Exact">Is exactly</option><option value="Prefix">Starts with</option></select>
-<input id="arrival-subject" class="form-control" aria-label="Subject text" maxlength="512" required>
+<label for="arrival-subject">Subject text</label>
+<input id="arrival-subject" class="form-control" maxlength="512" required>
 <label for="arrival-action">For new messages that match</label>
 <select class="form-select" id="arrival-action" required autofocus><option value="">Choose an action</option><option value="Archive">Skip Inbox and archive in Email Dispatch</option><option value="AutoDispatch">Auto-dispatch to a verified session</option></select>
 <p class="ed-fact" id="arrival-effect" aria-live="polite"></p>

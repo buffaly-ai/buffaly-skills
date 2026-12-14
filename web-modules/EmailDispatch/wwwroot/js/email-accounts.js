@@ -1,7 +1,7 @@
 "use strict";
 // Selection belongs to each document URL, never shared server state or browser credentials.
 window.EmailDispatchAccounts=(()=>{
- const {$,text,escape,date,request,dialog,confirmation,run,notify,PagedGrid,SingleGridSelection}=EmailDispatchUi;
+ const {$,text,escape,date,syncStatus,request,dialog,confirmation,run,notify,PagedGrid,SingleGridSelection}=EmailDispatchUi;
  const key=window.EmailFF?.key??new URL(location.href).searchParams.get("account")??"";
  const accountDialog=dialog("account-dialog"),disconnectDialog=dialog("disconnect-dialog");
  const rebuildConfirm=confirmation("rebuild-history-dialog");
@@ -63,20 +63,13 @@ window.EmailDispatchAccounts=(()=>{
   cell.title=reason||`${label} unread Inbox ${count===1?"conversation":"conversations"}`;
   cell.setAttribute("aria-label",cell.title);
  }
- function syncStatus(account){
-  if(!account.Connected)return ["Disconnected","neutral"];
-  if(!account.Available)return ["Reconnect needed","warning"];
-  if(account.Error)return ["Sync failed","danger"];
-  if(account.Phase==="Baseline")return ["Loading history","info"];
-  return account.LastSuccessUtc?["Connected","success"]:["Not yet synced","neutral"];
- }
  function accountRow(account){
-  const [label,kind]=syncStatus(account),url=mailboxUrl(account),email=escape(account.Email);
+  const url=mailboxUrl(account),email=escape(account.Email);
   const address=account.Connected?`<a href="${escape(url.pathname+url.search+url.hash)}">${email}</a>`:email;
   const last=account.LastSuccessUtc?`<time title="${escape(date(account.LastSuccessUtc))}">${escape(DateUtil.ToShortDateTime(DateUtil.UTCToLocal(account.LastSuccessUtc)))}</time>`:"Never";
   return `<tr><td class="ed-account-address">${address}<span class="ed-cell-secondary">${escape(account.Provider)}</span></td>
    <td class="ed-account-count"><span data-unread-key="${escape(account.AccountKey)}" role="img"></span></td>
-   <td class="ed-account-status"><span class="ed-status ed-status-${kind}">${label}</span></td>
+   <td class="ed-account-status">${syncStatus(account).outerHTML}</td>
    <td class="ed-account-time">${last}</td></tr>`;
  }
  const grid=new PagedGrid("accounts","account-pager","account-search",args=>request(EmailSyncAccounts,"GetAccountPage",args),items=>`<table class="ed-grid Grid"><thead><tr><th>Account</th><th class="ed-account-count">Unread</th><th class="ed-account-status">Status</th><th class="ed-account-time">Last successful sync</th></tr></thead><tbody>${items.map(accountRow).join("")}</tbody></table>`,"No accounts match. Choose Add account to connect a mailbox.");
