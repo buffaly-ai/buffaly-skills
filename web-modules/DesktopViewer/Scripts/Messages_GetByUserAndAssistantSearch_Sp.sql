@@ -134,7 +134,8 @@ BEGIN
             AND CHARINDEX(N'[label: Level 2]', LTRIM(m.Content)) <> 1
             AND CHARINDEX(N'[timeline-label: Level 2]', LTRIM(m.Content)) <> 1
         ORDER BY
-            m.MessageID DESC;
+            m.MessageID DESC
+        OPTION (RECOMPILE);
 
         RETURN;
     END;

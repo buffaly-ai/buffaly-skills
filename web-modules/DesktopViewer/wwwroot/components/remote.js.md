@@ -23,3 +23,7 @@ consoleViewport reports intrinsic rows and touch keys through buffaly-focused-co
 ## 2026-12-14 - Fold desktop interaction
 
 Use available height and width with undistorted image scaling, Fit, zoom, touch pan and native fullscreen. Release on visible blur rather than blanking, recover to Watching on return or transient disconnect without replay, and expose End session through Bind/Finish even while paused. Preserve server window validation and explicit retake. Node remote-surface and runtime console contracts and offline Chrome focused host tests passed. No physical Fold or live deployment test at commit time.
+
+## 2026-12-14 - Browser navigation and popup control
+
+mountRemote keeps the user controlling the selected page, drops queued input on refresh and uses the existing toolbar for Switch to new window and Return to original. Closing the popup hides its image. Keyboard, zoom, fullscreen, release and end keep their existing roles. Release tests passed: DesktopAutomation 136, DesktopViewer 8, Process 43, plus Node remote-surface. Deployed staging UI not tested at commit time.

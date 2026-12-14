@@ -186,6 +186,15 @@ export function mountRemote(host, state) {
 		send(consoleMode ? "Start" : "Take");
 	});
 	const release = button("Release control", "hand-paper", () => { reset(); send("Release"); });
+	// A window change is an explicit takeover, never a replay of the last gesture.
+	function changeWindow(action) {
+		reset();
+		taking = true;
+		switchWindow.hidden = returnWindow.hidden = true;
+		send(action);
+	}
+	const switchWindow = button('Switch to new window', 'external-link-alt', () => changeWindow('Switch'));
+	const returnWindow = button('Return to original', 'arrow-left', () => changeWindow('Return'));
 	const keys = document.createElement('div');
 	keys.className = 'bf-console-keys';
 	keys.hidden = true;
@@ -373,17 +382,23 @@ export function mountRemote(host, state) {
 					busy = false;
 					if (finishRequested) { pending.length = 0; send('Finish'); return; }
 					if (!consoleMode && ending && pending.length) { send(...pending.shift()); return; }
+					if (!consoleMode && ['Switch','Return'].includes(pending[0]?.[0])) { send(...pending.shift()); return; }
+					if (reply.DiscardInput) { pending.length = 0; field.value = ''; }
 					if (consoleMode && reply.Data) view.update(terminal);
 					if (status.textContent !== reply.Status) status.textContent = reply.Status;
 					const was = controlling;
 					controlling = ["Controlling","Running"].includes(reply.Status);
 					// Only a captured image moves the deadline. Input acknowledgements cannot defer it.
 					if (!consoleMode && reply.Data) frameDue = performance.now() + Math.min(140,state.Interval);
-					if (!controlling && !["Watching","Ready"].includes(reply.Status)) return lost(reply.Status, reply.Status.startsWith('Paused'));
+					const closed = reply.Status === 'Window closed' && reply.CanReturn;
+					if (!controlling && !closed && !["Watching","Ready"].includes(reply.Status)) return lost(reply.Status, reply.Status.startsWith('Paused'));
 					if (controlling) taking = false;
 					if (!consoleMode && reply.Data) { desktop(picture); retries = 0; }
 					if (was && !controlling && !pending.some(a => a[0] === "Finish" || a[0] === "Cancel")) reset();
-					activate.hidden = controlling;
+					switchWindow.hidden = !reply.CanSwitch;
+					returnWindow.hidden = !reply.CanReturn;
+					if (picture) picture.hidden = !!closed;
+					activate.hidden = controlling || closed;
 					keyboard.hidden = !controlling;
 					field.hidden = release.hidden = consoleMode || !controlling;
 					if (consoleMode && !controlling) area.inert = true;
@@ -395,7 +410,7 @@ export function mountRemote(host, state) {
 						if (link) link.hidden = !controlling;
 					}
 					expand.hidden = !view?.canExpand && !document.fullscreenEnabled;
-					primary(!controlling ? activate : consoleMode ? enter : release);
+					primary(closed ? returnWindow : reply.CanSwitch ? switchWindow : !controlling ? activate : consoleMode ? enter : release);
 					if (!was && controlling && (!consoleMode || !window.matchMedia('(any-pointer: coarse)').matches)) (terminal || field).focus();
 					if (!consoleMode && controlling && !ending && performance.now() >= frameDue) send("Frame");
 					else if (pending.length) send(...pending.shift());
