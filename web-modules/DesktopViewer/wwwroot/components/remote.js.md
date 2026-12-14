@@ -30,3 +30,7 @@ mountRemote keeps the user controlling the selected page, drops queued input on 
 
 ## 2026-12-14 - Keep control during visible focus changes
 In mountRemote, a visible blur drops queued gestures without releasing the selected window. Hidden pages and transport loss still clear control. Compact the desktop toolbar, keep the masked input as the keyboard target, use shared icon controls for release and fullscreen, and make Keyboard primary while controlling. Node viewer, runtime console contract and Chrome focused-console-browser tests passed; live staging pending.
+
+## 2026-12-14 - Follow related sign-in pages
+mountRemote renders the origin selector inside the existing toolbar, discards pending input on selection and sends only an index. Origins are text, not HTML. Other viewer modes keep the selector hidden.
+BI-1.0 validation: 122 browser non-integration tests, 8 DesktopViewer tests, 6 core browser/notice tests and Node remote-surface passed. Real managed Chrome with synthetic HTTPS pages passed delayed separate popup, manual switch, input readback, automatic return and handback via source Flow. Staging and real authentication not tested.

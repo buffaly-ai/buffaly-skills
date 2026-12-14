@@ -205,6 +205,36 @@ export function mountRemote(host, state) {
 	}
 	const switchWindow = button('Switch to new window', 'external-link-alt', () => changeWindow('Switch'));
 	const returnWindow = button('Return to original', 'arrow-left', () => changeWindow('Return'));
+	// The server owns membership; never accept a URL or a target handle from the client.
+	const pages = document.createElement('select');
+	pages.setAttribute('aria-label', 'Browser window');
+	pages.hidden = true;
+	bar.append(pages);
+	let labels = '';
+	on(pages, 'change', () => {
+		pending.length = 0;
+		field.value = '';
+		pages.disabled = true;
+		send('Select', pages.value);
+	});
+	function showPages(reply) {
+		const names = reply.BrowserOrigins;
+		if (!names) return;
+		if (!Array.isArray(names) || !names.length || !names[reply.BrowserIndex]) throw new Error('Invalid window selection.');
+		const key = JSON.stringify(names);
+		if (key !== labels) {
+			pages.replaceChildren(...names.map((name, i) => {
+				const option = document.createElement('option');
+				option.value = String(i);
+				option.textContent = names.length === 1 ? name : `${i + 1}. ${name}`;
+				return option;
+			}));
+			labels = key;
+		}
+		pages.value = String(reply.BrowserIndex);
+		pages.disabled = names.length === 1;
+		pages.hidden = false;
+	}
 	const keys = document.createElement('div');
 	keys.className = 'bf-console-keys';
 	keys.hidden = true;
@@ -304,6 +334,7 @@ export function mountRemote(host, state) {
 	}
 	function stop() {
 		generation++;
+		pages.hidden = true;
 		bound = false;
 		reset();
 		clearTimeout(watchdog);
@@ -409,6 +440,7 @@ export function mountRemote(host, state) {
 					if (!consoleMode && ending && pending.length) { send(...pending.shift()); return; }
 					if (!consoleMode && ['Switch','Return'].includes(pending[0]?.[0])) { send(...pending.shift()); return; }
 					if (reply.DiscardInput) { pending.length = 0; field.value = ''; }
+					showPages(reply);
 					if (consoleMode && reply.Data) view.update(terminal);
 					if (status.textContent !== reply.Status) status.textContent = reply.Status;
 					const was = controlling;
