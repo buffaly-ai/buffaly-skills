@@ -174,6 +174,24 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 .ed-grid a[aria-current=true]{color:var(--ed-accent-ink);font-weight:700}
 .ed-grid tbody tr:has(a[aria-current=true]){background:var(--ed-accent-soft)}
 .ed-grid .ed-sender-cell{width:23%}.ed-grid .ed-state-cell{width:22%}.ed-grid .ed-rule-name{width:34%}.ed-grid .ed-rule-state{width:16%}
+.ed-grid .ed-inbox-cell{width:26%}
+.ed-grid .ed-inbox-address{overflow-wrap:anywhere}
+.ed-inbox-label{gap:.375rem;padding:.2rem .625rem;font-size:var(--ed-text-sm);font-weight:500;vertical-align:middle}
+.ed-inbox-label::before{content:"";flex:0 0 .5rem;height:.5rem;border-radius:50%;background:var(--ed-dot)}
+.ed-inbox-label[data-tone="0"]{background:#d9f5ef;color:#10594f;--ed-dot:#0d9488}
+.ed-inbox-label[data-tone="1"]{background:#eee8ff;color:#57319b;--ed-dot:#8555d7}
+.ed-inbox-label[data-tone="2"]{background:#ffeed8;color:#854010;--ed-dot:#df7b23}
+.ed-inbox-label[data-tone="3"]{background:#fce5ef;color:#8e2857;--ed-dot:#d74687}
+.ed-inbox-label[data-tone="4"]{background:#dff3ff;color:#155778;--ed-dot:#138ac0}
+.ed-inbox-label[data-tone="5"]{background:#e4f4df;color:#315f27;--ed-dot:#539744}
+.ed-inbox-label[data-tone="6"]{background:#ffe6e1;color:#913d31;--ed-dot:#de6352}
+.ed-inbox-label[data-tone="7"]{background:#e5e9ff;color:#373f90;--ed-dot:#606bd8}
+.ed-inbox-label[data-tone="8"]{background:#fbf1cb;color:#755307;--ed-dot:#bc8b08}
+.ed-inbox-label[data-tone="9"]{background:#e1edff;color:#1e4991;--ed-dot:#3879dd}
+.ed-inbox-cell .ed-inbox-prefix{display:none}
+.ed-mobile-meta .ed-inbox-label{margin-block:.25rem .125rem}
+/* Keep the screen-reader note inside the clipped subject when a long title overflows. */
+.ed-grid a[target="_blank"]{position:relative}
 /* State and its applicable commands stay together; narrow cells wrap the group without clipping a target. */
 .ed-row-state{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem}
 .ed-row-actions{display:inline-flex;align-items:center;gap:.125rem;flex-shrink:0}
@@ -464,7 +482,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  main>.ed-view{padding:1rem .75rem;border-radius:var(--ed-radius)}
  .ed-heading{gap:.75rem;margin-bottom:1rem}.ed-heading .ed-status{margin:0}.ed-heading>.btn{width:auto}
  .ed-toolbar{display:block}.ed-filter{margin-top:.75rem}.ed-filter select{flex:1;min-width:0}.ed-search{width:100%;max-width:none}
- .ed-grid .ed-sender-cell,.ed-grid .ed-time-cell{display:none}.ed-grid .ed-state-cell{width:38%}.ed-grid th,.ed-grid td{padding:.625rem .5rem}.ed-mobile-meta{display:block}
+ .ed-grid .ed-sender-cell,.ed-grid .ed-inbox-cell,.ed-grid .ed-time-cell{display:none}.ed-grid .ed-state-cell{width:38%}.ed-grid th,.ed-grid td{padding:.625rem .5rem}.ed-mobile-meta{display:block}
  .ed-grid .ed-rule-name{width:38%}.ed-grid .ed-rule-state{width:24%}.ed-rule-behavior{font-size:var(--ed-text-sm)}
  .ed-pager{gap:.375rem}.ed-secondary-actions{gap:.75rem}
  .ed-message-tools{gap:.25rem .5rem}.ed-message-secondary{width:100%;justify-content:flex-start}

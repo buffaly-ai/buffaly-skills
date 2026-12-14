@@ -137,16 +137,24 @@
    if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"&&!combinedRoute())location.hash="#accounts";
   }
   function combinedRoute(){return location.hash==="#all-ifmail"&&!window.EmailFF;}
+  // Keep the same mailbox color across pages and filters, independent of row order.
+  function inboxLabel(accountKey,email){
+   let hash=0;
+   for(let i=0;i<accountKey.length;i++)hash=(Math.imul(hash,31)+accountKey.charCodeAt(i))>>>0;
+   return `<span class="ed-recipient-chip ed-inbox-label" data-tone="${hash%10}"><span><span class="ed-inbox-prefix">Inbox: </span>${escape(email)}</span></span>`;
+  }
   // Each reader owns one account for its entire document lifetime, including drafts and reply credentials.
   function combinedRows(items){
-   return `<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">Participants</th><th>Conversation</th><th class="ed-time-cell">Last active</th></tr></thead><tbody>${items.map(({AccountKey,Email,Conversation:c})=>{
+   return `<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">Participants</th><th>Conversation</th><th class="ed-inbox-cell">Inbox</th><th class="ed-time-cell">Last active</th></tr></thead><tbody>${items.map(({AccountKey,Email,Conversation:c})=>{
     const href=escape(EmailDispatchAccounts.threadUrl(AccountKey,c.ConversationID));
+    const inbox=inboxLabel(AccountKey,Email);
     const subject=escape(c.Subject||"No subject"),people=escape(c.Participants||"No participants"),when=escape(date(c.LatestMessageUtc,true));
     const unread=c.UnreadCount>0?`<strong>${c.UnreadCount} unread · </strong>`:"";
     return `<tr data-row-href="${href}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${people}">${people}</span></td>
      <td><a href="${href}" target="_blank" rel="noopener" title="${subject}">${unread}${subject}<span class="visually-hidden"> (opens in new tab)</span></a>
-     <span class="ed-cell-secondary" title="${escape(Email)}">${escape(Email)}</span><span class="ed-cell-secondary ed-mobile-meta">${when} · ${people}</span>
-     <span class="ed-cell-secondary">${escape(c.Snippet)}</span></td><td class="ed-time-cell" title="${escape(date(c.LatestMessageUtc))}">${when}</td></tr>`;
+     <span class="ed-mobile-meta ed-inbox-address">${inbox}</span><span class="ed-cell-secondary ed-mobile-meta">${when} · ${people}</span>
+     <span class="ed-cell-secondary">${escape(c.Snippet)}</span></td>
+     <td class="ed-inbox-cell ed-inbox-address">${inbox}</td><td class="ed-time-cell" title="${escape(date(c.LatestMessageUtc))}">${when}</td></tr>`;
    }).join("")}</tbody></table>`;
   }
   let combinedSearch="";
