@@ -15,3 +15,11 @@ Only image replies advance the control refresh deadline. A due frame runs before
 ## 2026-12-14 - Size the console around the prompt
 
 mountRemote now uses the focused header, sizes a scrollable viewport around the unchanged Windows grid, tracks visual viewport changes, and provides fullscreen and queued touch keys without requesting the touch keyboard on connection. Remote surface and runtime console Node tests passed. Physical keyboard overlays not tested.
+
+## 2026-12-14 - Shared focused console layout (UI-STD-01 Rule 7)
+
+consoleViewport reports intrinsic rows and touch keys through buffaly-focused-content. The owner hosts the toolbar and handles expansion and Hide; no shell lookups or injected dialog rules remain. The 96x28 grid and VT queue are unchanged. Chrome offline host test, Node surface, runtime console and CSS ownership tests and generation checks passed. No deployment or physical phone test.
+
+## 2026-12-14 - Fold desktop interaction
+
+Use available height and width with undistorted image scaling, Fit, zoom, touch pan and native fullscreen. Release on visible blur rather than blanking, recover to Watching on return or transient disconnect without replay, and expose End session through Bind/Finish even while paused. Preserve server window validation and explicit retake. Node remote-surface and runtime console contracts and offline Chrome focused host tests passed. No physical Fold or live deployment test at commit time.

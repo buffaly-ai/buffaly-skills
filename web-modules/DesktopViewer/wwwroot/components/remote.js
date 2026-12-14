@@ -21,32 +21,23 @@ function assets() {
 
 // Keep the Windows 96 × 28 character grid intact. Size its viewport to the live prompt,
 // including when a software keyboard changes the visual viewport without resizing the page.
-function consoleViewport(host, bar, area, on, signal) {
+function consoleViewport(host, bar, area, keys, signal) {
 	const panel = host.firstChild;
-	const shell = host.closest('.ops-v2-focused-tool-input-shell');
-	const overlay = shell?.closest('.ops-v2-focused-tool-input-host--interactive-site');
-	const chrome = shell?.querySelector('.ops-v2-focused-tool-input-chrome');
-	const frame = overlay || panel;
-	const viewport = window.visualViewport;
-	let term, expanded = false, lines = 0, paint = 0;
+	let term, layout, lines = 0, paint = 0;
 	panel.classList.add('bf-console');
-	bar.classList.add('bf-console-actions');
-	if (chrome) {
-		// Reuse the focused dialog's title and Hide action instead of another title row.
-		chrome.append(bar);
+	host.dispatchEvent(new CustomEvent('buffaly-focused-content', {
+		bubbles:true, detail:{ toolbar:bar, signal, attach(owner) { layout = owner; } }
+	}));
+	if (layout) {
+		host.classList.add('bf-console-host');
 		panel.classList.add('bf-console-embedded');
 	}
 	function fit() {
 		paint = 0;
 		const screen = area.querySelector('.xterm-screen');
 		const row = screen && term ? screen.offsetHeight / term.rows : 0;
-		const height = viewport ? viewport.height : window.innerHeight;
-		frame.style.setProperty('--bf-console-height', `${height}px`);
-		frame.style.setProperty('--bf-console-top', `${viewport ? viewport.offsetTop : 0}px`);
-		const keys = panel.querySelector('.bf-console-keys');
-		const controls = (chrome || bar).offsetHeight + keys.offsetHeight;
 		const content = term ? Math.max(6, lines + 1) * row + 24 : 0;
-		frame.style.setProperty('--bf-console-size', `${Math.ceil(controls + content + 4)}px`);
+		layout?.setHeight(keys.offsetHeight + content);
 		if (!row) return;
 		// Don't pull the user back to the prompt when reading terminal scrollback.
 		const buffer = term.buffer.active;
@@ -62,18 +53,11 @@ function consoleViewport(host, bar, area, on, signal) {
 	}
 	const observer = new ResizeObserver(schedule);
 	observer.observe(area);
-	observer.observe(chrome || bar);
-	on(window, 'resize', schedule);
-	if (viewport) {
-		on(viewport, 'resize', schedule);
-		on(viewport, 'scroll', schedule);
-	}
+	observer.observe(keys);
 	signal.addEventListener('abort', () => {
 		observer.disconnect();
 		window.cancelAnimationFrame(paint);
-		if (chrome) bar.remove();
-		frame.classList.remove('bf-console-expanded');
-		for (const name of ['height', 'top', 'size']) frame.style.removeProperty('--bf-console-' + name);
+		if (layout) host.classList.remove('bf-console-host');
 	}, { once:true });
 	return {
 		update(current) {
@@ -88,12 +72,59 @@ function consoleViewport(host, bar, area, on, signal) {
 			}
 			schedule();
 		},
-		toggle() {
-			expanded = !expanded;
-			frame.classList.toggle('bf-console-expanded', expanded);
-			schedule();
-			return expanded;
+		canExpand: Boolean(layout),
+		toggle() { return layout.toggle(); }
+	};
+}
+
+// Resize only the captured image. The relay validates the original window bounds on every input.
+function desktopViewport(host, area, button, on, signal) {
+	host.classList.add('bf-desktop-host');
+	let image, zoom = 1, fit = false;
+	function size() {
+		if (!image?.naturalWidth || !area.clientWidth || !area.clientHeight) return;
+		const width = area.clientWidth;
+		const heightFit = area.clientHeight * image.naturalWidth / image.naturalHeight;
+		// Fill the width on a foldable; Fit always reveals the entire frame without distortion.
+		const baseWidth = Math.min(width, heightFit);
+		const px = fit ? baseWidth : Math.max(baseWidth, Math.min(width, heightFit * 1.6)) * zoom;
+		image.style.width = `${Math.floor(Math.max(baseWidth, px))}px`;
+	}
+	function scale(factor) {
+		if (!image?.naturalWidth) return;
+		const before = image.getBoundingClientRect();
+		const x = (area.scrollLeft + area.clientWidth / 2) / before.width;
+		const y = (area.scrollTop + area.clientHeight / 2) / before.height;
+		const base = Math.min(area.clientWidth, area.clientHeight * image.naturalWidth / image.naturalHeight * 1.6);
+		zoom = Math.min(4, before.width * factor / base);
+		fit = false;
+		size();
+		area.scrollLeft = image.offsetWidth * x - area.clientWidth / 2;
+		area.scrollTop = image.offsetHeight * y - area.clientHeight / 2;
+	}
+	const fitButton = button('Fit', 'compress-arrows-alt', () => {
+		fit = true;
+		zoom = 1;
+		size();
+	});
+	const smaller = button('', 'minus', () => scale(.8));
+	const larger = button('', 'plus', () => scale(1.25));
+	for (const [key, label] of [[smaller,'Zoom out'], [larger,'Zoom in']]) {
+		key.title = label;
+		key.setAttribute('aria-label', label);
+	}
+	const observer = new ResizeObserver(size);
+	observer.observe(area);
+	signal.addEventListener('abort', () => {
+		observer.disconnect();
+		host.classList.remove('bf-desktop-host');
+	}, { once:true });
+	return current => {
+		if (image !== current) {
+			image = current;
+			size();
 		}
+		fitButton.hidden = smaller.hidden = larger.hidden = false;
 	};
 }
 
@@ -111,33 +142,22 @@ export function mountRemote(host, state) {
 	.bf-remote [hidden] { display:none; }
 	.bf-remote-display { overflow:auto; min-width:0; }
 	.bf-remote-display img { display:block; max-width:100%; max-height:100%; margin:auto; }
+	.bf-desktop-host { display:block; width:100%; height:100%; min-height:0; }
+	.bf-desktop-host .bf-remote { height:100%; min-height:0; grid-template-columns:minmax(0,1fr); }
+	.bf-desktop-host .bf-remote-display { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); min-height:0; overscroll-behavior:contain; touch-action:pan-x pan-y pinch-zoom; }
+	.bf-desktop-host .bf-remote-display img { max-width:none; max-height:none; height:auto; user-select:none; }
+	.bf-desktop-host .ops-v2-focused-tool-input-actions { gap:.25rem; padding:.2rem; }
+	.bf-desktop-host input { min-width:3rem; width:7rem; flex:1 1 5rem; }
+	.bf-desktop-host:fullscreen { background:var(--buffaly-page-panel,#fff); }
+	.bf-desktop-host time { font-variant-numeric:tabular-nums; }
 	.bf-remote-display .xterm { width:max-content; }
-	.ops-v2-focused-tool-input-host--interactive-site:has(.bf-console) {
-		top:var(--bf-console-top,0); height:var(--bf-console-height,100dvh); bottom:auto;
-		padding:clamp(.25rem,1.5vw,1rem); align-items:center; justify-content:center; box-sizing:border-box;
-	}
-	.ops-v2-focused-tool-input-host--interactive-site .ops-v2-focused-tool-input-shell:has(.bf-console) {
-		height:min(100%,var(--bf-console-size,18rem)); max-width:60rem; min-height:0;
-	}
-	.ops-v2-focused-tool-input-host--interactive-site.bf-console-expanded { padding:0; }
-	.ops-v2-focused-tool-input-host--interactive-site.bf-console-expanded .ops-v2-focused-tool-input-shell:has(.bf-console) {
-		max-width:none; height:100%; border-radius:0;
-	}
-	.ops-v2-focused-tool-input-chrome:has(.bf-console-actions) { flex:none; flex-wrap:wrap; padding:.45rem .6rem; gap:.4rem; }
-	.ops-v2-focused-tool-input-chrome:has(.bf-console-actions) > .ops-v2-focused-tool-input-title { flex:1 0 8rem; }
-	.ops-v2-focused-tool-input-chrome:has(.bf-console-actions) > :not(.bf-console-actions).ops-v2-focused-tool-input-actions { order:2; }
-	.bf-console-actions.ops-v2-focused-tool-input-actions { display:flex; align-items:center; max-width:100%; flex-wrap:wrap; gap:.4rem; }
-	.ops-v2-interactive-site-root :has(> .bf-console-embedded) { display:block; height:100%; min-height:0; }
-	.bf-console-actions [hidden], .bf-console-keys[hidden] { display:none; }
-	.bf-console-actions time { font-variant-numeric:tabular-nums; }
-	.bf-remote.bf-console { height:min(var(--bf-console-height,100dvh),var(--bf-console-size,18rem)); min-height:0; grid-template-rows:auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); }
+	.bf-console-host { display:block; height:100%; min-height:0; }
+	.bf-remote.bf-console { min-height:0; grid-template-rows:auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); }
 	.bf-remote.bf-console-embedded { height:100%; grid-template-rows:minmax(0,1fr) auto; }
-	.bf-console.bf-console-expanded { position:fixed; inset:var(--bf-console-top,0) 0 auto; height:var(--bf-console-height,100dvh); z-index:1; background:var(--buffaly-page-panel,#fff); }
 	.bf-console .bf-remote-display { background:#000; padding:.6rem; min-height:0; overscroll-behavior:contain; }
-	.bf-console .bf-console-keys { display:flex; gap:.35rem; padding:.4rem; overflow-x:auto; align-items:center; }
+	.bf-console .bf-console-keys:not([hidden]) { display:flex; gap:.35rem; padding:.4rem; overflow-x:auto; align-items:center; }
 	.bf-console .bf-console-keys button { flex:1 0 auto; white-space:nowrap; }
 	@media(max-width:640px) {
-		.ops-v2-focused-tool-input-chrome:has(.bf-console-actions) > .bf-console-actions { order:3; flex:1 0 100%; }
 		.bf-console .bf-console-keys button { padding-inline:.45rem; min-width:2.4rem; min-height:2.6rem; }
 		.bf-console .bf-console-keys button:nth-child(-n+4) i { display:none; }
 		.bf-console .bf-console-keys { gap:.2rem; padding-inline:.2rem; }
@@ -160,25 +180,43 @@ export function mountRemote(host, state) {
 	};
 	let socket, timer, watchdog, sequence, busy, controlling, terminal, picture, ended = false, generation = 0;
 	const pending = [];
-	let ending = false;
-	const activate = button(consoleMode ? "Start" : "Take control", consoleMode ? "play" : "mouse-pointer", () => send(consoleMode ? "Start" : "Take"));
+	let ending = false, finishRequested = false, taking = false, retries = 0, bound = false;
+	const activate = button(consoleMode ? "Start" : "Take control", consoleMode ? "play" : "mouse-pointer", () => {
+		taking = !consoleMode;
+		send(consoleMode ? "Start" : "Take");
+	});
 	const release = button("Release control", "hand-paper", () => { reset(); send("Release"); });
 	const keys = document.createElement('div');
 	keys.className = 'bf-console-keys';
 	keys.hidden = true;
 	if (consoleMode) host.firstChild.append(keys);
-	const view = consoleMode ? consoleViewport(host, bar, area, on, life.signal) : null;
+	const view = consoleMode ? consoleViewport(host, bar, area, keys, life.signal) : null;
 	const keyboard = button("Keyboard", "keyboard", () => (terminal || field).focus(), consoleMode ? keys : bar);
-	const finish = button(state.Mode === "Watch" ? "Stop watching" : "Hand back", "check", () => { reset(); send("Finish"); });
+	const finish = button('End session', 'times', () => {
+		if (ended || finishRequested) return;
+		finishRequested = true;
+		reset();
+		status.textContent = 'Ending session…';
+		if (bound && socket?.readyState === WebSocket.OPEN) send('Finish');
+		else void connect();
+	});
 	const cancel = button("Cancel", "times", () => { reset(); send("Cancel"); });
 	const retry = button("Reconnect", "sync-alt", connect);
 	const close = button("Close", "times", () => host.dispatchEvent(new CustomEvent("buffaly-remote-close", { bubbles:true })));
-	const expand = consoleMode && button('Full screen', 'expand', () => {
-		const full = view.toggle();
+	const desktop = consoleMode ? null : desktopViewport(host, area, button, on, life.signal);
+	function showExpansion(full) {
 		expand.firstChild.className = full ? 'fas fa-compress' : 'fas fa-expand';
 		expand.lastChild.textContent = full ? 'Restore' : 'Full screen';
 		expand.setAttribute('aria-pressed', String(full));
+	}
+	const expand = button('Full screen', 'expand', async () => {
+		if (view?.canExpand) return showExpansion(view.toggle());
+		try {
+			if (document.fullscreenElement === host) await document.exitFullscreen();
+			else await host.requestFullscreen();
+		} catch { status.textContent = 'Full screen unavailable'; }
 	});
+	if (!view?.canExpand) on(document, 'fullscreenchange', () => showExpansion(document.fullscreenElement === host));
 	// Send VT input through the same ordered queue as physical keys. Don't focus the IME on taps.
 	function shortcut(label, icon, text) {
 		const key = button(label, icon, () => {
@@ -224,6 +262,7 @@ export function mountRemote(host, state) {
 	if (!consoleMode) bar.append(field);
 	function reset() {
 		pending.length = 0;
+		taking = false;
 		controlling = false;
 		field.value = "";
 		field.hidden = true;
@@ -231,6 +270,7 @@ export function mountRemote(host, state) {
 	}
 	function stop() {
 		generation++;
+		bound = false;
 		reset();
 		clearTimeout(watchdog);
 		socket?.close();
@@ -241,13 +281,23 @@ export function mountRemote(host, state) {
 		view?.update(null);
 		area.replaceChildren();
 		for (const b of bar.querySelectorAll("button")) b.hidden = true;
+		finish.hidden = consoleMode || ended;
 	}
-	function lost(label) {
+	function lost(label, recover = false) {
 		stop();
 		status.textContent = label;
 		retry.hidden = ended || Date.now() >= state.Deadline;
 		close.hidden = !ended && !retry.hidden;
 		primary(retry.hidden ? close : retry);
+		if (!consoleMode && !retry.hidden && !document.hidden && (recover || finishRequested)) {
+			if (retries < 5) {
+				status.textContent = finishRequested ? 'Ending session…' : 'Reconnecting…';
+				timer = setTimeout(connect, 350 * 2 ** retries++);
+			} else if (finishRequested) {
+				finishRequested = false;
+				status.textContent = 'End not confirmed. Try again.';
+			}
+		}
 	}
 	function send(Action,Text = "",X = 0,Y = 0) {
 		if (ended || socket?.readyState !== WebSocket.OPEN) return;
@@ -260,18 +310,18 @@ export function mountRemote(host, state) {
 			return;
 		}
 		busy = true;
-		watchdog = setTimeout(() => lost("No response. Check the last entry."), Action === "Bind" ? 70000 : 10000);
+		watchdog = setTimeout(() => lost("No response. Check the last entry.", true), Action === "Bind" ? 70000 : 10000);
 		socket.send(JSON.stringify({ Sequence:++sequence, Action, Text, X, Y }));
 	}
 	async function connect() {
 		stop();
-		if (ended || life.signal.aborted) return;
+		if (ended || life.signal.aborted || Date.now() >= state.Deadline) return;
 		if (document.hidden) return lost("Paused");
 		const epoch = generation;
 		busy = ending = false;
 		sequence = 0;
 		frameDue = Infinity;
-		status.textContent = "Connecting…";
+		status.textContent = finishRequested ? 'Ending session…' : 'Connecting…';
 		try {
 			if (consoleMode) {
 				await assets();
@@ -291,19 +341,29 @@ export function mountRemote(host, state) {
 				area.append(picture);
 			}
 			socket = new WebSocket(`wss://${location.host}${base}remote`);
-			watchdog = setTimeout(() => lost("Connection unavailable"), 8000);
+			watchdog = setTimeout(() => lost("Connection unavailable", true), 8000);
 			socket.onopen = () => {
 				if (epoch !== generation) return;
 				clearTimeout(watchdog);
 				socket.send(state.Id);
 				send("Bind");
 			};
-			socket.onclose = () => { if (epoch === generation) lost("Disconnected. Check access or reopen the handoff."); };
+			socket.onclose = () => { if (epoch === generation) lost("Disconnected. Check access or reopen the handoff.", true); };
 			socket.onmessage = async event => {
 				if (epoch !== generation) return;
 				try {
 					const reply = JSON.parse(event.data);
 					if (reply.Final) { ended = true; lost(reply.Status); return; }
+					// Finish is explicit user intent, never input. A new pipe must Bind first,
+					// even when the selected window no longer permits capture.
+					bound = true;
+					if (finishRequested) {
+						clearTimeout(watchdog);
+						busy = false;
+						pending.length = 0;
+						send('Finish');
+						return;
+					}
 					if (reply.Data) {
 						if (consoleMode) await new Promise(resolve => terminal.write(Uint8Array.from(atob(reply.Data), c => c.charCodeAt(0)),resolve));
 						else { picture.src = "data:image/jpeg;base64," + reply.Data; await picture.decode(); }
@@ -311,13 +371,17 @@ export function mountRemote(host, state) {
 					if (generation !== epoch) return;
 					clearTimeout(watchdog);
 					busy = false;
+					if (finishRequested) { pending.length = 0; send('Finish'); return; }
+					if (!consoleMode && ending && pending.length) { send(...pending.shift()); return; }
 					if (consoleMode && reply.Data) view.update(terminal);
 					if (status.textContent !== reply.Status) status.textContent = reply.Status;
 					const was = controlling;
 					controlling = ["Controlling","Running"].includes(reply.Status);
 					// Only a captured image moves the deadline. Input acknowledgements cannot defer it.
 					if (!consoleMode && reply.Data) frameDue = performance.now() + Math.min(140,state.Interval);
-					if (!controlling && !["Watching","Ready"].includes(reply.Status)) return lost(reply.Status);
+					if (!controlling && !["Watching","Ready"].includes(reply.Status)) return lost(reply.Status, reply.Status.startsWith('Paused'));
+					if (controlling) taking = false;
+					if (!consoleMode && reply.Data) { desktop(picture); retries = 0; }
 					if (was && !controlling && !pending.some(a => a[0] === "Finish" || a[0] === "Cancel")) reset();
 					activate.hidden = controlling;
 					keyboard.hidden = !controlling;
@@ -328,9 +392,9 @@ export function mountRemote(host, state) {
 					cancel.hidden = !consoleMode;
 					if (consoleMode) {
 						keys.hidden = !controlling;
-						expand.hidden = false;
 						if (link) link.hidden = !controlling;
 					}
+					expand.hidden = !view?.canExpand && !document.fullscreenEnabled;
 					primary(!controlling ? activate : consoleMode ? enter : release);
 					if (!was && controlling && (!consoleMode || !window.matchMedia('(any-pointer: coarse)').matches)) (terminal || field).focus();
 					if (!consoleMode && controlling && !ending && performance.now() >= frameDue) send("Frame");
@@ -340,7 +404,7 @@ export function mountRemote(host, state) {
 						const delay = !controlling ? Math.max(500,state.Interval) : consoleMode ? (reply.Data ? 0 : Math.min(140,state.Interval)) : Math.max(0,frameDue-performance.now());
 						timer = setTimeout(() => send(consoleMode ? "Read" : "Frame"), delay);
 					}
-				} catch { if (generation === epoch) lost("Display interrupted"); }
+				} catch { if (generation === epoch) lost("Display interrupted", true); }
 			};
 		} catch { if (generation === epoch) lost("Unable to open the display"); }
 	}
@@ -349,7 +413,7 @@ export function mountRemote(host, state) {
 		event.preventDefault();
 		const r = picture.getBoundingClientRect();
 		send(action,"",(event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);
-		field.focus({ preventScroll:true });
+		if (!window.matchMedia('(any-pointer: coarse)').matches) field.focus({ preventScroll:true });
 	}
 	on(area,"click",e => point(e,"Click"));
 	on(area,"wheel",e => point(e,e.deltaY < 0 ? "Up" : "Down"));
@@ -368,9 +432,29 @@ export function mountRemote(host, state) {
 			e.preventDefault(); e.stopPropagation(); send("Key",e.key);
 		}
 	});
-	on(bar,"keydown",e => { if (e.key === "Escape" && e.target !== field) host.closest(".ops-v2-focused-tool-input-shell")?.querySelector(".ops-v2-focused-tool-input-minimize")?.click(); });
-	on(window,"blur",() => { if (!consoleMode && !ended) lost("Paused"); });
-	on(document,"visibilitychange",() => { if (document.hidden && !ended) lost("Paused"); });
+	on(bar,"keydown",e => {
+		if (e.key === "Escape" && e.target !== field) host.dispatchEvent(new CustomEvent("buffaly-remote-hide", { bubbles:true }));
+	});
+	// Losing focus is not a transport failure. Drop pending input and surrender the
+	// writer, but keep a visible stream. Hidden pages release via socket teardown.
+	on(window,'blur',() => {
+		if (!consoleMode && !ended && !ending && !finishRequested && (controlling || taking)) {
+			reset();
+			send('Release');
+		}
+	});
+	function resume() {
+		if (!consoleMode && !ended && !document.hidden && !bound && socket?.readyState !== WebSocket.CONNECTING) {
+			retries = 0;
+			void connect();
+		}
+	}
+	on(document,'visibilitychange',() => {
+		if (document.hidden && !ended) lost('Paused');
+		else resume();
+	});
+	on(window,'online',resume);
+	on(window,'pageshow',e => { if (e.persisted) resume(); });
 	on(window,"pagehide",stop);
 	const clock = setInterval(() => {
 		const seconds = Math.ceil((state.Deadline-Date.now())/1000);
