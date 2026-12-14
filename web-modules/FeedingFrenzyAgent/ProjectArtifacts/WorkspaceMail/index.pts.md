@@ -18,3 +18,7 @@ WorkspaceScheduleSkill exposes ToReadSalesSchedule through the same installed Us
 ## 2026-12-13 - Direct Google Calendar operations for sales reps
 Extend WorkspaceScheduleSkill with selected calendars, paged event query, detail, create, edit and delete. Require exact IDs and version, explicit user intent, unambiguous times and no guests. Keep mail draft-only. Daily briefings stay in Feeding Frenzy.
 Release: Commerce 105/105, tools 185/186 (known Razor presentation failure), BuildOnly three CRM profiles and normal workspace with 16 controlled calls. Synthetic Google only, no live account acceptance.
+
+## 2026-12-14 - Direct linked IF.Mail sending and replies
+Expose ToStartLinkedEmailDraft, ToSendLinkedEmailDraft and ToGetLinkedEmailSubmission in normal workspace. Require explicit user instruction and exact sender/revision readback. Gmail and primary sending remain manual.
+Release: both SQL/HTTP modes passed with captured SDK sends for New/Reply/ReplyAll, correct From and thread, stale/foreign rejection, replay and unlink before dispatch. 49 switcher cases passed. No external sends or deployment. Normal workspace offline 26 actions and 20 controlled calls; agent suite 188/189, unrelated assisted-calling Razor source assertion failed. Filtered shared authorization test required suite settings initialization and passed in full run.
