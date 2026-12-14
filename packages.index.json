@@ -25329,7 +25329,7 @@
       "PackageType": "WebModule",
       "Title": "Passive contextual experience recall",
       "Description": "Buffaly Web Module package for Passive contextual experience recall.",
-      "Version": "0.1.45",
+      "Version": "0.1.46",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/Recall",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/Recall",
@@ -25340,11 +25340,11 @@
       "Files": [
         {
           "Path": "Buffaly.Agent.Recall.dll",
-          "Sha256": "8fe4693f8e3aa85018b36e2fc3bcf66a8220e0017270137e9142bd5905a6a832"
+          "Sha256": "68987a242cd29788a0ff3bedb476f019c800191222f0c17cfa00fa67c8a321dd"
         },
         {
           "Path": "ProjectArtifacts/Agents/recall-companion.agent.json",
-          "Sha256": "5d8f9694dc5c7a30d3e5e24de9d7db211deeba12d699ce68cbeefed35b3d6899"
+          "Sha256": "3db0e2493f97068c949b4294363d1bc15a802d95eb0f4e5c7ddcdebb0e03437d"
         },
         {
           "Path": "ProjectArtifacts/Skills/Recall/Companion.prompt.md",
@@ -25361,6 +25361,10 @@
         {
           "Path": "ProjectArtifacts/Skills/Recall/index.pts",
           "Sha256": "13b071efd7b6b61ed27b3155f900bb5e109e0c11694d7052adabe0e3374de28e"
+        },
+        {
+          "Path": "ProjectArtifacts/Skills/Recall/User.Companion.pts",
+          "Sha256": "36ca9b390b3f8d72eabb3d66899caf67b9a9b8e3e64e371c070343be69ee7f53"
         },
         {
           "Path": "web-module.json",

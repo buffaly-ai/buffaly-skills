@@ -1,0 +1,34 @@
+reference Ontology.Simulation Simulation;
+reference Buffaly.Agent.Recall Recall;
+import Simulation Ontology.Simulation.StringWrapper String;
+import Recall Buffaly.Agent.Recall.UserRecallCompanion RestrictedRecall;
+prototype BaseObject;
+prototype SemanticEntityBase : BaseObject;
+prototype ProtoScriptAction : BaseObject { String Description = new String(); }
+prototype RecallCompanionAction : ProtoScriptAction;
+prototype RecallCompanionEntity : SemanticEntityBase;
+prototype ToDispatchRecallObservation : BaseObject
+{
+	function Execute(string callbackJson) : string { return RestrictedRecall.Render(callbackJson); }
+}
+prototype ToFindRecallContexts : RecallCompanionAction
+{
+	Description = "Find this user's saved contexts for the admitted request.";
+	function Execute(string situation) : string { return RestrictedRecall.Find(situation); }
+}
+prototype ToReadRecallContext : RecallCompanionAction
+{
+	Description = "Read an exact saved context and revision by its matching phrase and name.";
+	function Execute(string prototypeName, string phrase, int characterOffset = 0, string expectedHash = "") : string
+	{ return RestrictedRecall.Read(prototypeName, phrase, characterOffset, expectedHash); }
+}
+prototype ToListObservedSourceSessionLocalMemories : RecallCompanionAction
+{
+	Description = "Read saved memory from the originating session only.";
+	function Execute(int characterOffset = 0, string expectedHash = "") : string { return RestrictedRecall.Memories(characterOffset, expectedHash); }
+}
+prototype ToSendRecallContext : RecallCompanionAction
+{
+	Description = "Send applicable guidance to the originating active turn only. Cite each saved context or memory in the required feedback format. Send nothing if there is no finding.";
+	function Execute(string feedbackMarkdown) : string { return RestrictedRecall.Send(feedbackMarkdown); }
+}
