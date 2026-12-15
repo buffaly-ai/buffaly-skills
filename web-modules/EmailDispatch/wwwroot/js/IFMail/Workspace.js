@@ -98,34 +98,43 @@ window.IFMailWorkspace={create(host){
     unreadButton.addEventListener("click",showFilters);showFilters();
    let countsGeneration=0;
    async function refreshCounts(){const generation=++countsGeneration;let counts;try{counts=await call("GetMailFolderUnreadCounts");}catch(error){if(generation===countsGeneration)host.folderCounts?.(null,error);throw error;}if(generation!==countsGeneration)return;host.folderCounts?.(counts,null);for(const count of counts){const anchor=root.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;anchor.setAttribute("aria-description",`${count.UnreadTotal} unread conversations`);}}
+  // The owning list supplies the mailbox for each conversation. Never switch the open reader to run a batch.
+  function bindBulk(grid,commands,{key,label,currentFolder,resolve,afterChange,compact}){
   async function bulk(items,selection,changes){
    const failed=[],failedIDs=[];let completed=0;
    for(const item of items){try{
+    const {call,MailboxID,ConversationID}=await resolve(item);
     let skip=0,more=true;
     while(more){
-     const page=await call("GetMailConversation",{ConversationID:item.ConversationID,SkipRows:skip,NumRows:100});
+     const page=await call("GetMailConversation",{ConversationID,SkipRows:skip,NumRows:100});
+     if(!page.Items.length||page.HasMore&&(!Number.isInteger(page.NextOffset)||page.NextOffset<=skip))throw new UserError("Reopen the conversation before trying again.");
      for(const row of page.Items){
       // Reload authoritative complete state, never replace unrelated labels or preferences from a list snapshot.
       const current=await call("GetMailMessage",{MessageID:row.MessageID});
       const updated=typeof changes==="function"?changes(current):changes;
-      await call("SaveMailState",{Request:{MailboxID:account.MailboxID,MessageID:current.MessageID,IsRead:current.IsRead,IsArchived:current.IsArchived,IsTrashed:current.IsTrashed,IsSpam:current.IsSpam,IsStarred:current.IsStarred,Labels:current.Labels,...updated}});
+      await call("SaveMailState",{Request:{MailboxID,MessageID:current.MessageID,IsRead:current.IsRead,IsArchived:current.IsArchived,IsTrashed:current.IsTrashed,IsSpam:current.IsSpam,IsStarred:current.IsStarred,Labels:current.Labels,...updated}});
      }
-     if(page.HasMore&&page.NextOffset<=skip)throw new UserError("The conversation page did not advance.");
      more=page.HasMore;skip=page.NextOffset;
     }
-    selection.selected.delete(item.ConversationID);completed++;
-    }catch(error){console.error("Mailbox bulk action failed",error);failed.push(item.Subject||"No subject");failedIDs.push(item.ConversationID);}}
+    selection.selected.delete(key(item));completed++;
+    }catch(error){console.error("Mailbox bulk action failed",error);failed.push(label(item));failedIDs.push(key(item));}}
      notify(failed.length?`${completed} conversations updated. Could not finish: ${failed.join("; ")}. These remain selected; retry to finish.`:`${completed} ${completed===1?"conversation":"conversations"} updated.`,failed.length?"Error":"Success");selection.refresh(failedIDs);
-     await refreshCounts();
+     await afterChange();
   }
-  const selection=new EmailDispatchUi.GridSelection(list,bulkHost,item=>item.ConversationID,item=>item.Subject||"No subject","Archive",(items,control)=>bulk(items,control,{IsArchived:true}),"fa-archive",true);
-    selection.addBusyControl(unreadButton);
-    selection.addBusyControl(find("mail-options"));selection.addBusyControl(clearSearch);
+  const selection=new EmailDispatchUi.GridSelection(grid,commands,key,label,"Archive",(items,control)=>bulk(items,control,{IsArchived:true}),"fa-archive",compact);
   const bulkFolders=new Map([[selection.command,["Inbox","Sent","All"]]]);
   [["Mark read",{IsRead:true},"fa-envelope-open",null],["Mark unread",{IsRead:false},"fa-envelope",null],["Move to trash",{IsTrashed:true},"fa-trash",["Inbox","Sent","Spam","Archive","All"]],["Restore",{IsTrashed:false},"fa-undo",["Trash"]],["Mark spam",{IsSpam:true},"fa-ban",["Inbox","Sent","Archive","All"]],["Not spam",{IsSpam:false},"fa-inbox",["Spam"]],["Move to inbox",{IsArchived:false},"fa-inbox",["Archive"]]].forEach(([label,changes,icon,folders])=>bulkFolders.set(selection.addAction(label,(items,control)=>bulk(items,control,changes),icon),folders));
-  selection.isAvailable=control=>folder!=="Drafts"&&(!bulkFolders.get(control)||bulkFolders.get(control).includes(folder));
+  selection.isAvailable=control=>currentFolder()!=="Drafts"&&(!bulkFolders.get(control)||bulkFolders.get(control).includes(currentFolder()));
     selection.addAction("Apply label",async(items,control)=>{const label=await chooseLabel();if(label===null)return;await bulk(items,control,current=>({Labels:current.Labels.includes(label)?current.Labels:[...current.Labels,label]}));},"fa-tag");
-      const awareness=host.awareness(()=>call("GetMailFolderConversations",{Folder:"Inbox",Label:null,Search:"",FromUtc:null,BeforeUtc:null,SkipRows:0,NumRows:25}),()=>{if(canLeave())location.hash="#mail/Inbox";});
+  return selection;
+  }
+  const selection=bindBulk(list,bulkHost,{
+   key:item=>item.ConversationID,label:item=>item.Subject||"No subject",currentFolder:()=>folder,compact:true,
+   resolve:item=>({call,MailboxID:account.MailboxID,ConversationID:item.ConversationID}),afterChange:refreshCounts
+  });
+  selection.addBusyControl(unreadButton);
+  selection.addBusyControl(find("mail-options"));selection.addBusyControl(clearSearch);
+  const awareness=host.awareness(()=>call("GetMailFolderConversations",{Folder:"Inbox",Label:null,Search:"",FromUtc:null,BeforeUtc:null,SkipRows:0,NumRows:25}),()=>{if(canLeave())location.hash="#mail/Inbox";});
 const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder==="Drafts"){bulkHost.hidden=true;find("mail-list").querySelectorAll("[data-selection-cell]").forEach(cell=>cell.remove());}else bulkHost.hidden=false;};
   // Refresh only the current bounded page. Never replace an editor, an active selection or a filter being entered.
   function listIdle(){
@@ -295,5 +304,5 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
  document.addEventListener("submit",event=>{if(!root.contains(event.target)&&!canLeave())event.preventDefault();},{capture:true,signal:life.signal});
  document.addEventListener("click",event=>{const anchor=event.target.closest("a[href]");if(anchor&&!root.contains(anchor)&&!anchor.hash.startsWith("#mail")&&!canLeave())event.preventDefault();},{capture:true,signal:life.signal});
   function dispose(){if(disposed)return;cancel();disposed=true;life.abort();clearInterval(poll);awareness.dispose?.();frame.dispose?.();host.dispose?.();root.replaceChildren();}
- return {route,cancel,canLeave,dispose};
+ return {route,cancel,canLeave,dispose,bindBulk};
 }};

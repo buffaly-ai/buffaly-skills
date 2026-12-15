@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="css/email-dispatch.css?v=0.12.1">
 <script src="js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="js/kcs/grid4.js?v=0.2.0"></script>
 <script src="JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.2"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.6.1"></script>
-  <script defer src="js/IFMail/WorkspaceControls.js?v=shared-mail-v1.2"></script><script defer src="js/IFMail/ComposeControls.js?v=compose-v2"></script><script defer src="js/IFMail/WorkspaceMarkup.js?v=navigation-v1"></script><script defer src="js/IFMail/Workspace.js?v=commands-v3"></script>
-<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.6"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.2"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.6"></script>
+  <script defer src="js/IFMail/WorkspaceControls.js?v=shared-mail-v1.2"></script><script defer src="js/IFMail/ComposeControls.js?v=compose-v2"></script><script defer src="js/IFMail/WorkspaceMarkup.js?v=navigation-v1"></script><script defer src="js/IFMail/Workspace.js?v=commands-v4"></script>
+<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.6"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.2"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.7"></script>
 <script defer src="js/email-dispatch-scribe.js?v=1"></script>
 </head>
 <body>
@@ -24,6 +24,12 @@
 <button type="button" class="btn btn-outline-secondary" id="combined-refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i>Check mail</button>
 </form>
 <div id="combined-issues" class="ed-message" role="status" hidden></div>
+<div id="combined-commands" class="ed-actions ed-selection-commands" role="group" aria-label="Selected conversations"></div>
+<section id="combined-review" hidden aria-labelledby="combined-review-title">
+<h2 id="combined-review-title" class="ed-subject-line" tabindex="-1"></h2>
+<div id="combined-messages" class="ed-grid-host ed-fact"></div><div id="combined-messages-pager" class="ed-pager" aria-label="Messages in this conversation"></div>
+<div id="combined-decisions" aria-live="polite"></div>
+</section>
 <div id="combined-list" class="ed-grid-host" aria-busy="true"></div><div id="combined-pager" class="ed-pager" aria-label="All IF.Mail pages"></div>
 </section>
 <section id="view-inbox" class="ed-view" aria-labelledby="inbox-title">
