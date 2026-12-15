@@ -105,10 +105,10 @@ window.IFMailComposeControls={create(EmailDispatchUi,root=document,commandRoot=n
  class AttachmentPreview{
   constructor(host){this.host=host;this.url=null;host.id="view-mail-attachment";host.className="ed-view";host.hidden=true;root.querySelector(".ed-workspace-content").append(host);}
   reset(){if(this.url)URL.revokeObjectURL(this.url);this.url=null;this.host.replaceChildren();}
-  show(file,messageID){
+  show(file,messageHref){
    this.reset();const bytes=Uint8Array.from(atob(file.DataBase64),char=>char.charCodeAt(0));
    this.url=URL.createObjectURL(new Blob([bytes],{type:file.ContentType}));
-   const back=EmailDispatchUi.link("Back to message","#mail-message/"+messageID,"ed-back");
+   const back=EmailDispatchUi.link("Back to message",messageHref,"ed-back");
    const download=EmailDispatchUi.link("Download "+file.FileName,this.url);download.download=file.FileName;
    this.host.replaceChildren(back,text("h1",file.FileName),download);
    if(["image/png","image/jpeg","image/gif","image/webp"].includes(file.ContentType)){const image=document.createElement("img");image.src=this.url;image.alt=file.FileName;image.className="ed-attachment-preview";this.host.append(image);}

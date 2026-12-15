@@ -77,7 +77,10 @@ window.IFMailWorkspace={create(host){
   list.extraKey=()=>[folder,appliedFilters];
  function table(head,rows,keys){return `<table class="ed-grid Grid"><thead><tr>${head.map(value=>`<th>${escape(value)}</th>`).join("")}</tr></thead><tbody>${rows.map((row,index)=>`<tr kcs:RowKey="${keys[index]}">${row.map(cell=>`<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;}
  function dateBound(id){const value=$(id).value;return value?new Date(value+"T00:00:00").toISOString():null;}
-  const messageRoute=id=>`#mail-message/${id}`+(outgoing==="Sent"?`/all-ifmail/Sent/${account.MailboxID}/${conversation}`:"");
+  // Keep the origin in the same route segments for the message and its attachment.
+  const readerOrigin=()=>outgoing==="Sent"?`/all-ifmail/Sent/${account.MailboxID}/${conversation}`:"";
+  const messageRoute=id=>`#mail-message/${id}${readerOrigin()}`;
+  const attachmentRoute=id=>`#mail-file/${message.MessageID}${readerOrigin()}/${id}`;
   const threads=new PagedGrid("mail-thread-messages","mail-thread-pager","mail-search",async args=>{
    const thread=conversation,page=await call("GetMailConversation",{ConversationID:thread,SkipRows:args.SkipRows,NumRows:args.NumRows});
    if(outgoing==="Sent"&&page.Items.some(item=>item.MailboxID!==account.MailboxID||item.ConversationID!==thread))throw new UserError("The conversation changed. Reopen Sent.");
@@ -94,11 +97,18 @@ window.IFMailWorkspace={create(host){
    const items=threads.page.Items;
    context.hidden=items.length===1&&!threads.page.HasMore&&threads.skip===0;
    const current=outgoing==="Sent"?items.findLast(item=>item.Direction==="Outgoing"):items.at(-1);
-   if(current)run(null,()=>openMessage(current.MessageID,threadToken));
+   // IF.Mail projects the same complete MessageView for a freshly fetched page and a detail read.
+   // Explicit links and read-only Sent review still resolve the requested message independently.
+   if(current)run(null,()=>openMessage(current.MessageID,threadToken,outgoing?null:current));
    else $("mail-text").textContent=items.length?"Choose a message or another page to review this conversation.":"No messages on this page. Choose the previous page or return to mail.";
   };
   const context=find("mail-thread-context");context.append(text("h2","Messages in this conversation"),find("mail-thread-messages"),find("mail-thread-pager"));find("view-mail-message").append(context);
- const attachments=new PagedGrid("mail-attachments","mail-attachment-pager","mail-search",args=>call("GetMailAttachments",{MessageID:message.MessageID,SkipRows:args.SkipRows,NumRows:args.NumRows}),items=>table(["File","Size"],items.map(item=>[`<a href="#mail-file/${message.MessageID}/${item.AttachmentID}">${escape(item.FileName)}</a>`,escape(item.ByteLength.toLocaleString()+" bytes")]),items.map(item=>item.AttachmentID)),"No attachments.");
+ const attachments=new PagedGrid("mail-attachments","mail-attachment-pager","mail-search",args=>call("GetMailAttachments",{MessageID:message.MessageID,SkipRows:args.SkipRows,NumRows:args.NumRows}),items=>table(["File","Size"],items.map(item=>[`<a href="${attachmentRoute(item.AttachmentID)}">${escape(item.FileName)}</a>`,escape(item.ByteLength.toLocaleString()+" bytes")]),items.map(item=>item.AttachmentID)),"No attachments.");
+ async function openAttachment(messageID,attachmentID,token){
+  showView("mail-attachment");
+  const file=await call("GetMailAttachment",{MessageID:messageID,AttachmentID:attachmentID});
+  if(active(token))preview.show(file,messageRoute(messageID));
+ }
   function beginReader(loading){
    const back=find("mail-message-back"),label="Back to "+(outgoing?"All IF.Mail "+outgoing:fromCombined?"All IF.Mail":folder);
    back.href=returnRoute();back.title=label;back.setAttribute("aria-label",label);
@@ -111,7 +121,7 @@ window.IFMailWorkspace={create(host){
   async function ensureAccount(){if(!account)account=await host.account();return account;}
  function listCommands(){const commands=$("mail-commands");commands.replaceChildren();if(account.CanDraft)commands.append(button("Compose",()=>create("New"),true,"fa-plus",true,compactNavigation));}
    const bulkHost=find("mail-bulk-commands");
-    // GridSelection owns this query control's lock through both bulk work and the asynchronous list refresh.
+   // Query changes remain available during a background write, not during a foreground load.
     function unreadToggle(container,change){
      const control=button("Unread only",()=>change(control.getAttribute("aria-pressed")!=="true"),false,"fa-envelope",false);
      control.setPressed=value=>{control.setAttribute("aria-pressed",String(value));control.classList.toggle("active",value);};
@@ -124,14 +134,51 @@ window.IFMailWorkspace={create(host){
     $("mail-options").addEventListener("click",()=>{if(selection.running||selection.loading)return;$("mail-label").value=filterFields.Label;$("mail-from").value=filterFields.From;$("mail-before").value=filterFields.Before;optionsDialog.open();});
     $("mail-options-form").addEventListener("submit",event=>{event.preventDefault();if(selection.running||selection.loading)return;filterFields={Label:$("mail-label").value,From:$("mail-from").value,Before:$("mail-before").value};appliedFilters={Search:$("mail-search").value,Label:filterFields.Label||null,FromUtc:dateBound("mail-from"),BeforeUtc:dateBound("mail-before"),UnreadOnly:appliedFilters.UnreadOnly};showFilters();optionsDialog.close();list.reset();});
     unreadButton.addEventListener("click",showFilters);showFilters();
-   let countsGeneration=0;
-   async function refreshCounts(){const generation=++countsGeneration;let counts;try{counts=await call("GetMailFolderUnreadCounts");}catch(error){if(generation===countsGeneration)host.folderCounts?.(null,error);throw error;}if(generation!==countsGeneration)return;host.folderCounts?.(counts,null);for(const count of counts){const anchor=root.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;anchor.setAttribute("aria-description",`${count.UnreadTotal} unread conversations`);}}
-  // The owning list supplies the mailbox for each conversation. Never switch the open reader to run a batch.
-  function bindBulk(grid,commands,{key,label,currentFolder,resolve,afterChange,compact}){
-  async function bulk(items,selection,changes){
-   const failed=[],failedIDs=[];let completed=0;
-   for(const item of items){try{
-    const {call,MailboxID,ConversationID}=await resolve(item);
+   let countsGeneration=0,counts=[];
+   const opening=new Map();
+   // A later choice can still be queued behind the first request. Keep this document's
+   // immutable mailbox binding until the final choice on every affected message settles.
+   let deferredNavigation=null;
+   function deferMailboxNavigation(url){
+    if(!opening.size||url.origin!==location.origin||url.pathname!==location.pathname||url.search===location.search)return false;
+    deferredNavigation={from:location.href,to:url.href,version};
+    notify("Saving mail changes before switching accounts…","Info");
+    return true;
+   }
+   function finishMailboxNavigation(){
+    const next=deferredNavigation;deferredNavigation=null;
+    if(next&&next.version===version&&next.from===location.href&&canLeave())location.assign(next.to);
+   }
+   const removed=new Map();
+   function displayCounts(){
+    for(const count of counts){
+     const anchor=root.querySelector(`#mail-folders a[href="#mail/${count.Folder}"]`);if(!anchor)continue;
+     let badge=anchor.querySelector(".ed-unread-count");if(!badge){badge=text("span","","ed-unread-count");badge.setAttribute("aria-hidden","true");anchor.append(badge);}
+     badge.textContent=count.UnreadTotal>0?String(count.UnreadTotal):"";
+     anchor.title=`${count.Folder}: ${count.UnreadTotal} unread conversations`;
+     anchor.setAttribute("aria-description",`${count.UnreadTotal} unread conversations`);
+    }
+    const inbox=counts.find(item=>item.Folder==="Inbox");
+    if(inbox)host.inboxCount?.(inbox.UnreadTotal,opening.size>0||pendingMail.size>0);
+   }
+   async function refreshCounts(){
+    if(opening.size||pendingMail.size)return;
+    const generation=++countsGeneration;let result;
+    try{result=await call("GetMailFolderUnreadCounts");}catch(error){if(generation===countsGeneration)host.folderCounts?.(null,error);throw error;}
+    if(generation!==countsGeneration)return;
+    counts=result;host.folderCounts?.(counts,null);displayCounts();
+   }
+  // Share in-flight ownership across the personal and combined grids. Native IDs repeat across accounts.
+  const pendingMail=new Map(),mailLists=[];
+  const personalKey=id=>JSON.stringify([host.accountKey,account.MailboxID,id]);
+  function drawUnread(row,total){
+   row.classList.toggle("ed-mail-unread",total>0);
+   let dot=row.querySelector(".ed-mail-unread-dot");
+   if(!total){dot?.remove();return;}
+   if(!dot){dot=text("span","","ed-mail-unread-dot");dot.setAttribute("role","img");row.querySelector(".ed-mail-time").append(dot);}
+   dot.setAttribute("aria-label",`${total} unread`);
+  }
+  async function writeConversation({call,MailboxID,ConversationID},changes){
     let skip=0,more=true;
     while(more){
      const page=await call("GetMailConversation",{ConversationID,SkipRows:skip,NumRows:100});
@@ -139,34 +186,157 @@ window.IFMailWorkspace={create(host){
      for(const row of page.Items){
       // Reload authoritative complete state, never replace unrelated labels or preferences from a list snapshot.
       const current=await call("GetMailMessage",{MessageID:row.MessageID});
+      if(current.MessageID!==row.MessageID||current.MailboxID!==MailboxID||current.ConversationID!==ConversationID)throw new UserError("The conversation changed. Check mail again.");
       const updated=typeof changes==="function"?changes(current):changes;
       await call("SaveMailState",{Request:{MailboxID,MessageID:current.MessageID,IsRead:current.IsRead,IsArchived:current.IsArchived,IsTrashed:current.IsTrashed,IsSpam:current.IsSpam,IsStarred:current.IsStarred,Labels:current.Labels,...updated}});
      }
      more=page.HasMore;skip=page.NextOffset;
     }
-    selection.selected.delete(key(item));completed++;
-    }catch(error){console.error("Mailbox bulk action failed",error);failed.push(label(item));failedIDs.push(key(item));}}
-     notify(failed.length?`${completed} conversations updated. Could not finish: ${failed.join("; ")}. These remain selected; retry to finish.`:`${completed} ${completed===1?"conversation":"conversations"} updated.`,failed.length?"Error":"Success");selection.refresh(failedIDs);
-     await afterChange();
   }
+  // A projection belongs to one rendered page. Keep the detached node and its handlers only
+  // until the owning request settles or a new server page replaces it.
+  function bindBulk(grid,commands,{key,label,currentFolder,resolve,afterChange,compact,unreadOnly,isVisible,combined=false}){
+   const identity=item=>combined?key(item):personalKey(key(item));
+   const container=find(grid.ContentControlID)??document.getElementById(grid.ContentControlID);
+   let generation=0;
+   const projected=new Map(),settled=new Map();
+   function project(item,entry){
+    const id=identity(item),summary=combined?item.Conversation:item;
+    if(projected.has(id))return;
+    const items=grid.page.Items,index=items.indexOf(item),row=container.querySelector("tbody")?.rows[index];
+    if(!row)return;
+    const input=row.querySelector("input[data-grid-select]");
+    selection.selected.delete(key(item));selection.retained.delete(key(item));input.checked=false;
+    const scope=currentFolder(),change=entry.changes;
+    const moves=scope==="Inbox"&&(change.IsArchived||change.IsSpam||change.IsTrashed)||
+     scope==="Sent"&&(change.IsSpam||change.IsTrashed)||scope==="Trash"&&change.IsTrashed===false||
+     scope==="Archive"&&change.IsArchived===false||scope==="Spam"&&change.IsSpam===false;
+    // Moving one message need not remove a multi-message conversation. Leave the
+    // thread to the authoritative refresh if its remaining folder membership is unknown.
+    const hide=moves&&(!entry.single||summary.ThreadCount<=1)||change.IsRead===true&&unreadOnly();
+    const old=summary.UnreadCount;
+    const total=change.IsRead===undefined?old:change.IsRead?0:summary.ThreadCount;
+    if(!combined&&!entry.counter&&pendingMail.has(id)){
+     const count=counts.find(value=>value.Folder===scope);
+     const delta=Number(!hide&&total>0)-Number(old>0);
+     if(count&&delta&&count.UnreadTotal+delta>=0){
+      count.UnreadTotal+=delta;entry.counter={count,delta};displayCounts();
+     }
+    }
+    const point=document.createComment("pending mail");
+    if(hide){
+     row.replaceWith(point);items.splice(index,1);
+     if(!items.length){const table=point.parentElement.closest("table");table.hidden=true;table.after(text("div",grid.empty,"ed-empty"));}
+     grid.BindCount();
+    }else{
+     row.inert=true;row.setAttribute("aria-busy","true");
+     if(change.IsRead!==undefined){summary.UnreadCount=total;drawUnread(row,total);}
+    }
+    projected.set(id,success=>{
+     if(!success&&point.isConnected){
+      point.replaceWith(row);items.splice(row.sectionRowIndex,0,item);row.closest("table").hidden=false;
+      container.querySelector(".ed-empty")?.remove();grid.BindCount();
+     }
+     if(success)point.remove();
+     if(!hide){row.inert=false;row.removeAttribute("aria-busy");if(!success&&change.IsRead!==undefined){summary.UnreadCount=old;drawUnread(row,old);}}
+     input.checked=selection.selected.has(key(item));
+    });
+   }
+   function apply(){
+    if(currentFolder()==="Drafts"||combined&&currentFolder()!=="Inbox"||selection.loading)return;
+    for(const item of [...grid.page.Items]){
+    const id=identity(item),entry=pendingMail.get(id)??settled.get(id)?.entry;
+    if(!entry)continue;
+    project(item,entry);
+    if(!pendingMail.has(id)){projected.get(id)?.(true);projected.delete(id);}
+    }
+    selection.update();
+   }
+   const view={grid,apply,finish(entry,success){
+    const {id}=entry;
+    if(success&&grid.m_iConcurrentCalls>0&&selection.loading)settled.set(id,{entry,through:grid.request});
+    projected.get(id)?.(success);projected.delete(id);selection.update();grid.markStale();
+   },async reconcile(){
+    const current=()=>!disposed&&!pendingMail.size&&!opening.size&&isVisible()&&!selection.running&&!selection.loading&&
+     ![...selection.selected.keys()].some(id=>!selection.retained.has(id))&&!document.querySelector("dialog[open]");
+    if(current())await grid.refreshQuietly(current);
+   }};
+   mailLists.push(view);
+   function bulk(items,control,changes){
+    const batch=++generation,scope=currentFolder();
+    const entries=items.map(item=>({item,id:identity(item),changes,name:label(item)}));
+    if(entries.some(entry=>pendingMail.has(entry.id)))throw new UserError("This conversation is already being updated.");
+    control.clear();
+    startMail(entries,async entry=>{
+     const owner=await resolve(entry.item);
+     if(account&&entry.id===personalKey(owner.ConversationID)){
+      await Promise.all([...opening.values()].filter(read=>read.source.ConversationID===owner.ConversationID).map(read=>read.saved));
+     }
+     await writeConversation(owner,changes);
+    },entry=>{
+     if(generation!==batch||scope!==currentFolder()||!isVisible())return false;
+     const id=key(entry.item);control.selected.set(id,entry.item);control.retained.add(id);return true;
+    },afterChange);
+   }
   const selection=new EmailDispatchUi.GridSelection(grid,commands,key,label,"Archive",(items,control)=>bulk(items,control,{IsArchived:true}),"fa-archive",compact);
   const bulkFolders=new Map([[selection.command,["Inbox","Sent","All"]]]);
   [["Mark read",{IsRead:true},"fa-envelope-open",null],["Mark unread",{IsRead:false},"fa-envelope",null],["Move to trash",{IsTrashed:true},"fa-trash",["Inbox","Sent","Spam","Archive","All"]],["Restore",{IsTrashed:false},"fa-undo",["Trash"]],["Mark spam",{IsSpam:true},"fa-ban",["Inbox","Sent","Archive","All"]],["Not spam",{IsSpam:false},"fa-inbox",["Spam"]],["Move to inbox",{IsArchived:false},"fa-inbox",["Archive"]]].forEach(([label,changes,icon,folders])=>bulkFolders.set(selection.addAction(label,(items,control)=>bulk(items,control,changes),icon),folders));
   selection.isAvailable=control=>currentFolder()!=="Drafts"&&(!bulkFolders.get(control)||bulkFolders.get(control).includes(currentFolder()));
     selection.addAction("Apply label",async(items,control)=>{const label=await chooseLabel();if(label===null)return;await bulk(items,control,current=>({Labels:current.Labels.includes(label)?current.Labels:[...current.Labels,label]}));},"fa-tag");
-  return selection;
+   selection.moving=()=>pendingMail.size>0;
+   selection.pendingItem=item=>currentFolder()!=="Drafts"&&pendingMail.has(identity(item));
+   container.addEventListener("change",()=>++generation,{signal:life.signal});
+   const before=grid.OnBeforeRefresh,complete=grid.OnComplete;
+   grid.OnBeforeRefresh=()=>{++generation;before();};
+   grid.OnComplete=()=>{
+    projected.clear();complete();
+    for(const [id,done] of settled)if(grid.request>done.through)settled.delete(id);
+    if(pendingMail.size||settled.size)apply();
+    if(settled.size&&!pendingMail.size){settled.clear();queueMicrotask(()=>view.reconcile());}
+   };
+   return selection;
+  }
+  function startMail(entries,write,retry,afterChange){
+   ++countsGeneration;
+   for(const entry of entries)pendingMail.set(entry.id,entry);
+   for(const view of mailLists){view.grid.markStale();view.apply();}
+   void run(null,async()=>{
+    const failures=[];let retained=true;
+    for(const entry of entries){
+     let saved=false;
+     try{await write(entry);saved=true;}
+     catch(error){console.error("Mail update failed",error);failures.push(entry.name);if(!disposed&&!retry?.(entry))retained=false;}
+     finally{
+      pendingMail.delete(entry.id);
+      if(!disposed){
+       if(!saved&&entry.counter){entry.counter.count.UnreadTotal-=entry.counter.delta;displayCounts();}
+       for(const view of mailLists)view.finish(entry,saved);
+      }
+     }
+    }
+    if(disposed)return;
+    if(afterChange)void run(null,afterChange);
+    if(!pendingMail.size){
+     if(account){displayCounts();void run(null,refreshCounts);}
+     await Promise.all(mailLists.map(view=>view.reconcile()));
+    }
+    const completed=entries.length-failures.length;
+    if(failures.length)notify(`Could not finish: ${failures.join("; ")}. ${retained?"These remain selected; retry to finish.":"Check mail and try again."}`,"Error");
+    else if(retry)notify(`${completed} ${completed===1?"conversation":"conversations"} updated.`,"Success");
+   });
   }
   const selection=bindBulk(list,bulkHost,{
    key:item=>item.ConversationID,label:item=>item.Subject||"No subject",currentFolder:()=>folder,compact:true,
-   resolve:item=>({call,MailboxID:account.MailboxID,ConversationID:item.ConversationID}),afterChange:refreshCounts
+   resolve:item=>({call,MailboxID:account.MailboxID,ConversationID:item.ConversationID}),
+   unreadOnly:()=>appliedFilters.UnreadOnly,isVisible:()=>!find("view-mail").hidden&&location.hash==="#mail/"+folder&&folder!=="Drafts"
   });
   selection.addBusyControl(unreadButton);
   selection.addBusyControl(find("mail-options"));selection.addBusyControl(clearSearch);
   const awareness=host.awareness(()=>call("GetMailFolderConversations",{Folder:"Inbox",Label:null,Search:"",FromUtc:null,BeforeUtc:null,SkipRows:0,NumRows:25}),()=>{if(canLeave())location.hash="#mail/Inbox";});
-const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder==="Drafts"){bulkHost.hidden=true;find("mail-list").querySelectorAll("[data-selection-cell]").forEach(cell=>cell.remove());}else bulkHost.hidden=false;};
+  const completeList=list.OnComplete;list.OnComplete=()=>{removed.clear();completeList();if(folder==="Drafts"){bulkHost.hidden=true;find("mail-list").querySelectorAll("[data-selection-cell]").forEach(cell=>cell.remove());}else bulkHost.hidden=false;};
   // Refresh only the current bounded page. Never replace an editor, an active selection or a filter being entered.
   function listIdle(){
-   return !disposed&&!root.hidden&&!find("view-mail").hidden&&location.hash==="#mail/"+folder&&folder!=="Drafts"&&!document.hidden&&
+   return !pendingMail.size&&!opening.size&&!disposed&&!root.hidden&&!find("view-mail").hidden&&location.hash==="#mail/"+folder&&folder!=="Drafts"&&!document.hidden&&
     !selection.running&&!selection.loading&&!selection.selected.size&&!commandBusy&&!document.querySelector("dialog[open]")&&!document.activeElement?.closest("#mail-search-form");
   }
    host.watchInbox(list,args=>location.hash==="#mail/Inbox"&&!find("view-mail").hidden&&folder==="Inbox"&&!args.Label&&!args.FromUtc&&!args.BeforeUtc&&!args.UnreadOnly);
@@ -193,23 +363,90 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
    const created=await call("CreateMailDraft",{Request:{MailboxID:account.MailboxID,Mode:"Reply",SourceMessageID:original.MessageID,Content:null,ReplacesSubmissionID:null}});
    if(active(token)&&message===original)location.hash=`#mail-reply/${original.MessageID}/${created.DraftID}`;
   }
-  async function state(changes,returnToList=false){
-   const original=message,token=version;
-   await call("SaveMailState",{Request:{MailboxID:account.MailboxID,MessageID:original.MessageID,IsRead:original.IsRead,IsArchived:original.IsArchived,IsTrashed:original.IsTrashed,IsSpam:original.IsSpam,IsStarred:original.IsStarred,Labels:original.Labels,...changes}});
-   // Flag changes can reuse the page. Moves change folder membership; never expose
-   // an actionable copy of a moved message while fetching the new page.
-   if(returnToList)list.invalidate();else list.markStale();
-   if(!active(token)||message!==original){if(listIdle())void list.refreshQuietly(listIdle);return;}
-   message={...original,...changes};messageCommands();
-    if(returnToList)location.hash=returnRoute();
-   else void run(null,refreshCounts);
+  function saveState(original,changes){
+   return call("SaveMailState",{Request:{MailboxID:account.MailboxID,MessageID:original.MessageID,IsRead:original.IsRead,IsArchived:original.IsArchived,IsTrashed:original.IsTrashed,IsSpam:original.IsSpam,IsStarred:original.IsStarred,Labels:original.Labels,...changes}});
+  }
+  // Update only the returned conversation. The row counts messages, the rail counts conversations.
+  function reflectRead(source,read){
+   if(folder==="Drafts"||list.loadedKey!==list.viewKey())return;
+   const id=source.ConversationID,items=list.page.Items,hidden=removed.get(id);
+   const item=hidden?.item??items.find(row=>row.ConversationID===id);
+   const row=hidden?.row??find("mail-list").querySelector(`tr[data-row-href="#mail-thread/${id}"]`);
+   if(!item||!row||read&&!item.UnreadCount)return;
+   const before=item.UnreadCount;
+   const count=counts.find(value=>value.Folder===folder);
+   item.UnreadCount+=read?-1:1;drawUnread(row,item.UnreadCount);
+   const delta=Number(item.UnreadCount>0)-Number(before>0);
+   if(count&&delta&&count.UnreadTotal+delta>=0){count.UnreadTotal+=delta;displayCounts();}
+   // Remove the item from Select all as well as the visible unread-only results.
+   if(appliedFilters.UnreadOnly&&!item.UnreadCount){
+    const point=document.createComment("read");removed.set(id,{point,row,item});
+    row.replaceWith(point);items.splice(items.indexOf(item),1);
+    selection.selected.delete(id);selection.update();list.BindCount();
+    if(!items.length){
+     const table=point.parentElement.closest("table");table.hidden=true;
+     table.after(text("div",list.empty,"ed-empty"));
+    }
+   }else if(hidden){
+    removed.delete(id);hidden.point.replaceWith(row);items.splice(row.sectionRowIndex,0,item);
+    row.closest("table").hidden=false;find("mail-list").querySelector(".ed-empty")?.remove();
+    selection.update();list.BindCount();
+   }
+   return ()=>{if(items===list.page.Items)reflectRead(source,!read);};
+  }
+  // Serialize only writes to the same message. Reopening while a save is in flight
+  // observes the latest choice; only the last completion may roll back that choice.
+  function setRead(source,read){
+   const id=source.MessageID;
+   message={...source,IsRead:read};
+   ++countsGeneration;list.markStale();
+   const entry=opening.get(id)??{source,confirmed:source.IsRead};
+   const previous=entry.saved;
+   entry.read=read;opening.set(id,entry);
+   const save=async()=>{
+    if(previous)await previous;
+    try{await saveState(source,{IsRead:read});entry.confirmed=read;}
+    catch(error){
+      console.error("Message read state could not be saved",error);
+      if(disposed||entry.saved!==flight)return;
+      deferredNavigation=null;
+     if(entry.confirmed!==read){
+      undo?.();
+      if(!outgoing&&message?.MessageID===id){message.IsRead=entry.confirmed;messageCommands();}
+     }
+     notify(read?"Could not mark the message as read. Try Mark read again.":"Could not mark the message as unread. Try Mark unread again.","Error");
+    }finally{
+     if(entry.saved===flight){
+      opening.delete(id);
+       if(!disposed&&!opening.size){
+        finishMailboxNavigation();
+        list.markStale();displayCounts();void run(null,refreshCounts);
+       if(listIdle())void list.refreshQuietly(listIdle);
+      }
+     }
+    }
+   };
+   const flight=entry.saved=save();
+   const undo=reflectRead(source,read);
+  }
+  function state(changes){
+   const original=message,id=personalKey(original.ConversationID),route=returnRoute();
+   if(pendingMail.has(id))return;
+   if(draft&&dirty())throw new UserError("Save the draft before moving this message.");
+   const read=opening.get(original.MessageID);
+   startMail([{id,changes,single:true,name:original.Subject||"No subject"}],async()=>{
+    // The move writes the whole state. Do not replay a rejected read/unread choice.
+    if(read)await read.saved;
+    await saveState(read?{...original,IsRead:read.confirmed}:original,changes);
+   });
+   location.hash=route;
   }
     // Matt requested one Reply mode picker and named archive/delete actions, with secondary mail controls grouped.
     function messageCommands(){
      const commands=$("mail-message-commands");commands.replaceChildren();
       if(account.CanDraft)commands.append(EmailDispatchUi.dropdown("mail-reply-menu","Reply",[button("Reply",quickReply,false,"fa-reply"),button("Reply all",()=>create("ReplyAll"),false,"fa-reply-all"),button("Forward",()=>create("Forward"),false,"fa-share")],true,"fa-reply").element);
-      commands.append(button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived},true),false,"fa-archive"),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed},true),false,message.IsTrashed?"fa-undo":"fa-trash",true,false,message.IsTrashed?"Restore":"Delete"));
-      const more=EmailDispatchUi.dropdown("mail-more-menu","More",[button(message.IsRead?"Mark unread":"Mark read",()=>state({IsRead:!message.IsRead}),false,"fa-envelope"),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam},true),false,"fa-ban")]);
+      commands.append(button(message.IsArchived?"Move to inbox":"Archive",()=>state({IsArchived:!message.IsArchived}),false,"fa-archive"),button(message.IsTrashed?"Restore":"Move to trash",()=>state({IsTrashed:!message.IsTrashed}),false,message.IsTrashed?"fa-undo":"fa-trash",true,false,message.IsTrashed?"Restore":"Delete"));
+      const more=EmailDispatchUi.dropdown("mail-more-menu","More",[button(message.IsRead?"Mark unread":"Mark read",()=>{setRead(message,!message.IsRead);messageCommands();},false,"fa-envelope"),button(message.IsSpam?"Not spam":"Mark spam",()=>state({IsSpam:!message.IsSpam}),false,"fa-ban")]);
       frame.mount(more.items);commands.append(more.element);host.renderReview();
     }
     // Reuse the approved compact mail envelope owner; full addresses remain visible and safely wrapped.
@@ -217,19 +454,23 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
      const meta=text("div","","ed-message-meta"),sender=text("p",result.From.join(", "),"ed-sender"),received=text("p",date(result.EmailDateUtc),"ed-meta");
      meta.append(sender,received);$("mail-message-facts").replaceChildren(meta,EmailDispatchUi.recipientHeader(result));
    }
-  async function openMessage(id,token){
+  async function openMessage(id,token,fresh=null){
    if(!active(token))return;
    const generation=beginReader("Loading email…");showView("mail-message");
-   const result=await call("GetMailMessage",{MessageID:id});if(!readerActive(token,generation))return;
+   const result=fresh??await call("GetMailMessage",{MessageID:id});if(!readerActive(token,generation))return;
+   if(fresh&&(!Number.isSafeInteger(id)||id<=0||result.MailboxID!==account.MailboxID||result.ConversationID!==conversation))throw new UserError("The message changed. Reopen the conversation.");
    if(outgoing&&(!Number.isInteger(id)||result.MessageID!==id||result.MailboxID!==account.MailboxID||result.ConversationID!==conversation))throw new UserError("The message changed. Reopen Sent.");
+   if(!outgoing&&pendingMail.has(personalKey(result.ConversationID)))throw new UserError("This conversation is being updated. Return to mail and reopen it.");
    if(conversation!==result.ConversationID)context.hidden=true;
     message=result;conversation=result.ConversationID;$("mail-message-title").textContent=result.Subject||"No subject";
    context.querySelectorAll("a").forEach(anchor=>{if(anchor.hash===messageRoute(id))anchor.setAttribute("aria-current","true");else anchor.removeAttribute("aria-current");});
    messageHeader(result);$("mail-text").textContent=result.Text??"No text alternative.";attachments.reset();
-   if(!outgoing){
-    messageCommands();
+    if(!outgoing){
+     const pendingRead=opening.get(id);
+     if(pendingRead)message={...result,IsRead:pendingRead.read};
+     else if(!result.IsRead)setRead(result,true);
+     messageCommands();
     if(result.Direction==="Incoming"&&!result.IsTrashed&&!result.IsSpam&&!result.IsArchived)run(null,()=>host.openReview(result,()=>readerActive(token,generation)&&message?.MessageID===result.MessageID&&!message.IsTrashed&&!message.IsSpam&&!message.IsArchived));
-    if(!result.IsRead){await state({IsRead:true});if(!readerActive(token,generation))return;}
    }
    if(result.Html!==null){const body=await host.formattedBody(result);if(readerActive(token,generation))frame.show(body);}
  }
@@ -308,16 +549,22 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
  async function route(show){
   showView=show;const token=++version;clearTimeout(timer);await ensureAccount();if(!active(token))return;
   if(!pending){const saved=storage.get(pendingKey);if(saved){if(saved.MailboxID!==account.MailboxID||!Number.isInteger(saved.DraftID)||typeof saved.DraftVersion!=="string"||typeof saved.IdempotencyKey!=="string")throw new UserError("The saved pending send does not match this mailbox.");pending=saved;}}
-    const [name,id,part,origin,mailbox,thread]=location.hash.slice(1).split("/");
+    const [name,id,part,origin,mailbox,thread,attachment]=location.hash.slice(1).split("/");
     outgoing=host.combinedInbox&&part==="all-ifmail"&&origin?origin:null;
     if(outgoing){
-     const valid=outgoing==="Drafts"?name==="mail-draft":outgoing==="Sent"&&(name==="mail-thread"||name==="mail-message");
-     if(!valid||Number(mailbox)!==account.MailboxID||!host.matchesMailbox(account)||!Number.isSafeInteger(Number(id))||Number(id)<=0)
+     const validID=value=>Number.isSafeInteger(Number(value))&&Number(value)>0;
+     const valid=outgoing==="Drafts"?name==="mail-draft":outgoing==="Sent"&&(
+      name==="mail-thread"||validID(thread)&&(name==="mail-message"||name==="mail-file"&&validID(attachment)));
+     if(!valid||Number(mailbox)!==account.MailboxID||!host.matchesMailbox(account)||!validID(id))
       throw new UserError("The mailbox changed. Return to All IF.Mail and check mail again.");
      mountDraft(false);editing=false;fromCombined=true;
      if(outgoing==="Drafts")await reviewDraft(Number(id),token);
      else if(name==="mail-thread"){conversation=Number(id);threadToken=token;show("mail-message");context.hidden=false;threads.reset();}
-     else{conversation=Number(thread);await openMessage(Number(id),token);}
+     else{
+      conversation=Number(thread);
+      if(name==="mail-file")await openAttachment(Number(id),Number(attachment),token);
+      else await openMessage(Number(id),token);
+     }
      return;
     }
     if(name==="mail-thread")fromCombined=!!host.combinedInbox&&part==="all-ifmail";
@@ -328,7 +575,7 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
      first.querySelector(".ed-folder-label").classList.toggle("visually-hidden",compactNavigation);
     }
     mountDraft(false);
-    listCommands();run(null,refreshCounts);
+    listCommands();if(!counts.length||name==="mail"&&folder!==id)run(null,refreshCounts);
    const selectedFolder=name==="mail-draft"?"Drafts":name==="mail"?(id||"Inbox"):folder;
     const selectedRoute=fromCombined?"#all-ifmail":"#mail/"+selectedFolder;
     root.querySelectorAll("#mail-folders a").forEach(anchor=>{const selected=anchor.hash===selectedRoute;anchor.classList.toggle("active",selected);if(selected)anchor.setAttribute("aria-current","page");else anchor.removeAttribute("aria-current");});
@@ -340,7 +587,7 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
    else if(name==="mail-reply"){await openMessage(Number(id),token);if(!active(token))return;const value=await call("GetMailDraft",{DraftID:Number(part)});if(active(token)){bindDraft(value);mountDraft(true);$("mail-draft-title").textContent="Reply";find("view-mail-draft").scrollIntoView({block:"start"});}}
     else if(name==="mail-thread"){conversation=Number(id);threadToken=token;show("mail-message");context.hidden=false;threads.reset();}
   else if(name==="mail-message")await openMessage(Number(id),token);
-   else if(name==="mail-file"){show("mail-attachment");const file=await call("GetMailAttachment",{MessageID:Number(id),AttachmentID:Number(part)});if(!active(token))return;preview.show(file,Number(id));}
+   else if(name==="mail-file")await openAttachment(Number(id),Number(part),token);
     else{
      const previous=folder;folder=id||"Inbox";
      if(!["Inbox","Sent","Drafts","Spam","Trash","Archive","All"].includes(folder))throw new UserError("Choose a mail folder.");
@@ -386,10 +633,19 @@ const completeList=list.OnComplete;list.OnComplete=()=>{completeList();if(folder
   $("mail-draft-file").addEventListener("change",()=>{if($("mail-draft-file").files.length)run(null,()=>command(upload));});
   $("mail-draft-files").addEventListener("mousedown",event=>{if(event.target.closest("[data-remove-attachment]"))event.stopPropagation();});
   $("mail-draft-files").addEventListener("click",event=>{const control=event.target.closest("[data-remove-attachment]");if(!control)return;event.preventDefault();event.stopPropagation();if(draft?.State!=="Editable"||pending)return;run(control,()=>command(()=>removeAttachment(Number(control.dataset.removeAttachment))));});
-  window.addEventListener("beforeunload",event=>{if(selection.running||draft&&dirty()){event.preventDefault();event.returnValue="";}},{signal:life.signal});
+  window.addEventListener("beforeunload",event=>{if(opening.size||pendingMail.size||selection.running||draft&&dirty()){event.preventDefault();event.returnValue="";}},{signal:life.signal});
+  // Let the combined grid capture its return position first. New tabs and hash-only
+  // navigation keep this document alive and need no delay.
+  document.addEventListener("click",event=>{
+   if(!opening.size||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   const anchor=event.target.closest("a[href]");
+   if(!anchor||anchor.hasAttribute("download")||anchor.target&&anchor.target!=="_self")return;
+   const url=new URL(anchor.href);
+   if(url.searchParams.has("account")&&deferMailboxNavigation(url))event.preventDefault();
+  },{signal:life.signal});
  // A site/account form is a full identity change; do not navigate away while an edit or bulk action is active.
  document.addEventListener("submit",event=>{if(!root.contains(event.target)&&!canLeave())event.preventDefault();},{capture:true,signal:life.signal});
  document.addEventListener("click",event=>{const anchor=event.target.closest("a[href]");if(anchor&&!root.contains(anchor)&&!anchor.hash.startsWith("#mail")&&!canLeave())event.preventDefault();},{capture:true,signal:life.signal});
   function dispose(){if(disposed)return;cancel();disposed=true;life.abort();clearInterval(poll);awareness.dispose?.();frame.dispose?.();host.dispose?.();root.replaceChildren();}
- return {route,cancel,canLeave,dispose,bindBulk,mailRows,unreadToggle,showInboxes};
+ return {route,cancel,canLeave,deferMailboxNavigation,dispose,bindBulk,mailRows,unreadToggle,showInboxes};
 }};

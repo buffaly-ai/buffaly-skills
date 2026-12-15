@@ -64,11 +64,14 @@ window.EmailMailAwareness=(()=>{
     if(this.sequence(arrival.Cursor)>this.sequence(prior))this.storage.set(key,arrival.Cursor);
     this.changed();
    }
+   // Only the current mailbox has a reader. Never alter the summary's arrival boundary.
+   projectInbox(key,count,pending){this.readerCount={key,count,pending};this.changed();}
    unread(account){
     if(!account.Available)return {reason:"Reconnect needed"};
     const item=this.items.get(account.AccountKey);
     if(!item)return {reason:this.failed?"Count unavailable":this.loaded?"Account unavailable":"Checking…"};
     if(item.ReconnectNeeded)return {reason:"Reconnect needed"};
+    if(this.readerCount?.key===account.AccountKey)return {count:this.readerCount.count};
     if(item.InboxUnreadConversationCount===null)return {reason:"Count unavailable"};
     if(this.failed||Date.now()-Date.parse(item.CountsAsOfUtc)>120000)return {reason:"Count out of date"};
     return {count:item.InboxUnreadConversationCount};
@@ -84,7 +87,12 @@ window.EmailMailAwareness=(()=>{
     if(document.hidden){clearTimeout(this.timer);return;}
     if(this.flight)return this.flight;
     if(!force&&Date.now()-this.lastRead<55000){this.schedule();return;}
-    this.flight=(async()=>{try{this.apply(await this.read());this.lastRead=Date.now();this.delay=60000;}catch(error){this.failed=true;this.delay=Math.min(300000,this.delay*2);this.changed();console.error("Account summaries could not be refreshed",error);}finally{this.flight=null;this.schedule();}})();
+    const atStart=this.readerCount;
+    this.flight=(async()=>{try{
+     const items=await this.read();
+     if(!atStart?.pending&&this.readerCount===atStart)this.readerCount=null;
+     this.apply(items);this.lastRead=Date.now();this.delay=60000;
+    }catch(error){if(!this.readerCount?.pending)this.readerCount=null;this.failed=true;this.delay=Math.min(300000,this.delay*2);this.changed();console.error("Account summaries could not be refreshed",error);}finally{this.flight=null;this.schedule();}})();
     return this.flight;
    }
    visibility(){if(document.hidden)clearTimeout(this.timer);else if(Date.now()-this.lastRead>5000)this.refresh(true);else this.schedule();}

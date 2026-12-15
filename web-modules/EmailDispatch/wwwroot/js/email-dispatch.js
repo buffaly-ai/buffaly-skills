@@ -111,19 +111,21 @@
     };
    // Gmail's existing inbox is the stored Email review list; IF.Mail acknowledges only its native Inbox.
    EmailDispatchAccounts.watchInbox(inboxGrid,args=>EmailDispatchAccounts.current?.Provider==="Gmail"&&!$("view-inbox").hidden&&(location.hash==="#inbox"||!location.hash)&&args.State==="");
-   document.addEventListener("email-archive",()=>inboxGrid.invalidate());
+   document.addEventListener("email-archive",()=>inboxGrid.markStale());
+   window.addEventListener("beforeunload",event=>{if(inboxSelection.archiving()){event.preventDefault();event.returnValue="";}});
    const archiveOlderDialog=dialog("archive-older-dialog");let archiveBefore=0;
-   document.getElementById("review-commands").append(button("Archive older emails",control=>{
+   const archiveOlder=button("Archive older emails",control=>{
     const before=new Date();before.setHours(0,0,0,0);archiveBefore=before.getTime();
     $("archive-older-sentence").textContent="Archive all emails received before today ("+before.toLocaleDateString()+") in the dispatcher only? Remote mail and delivery history will not change.";
     archiveOlderDialog.open(control);
-   },false,"fa-archive"));
-   $("archive-older-form").addEventListener("submit",event=>{event.preventDefault();run($("archive-older-confirm"),async()=>{
-    await request(EmailObservations,"ArchiveOlderEmails",{AccountKey:EmailDispatchAccounts.key,BeforeUnixMs:archiveBefore});
+   },false,"fa-archive");
+   document.getElementById("review-commands").append(archiveOlder);
+   $("archive-older-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    if(archiveOlder.disabled)return;
     archiveOlderDialog.close();
-    inboxSelection.clear();inboxGrid.invalidate();EmailConversations.invalidate();inboxGrid.Refresh(true);
-    notify("Older emails archived in the dispatcher. New emails remain visible.","Success");
-   });});
+    void run(archiveOlder,()=>inboxSelection.archiveOlder(archiveBefore));
+   });
    let accountsAt=0;
   async function accounts() {
      const values=await EmailDispatchAccounts.load();
@@ -169,6 +171,7 @@
   }
   const combined=new EmailDispatchUi.CursorGrid("combined-list","combined-pager","combined-search",
    loadCombined,combinedRows,"No conversations match. Change the search or check mail again.");
+  combined.extraKey=()=>[combinedFolder,combinedSearch,combinedUnread.getAttribute("aria-pressed")];
   // The account is immutable per document. Hand only the server query and cursor to the
   // matching reader in this tab. Browser Back also works without a cached document.
   const returnKey="EmailDispatch.AllIFMail."+location.pathname;
@@ -205,6 +208,10 @@
    if(!position){checkCombined();return;}
    $("combined-search").value=combinedSearch=position.search;
    combinedUnread.setPressed(position.unread);
+   if(folder==="Inbox"&&combined.skip===position.page.skip&&combined.loadedKey===combined.viewKey()&&
+      JSON.stringify(combined.position().tokens)===JSON.stringify(position.page.tokens)&&combinedSelection.moving()){
+    window.scrollTo({top:position.top,behavior:"instant"});return;
+   }
    restoreTop=position.top;
    combined.restore(position.page);
   }
@@ -248,7 +255,8 @@
   const combinedKey=item=>JSON.stringify([item.AccountKey,item.Conversation.MailboxID,item.Conversation.ConversationID]);
   const combinedName=item=>`${item.Email} · ${item.Conversation.Subject||"No subject"}`;
   const combinedSelection=EmailMail.bindBulk(combined,document.getElementById("combined-commands"),{
-   key:combinedKey,label:combinedName,currentFolder:()=>"Inbox",compact:true,
+   key:combinedKey,label:combinedName,currentFolder:()=>combinedFolder,compact:true,combined:true,
+   unreadOnly:()=>combinedUnread.getAttribute("aria-pressed")==="true",isVisible:()=>combinedRoute()&&combinedFolder==="Inbox"&&!combinedView.hidden,
    resolve:combinedSource,afterChange:()=>{inboxGrid.invalidate();EmailConversations.invalidate();}
   });
   combinedSelection.canSelect=()=>combinedFolder==="Inbox";
@@ -364,7 +372,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     $("email-recipients").replaceChildren(EmailDispatchUi.recipientHeader(recipients));
     const commands=$("email-commands"),source=selectedEmail;
     if(EmailDispatchAccounts.current?.Provider==="Gmail"&&source.Frame&&source.Email.ReviewState!=="Spam")commands.append(button("Reply",control=>EmailGmailReply.open(source,control,()=>isCurrentEmail(key)),true,"fa-reply"));
-    commands.append(button("Archive in Email Dispatch",async()=>{await request(EmailObservations,"ArchiveConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:source.Email.ThreadId});inboxGrid.invalidate();EmailConversations.invalidate();document.dispatchEvent(new Event("email-archive"));if(isCurrentEmail(key))location.hash="#inbox";},false,"fa-archive",true,false,"Archive"));
+   commands.append(button("Archive in Email Dispatch",()=>{if(isCurrentEmail(key))inboxSelection.archiveReader(source.Email);},false,"fa-archive",true,false,"Archive"));
     const more=EmailDispatchUi.dropdown("email-more-menu","More");
     if(!thread&&source.Email.ThreadId)more.items.append(link("Messages in this conversation","#thread/"+encodeURIComponent(source.Email.ThreadId)));
     emailBody.mount(more.items);commands.append(more.element);
@@ -512,7 +520,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    }catch(error){if(isCurrent()){host.textContent="Dispatch status could not be loaded. Check the mailbox and reopen this email.";throw error;}}
   }
   // Both readers share decisions, dialogs and guarded submission; native Mail retains its own body and draft editor.
-  window.EmailDispatchReview={openMail:openMailReview,clearMail:clearMailReview,renderMail:()=>{if(mailReview){if(mailReview.IsCurrent())works();else clearMailReview();}}};
+  window.EmailDispatchReview={archiveThread:inboxSelection.archiveReader,openMail:openMailReview,clearMail:clearMailReview,renderMail:()=>{if(mailReview){if(mailReview.IsCurrent())works();else clearMailReview();}}};
   async function setDisposition(work,disposition) {
    await request(EmailWorks,"SetDisposition",{WorkKey:work.WorkKey,Disposition:disposition});
    inboxGrid.invalidate();
@@ -790,7 +798,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   else if(name==="rule"&&id) await openRule(decodeURIComponent(id));
   else if(name==="evidence") await openEvidence(id&&decodeURIComponent(id),part&&decodeURIComponent(part));
   else if(name==="accounts"){show("accounts");await accounts();EmailSenderExclusionsUi.show();}
-      else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.resume(inboxIdle,10000);scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
+      else {restoreReviewPosition();restoreReviewFilter();show("inbox");inboxGrid.resume(inboxIdle,10000);inboxSelection.reportArchiveErrors();scheduleInbox();if(Date.now()-accountsAt>=10000)await accounts();}
  }
  function submit(id,control,action,background=false){$(id).addEventListener("submit",event=>{event.preventDefault();run(background?null:$(control),action);});}
   function click(id,action,background=false){$(id).addEventListener("click",()=>run(background?null:$(id),action));}

@@ -6,10 +6,11 @@ window.EmailMail=(()=>{
  const local=window.EmailFF?.local===true;
  const call=(method,args={})=>local?EmailFF.mail(method,args):EmailDispatchUi.request(EmailObservations,method,{AccountKey:key,...args});
  return IFMailWorkspace.create({root,ui:EmailDispatchUi,compose:EmailComposeControls,directSend:true,
- pendingKey:"EmailDispatch.Mail.Pending."+key,call,combinedInbox:!window.EmailFF,
+ accountKey:key,pendingKey:"EmailDispatch.Mail.Pending."+key,call,combinedInbox:!window.EmailFF,
  matchesMailbox:mailbox=>EmailDispatchAccounts.inboxes.some(row=>row.AccountKey===key&&row.Email===mailbox.Address),
  account:()=>{if(local)return Promise.resolve(EmailFF.mailbox);if(EmailDispatchAccounts.current?.Provider!=="IF.Mail"||!EmailDispatchAccounts.current?.Connected)throw new EmailDispatchUi.UserError("Choose a connected IF.Mail account in Accounts.");return call("GetMailAccount");},
- stateChanged:()=>document.dispatchEvent(new Event("email-mail-state")),
+  stateChanged:()=>document.dispatchEvent(new Event("email-mail-state")),
+  inboxCount:EmailDispatchAccounts.inboxCount,
  bindFrame:local?EmailFF.bindFrame:EmailDispatchUi.bindEmailFrame,formattedBody:message=>local?Promise.resolve({Html:message.Html}):call("GetMailFormattedBody",{MessageID:message.MessageID}),
  clearReview:()=>EmailDispatchReview.clearMail(),renderReview:()=>{if(!window.EmailFF||EmailFF.canReview)EmailDispatchReview.renderMail();},openReview:(...args)=>{if(!window.EmailFF||EmailFF.canReview)return EmailDispatchReview.openMail(...args);},
  watchInbox:(...args)=>EmailDispatchAccounts.watchInbox(...args),

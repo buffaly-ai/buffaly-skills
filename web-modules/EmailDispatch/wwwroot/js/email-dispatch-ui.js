@@ -181,13 +181,14 @@ window.EmailDispatchUi = (() => {
        };
       }
      }
-      function archiveSelection(accountKey,grid,commands,key,active,afterArchive=async()=>{},invalidate=()=>{}){
-      // ArchiveConversation saves the account's whole archive list. Keep those writes in
-      // click order, but never make the user wait to start the next row action.
-      let tail=Promise.resolve();
-      function archiveThread(thread){
-       const write=tail.then(()=>request(EmailObservations,"ArchiveConversation",{AccountKey:accountKey,ThreadId:thread}));
-       tail=write.catch(()=>{}); // Each caller handles its own rejection; the next write can still run.
+      // Inbox and Conversations both write the same account document, including the older-mail cutoff.
+      const archiveQueues=new Map();
+      function archiveSelection(accountKey,grid,commands,key,active,afterArchive=async()=>{},invalidate=()=>{},ownerKey=item=>item.AccountKey){
+      if(!archiveQueues.has(accountKey))archiveQueues.set(accountKey,{tail:Promise.resolve(),views:[]});
+      const queue=archiveQueues.get(accountKey);
+      function enqueue(method,args){
+       const write=queue.tail.then(()=>request(EmailObservations,method,{AccountKey:accountKey,...args}));
+       queue.tail=write.catch(()=>{}); // Each caller handles its own rejection; the next write can still run.
        return write;
       }
       function requireAccount(){
@@ -195,26 +196,15 @@ window.EmailDispatchUi = (() => {
        // Require the exact account at the write boundary, not while building an inert shell.
        if(typeof accountKey!=="string"||accountKey.length===0)throw new UserError("Choose an authorized mailbox before archiving.");
       }
-      const selection=new GridSelection(grid,commands,key,item=>item.Subject||"No subject","Archive selected",async(items,control)=>{
-       requireAccount();
-       const failed=[],threads=new Set();let archived=0;
-      for(const item of items){try{
-       if(!item.ThreadId)throw new Error("Missing conversation identity.");
-       if(!threads.has(item.ThreadId)){await archiveThread(item.ThreadId);threads.add(item.ThreadId);}
-       await afterArchive(item);control.selected.delete(key(item));archived++;
-       }catch(error){control.selected.set(key(item),item);failed.push(item.Subject||"No subject");console.error("Email archive failed",error);}}
-      invalidate();grid.invalidate();
-      if(active()){notify(failed.length?`${archived} archived. Could not archive: ${failed.join("; ")}. Those emails remain selected. Try Archive selected again.`:`${archived} ${archived===1?"email archived":"emails archived"}.`,failed.length?"Error":"Success");control.refresh();}else control.clear();
-     },"fa-archive");
-      // Only the stored Inbox opts into inline actions. Keep a snapshot of this one
-      // rendered page, never a mailbox cache. Detached nodes retain their handlers.
+      const selection=new GridSelection(grid,commands,key,item=>item.Subject||"No subject","Archive selected",items=>startArchive(items,"batch"),"fa-archive");
+      // Keep a snapshot of this rendered page only. Detached nodes retain their handlers.
       const hidden=new Map(),errors=[];
-      let rows=[],body,empty,version=0;
+      let rows=[],body,empty,version=0,boundary=null;
       function project(){
        if(!body?.isConnected)return;
        const visible=[];
        for(const {item,row} of rows){
-        if(hidden.has(item.ThreadId)){
+         if(hidden.has(item.ThreadId)||boundary&&DateUtil.UTCToLocal(item.ReceivedUtc).getTime()<boundary.before){
          selection.selected.delete(key(item));row.remove();continue;
         }
         if(!row.isConnected){
@@ -231,41 +221,103 @@ window.EmailDispatchUi = (() => {
       selection.bindArchiveRows=()=>{
        // A read issued before the archive completed may still contain the old row.
        // A newer read is authoritative, including new arrivals on that same thread.
-       for(const [thread,through] of hidden)if(grid.request>through)hidden.delete(thread);
+        for(const [thread,through] of hidden)if(grid.request>through)hidden.delete(thread);
+        if(boundary&&grid.request>boundary.through)boundary=null;
        body=document.getElementById(grid.ContentControlID).querySelector("tbody");
        rows=grid.page.Items.map((item,i)=>({item,row:body.rows[i]}));
        if(!body)return;
        empty=text("div",grid.empty,"ed-empty");empty.hidden=true;body.parentElement.after(empty);
-       if(hidden.size)project();
+        if(hidden.size||boundary)project();
       };
       selection.reportArchiveErrors=()=>{
        if(errors.length&&active()&&!document.querySelector("dialog[open]"))notify(errors.splice(0).join(" "),"Error");
       };
-      selection.archiving=()=>[...hidden.values()].includes(Infinity);
-      selection.archiveRow=async item=>{
-       requireAccount();
-       const thread=item.ThreadId;
-       if(!thread||accountKey!==item.AccountKey)throw new UserError("Reopen this mailbox before archiving.");
-       if(!active()||selection.running||selection.loading||hidden.has(thread)||!grid.page.Items.includes(item))return;
-       ++version;hidden.set(thread,Infinity);project();
-       let archived=false;
-       try{
-        await archiveThread(thread);archived=true;
-        await afterArchive(item);
-       }catch(error){
-        console.error("Inbox archive failed",error);
-        const subject=item.Subject||"No subject";
-        errors.push(archived?`Archived “${subject}”, but could not update its review status.`:`Could not archive “${subject}”. Try again.`);
-       }finally{
-        if(archived)hidden.set(thread,grid.request);
-        else{hidden.delete(thread);project();}
-        invalidate();grid.markStale();selection.reportArchiveErrors();
-        if(!selection.archiving()&&(grid.page.HasMore||!grid.page.Items.length||grid.loadedArgs?.State==="Reviewed")){
-         const latest=version;
-         await grid.refreshQuietly(()=>latest===version&&active()&&!selection.running&&!selection.loading&&
-          !document.querySelector("dialog[open]"));
-        }
+      selection.archiving=()=>boundary?.through===Infinity||[...hidden.values()].includes(Infinity);
+      // Request numbers are local to each grid. Project a shared write through each
+      // grid's last outstanding read; the next fresh page owns membership again.
+      queue.views.push({
+       start(threads,before){
+        ++version;grid.markStale();
+        if(before)boundary={before,through:Infinity};
+        for(const thread of threads)hidden.set(thread,Infinity);
+        project();
+       },
+       finish(thread,saved){
+        if(thread){if(saved)hidden.set(thread,grid.request);else hidden.delete(thread);}
+        else if(saved)boundary.through=grid.request;else boundary=null;
+        if(!saved)project();
+        grid.markStale();
        }
+      });
+      function refill(){
+       const latest=version;
+       return grid.refreshQuietly(()=>latest===version&&!selection.archiving()&&active()&&!selection.running&&!selection.loading&&!selection.selected.size&&
+         !document.querySelector("dialog[open]"));
+      }
+      selection.archiveOlder=async before=>{
+       requireAccount();
+       if(boundary?.through===Infinity)return;
+       ++choices;
+       for(const view of queue.views)view.start([],before);
+       let saved=false;
+       try{await enqueue("ArchiveOlderEmails",{BeforeUnixMs:before});saved=true;}
+       catch(error){console.error("Older mail archive failed",error);errors.push("Could not archive older emails. Try again.");}
+       for(const view of queue.views)view.finish(null,saved);
+       if(saved){invalidate();if(active())notify("Older emails archived in the dispatcher. New emails remain visible.","Success");}
+       else selection.reportArchiveErrors();
+       if(saved)await refill();
+      };
+      let choices=0;
+      const owner=document.getElementById(grid.ContentControlID);
+      owner.addEventListener("change",()=>++choices);
+      const before=grid.OnBeforeRefresh;
+      grid.OnBeforeRefresh=()=>{++choices;before();};
+      // All three entry points share the same account queue. The reader only archives;
+      // the list also applies review dispositions for each selected observation.
+      function startArchive(items,mode){
+       requireAccount();
+       const groups=new Map();
+       for(const item of items){
+        if(!item.ThreadId||ownerKey(item)!==accountKey)throw new UserError("Reopen this mailbox before archiving.");
+        if(hidden.has(item.ThreadId))continue;
+        if(!groups.has(item.ThreadId))groups.set(item.ThreadId,[]);
+        groups.get(item.ThreadId).push(item);
+       }
+       if(!groups.size)return;
+       const batch=mode==="batch",choice=++choices;
+        for(const view of queue.views)view.start(groups.keys());
+       if(mode==="reader")location.hash="#inbox";
+       // Enqueue every thread synchronously so a later click cannot overtake the batch.
+       const writes=[...groups].map(async([thread,members])=>{
+         try{await enqueue("ArchiveConversation",{ThreadId:thread});}
+         catch(error){
+          console.error("Inbox archive failed",error);
+         const retry=batch&&choice===choices&&active();
+         if(retry)for(const item of members)selection.selected.set(key(item),item);
+          for(const view of queue.views)view.finish(thread,false);
+          errors.push(`Could not archive: ${members.map(item=>item.Subject||"No subject").join("; ")}. ${retry?"Those emails remain selected. Try Archive selected again.":"Try again."}`);
+         return false;
+        }
+        if(mode!=="reader")for(const item of members){
+         try{await afterArchive(item);}
+         catch(error){console.error("Review status update failed",error);errors.push(`Archived “${item.Subject||"No subject"}”, but could not update its review status.`);}
+        }
+         for(const view of queue.views)view.finish(thread,true);
+         return true;
+       });
+       void run(null,async()=>{
+        const saved=await Promise.all(writes);
+        invalidate();grid.markStale();
+        if(mode==="reader"&&saved[0])document.dispatchEvent(new Event("email-archive"));
+        if(batch&&choice===choices&&active()&&!errors.length)notify(`${items.length} ${items.length===1?"email archived":"emails archived"}.`,"Success");
+        selection.reportArchiveErrors();
+         if(grid.page.HasMore||!grid.page.Items.length||grid.loadedArgs?.State==="Reviewed")await refill();
+       });
+      }
+      selection.archiveReader=item=>startArchive([item],"reader");
+      selection.archiveRow=item=>{
+       if(!active()||selection.running||selection.loading||!grid.page.Items.includes(item))return;
+       startArchive([item],"row");
       };
       return selection;
      }

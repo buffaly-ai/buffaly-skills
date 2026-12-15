@@ -10,11 +10,9 @@ window.EmailConversations = (() => {
  function appendArchive(commands){
   if(!canArchive)return;
   const id=threadId;
-  commands.append(button("Archive",async()=>{
-   await request(EmailObservations,"ArchiveConversation",{AccountKey:EmailDispatchAccounts.key,ThreadId:id});
-   conversationGrid.invalidate();document.dispatchEvent(new Event("email-archive"));
-   notify("Conversation archived.");
-    if(threadId===id&&(location.hash==="#thread/"+encodeURIComponent(id)||location.hash.startsWith("#message/"+encodeURIComponent(id)+"/")))location.hash="#inbox";
+  commands.append(button("Archive",()=>{
+   if(canArchive&&threadId===id&&(location.hash==="#thread/"+encodeURIComponent(id)||location.hash.startsWith("#message/"+encodeURIComponent(id)+"/")))
+    EmailDispatchReview.archiveThread({AccountKey:EmailDispatchAccounts.key,ThreadId:id,Subject:$("thread-subject").textContent});
   },!commands.querySelector(".btn-primary"),"fa-archive"));
  }
  const readers=[document.getElementById("view-email"),document.getElementById("view-message")];
@@ -23,7 +21,10 @@ window.EmailConversations = (() => {
  function parkReader(){document.getElementById("view-conversation").append(document.getElementById("conversation-reader"));}
  function restoreReaders(){parkReader();readers.forEach((reader,index)=>homes[index].after(reader));}
  const conversationGrid=new CursorGrid("conversations","conversation-pager","conversation-search",args=>request(EmailObservations,"GetConversations",{AccountKey:EmailDispatchAccounts.key,State:filter.value,...args}),items=>`<table class="ed-grid Grid"><thead><tr><th class="ed-sender-cell">From</th><th>Conversation</th><th class="ed-time-cell">Latest incoming</th><th class="ed-state-cell">Latest incoming status</th></tr></thead><tbody>${items.map(item=>`<tr data-row-href="#thread/${encodeURIComponent(item.ThreadId)}"><td class="ed-sender-cell"><span class="ed-cell-secondary" title="${escape(item.Sender)}">${escape(item.Sender)}</span></td><td><a href="#thread/${encodeURIComponent(item.ThreadId)}" title="${escape(item.Subject||"No subject")}">${escape(item.Subject||"No subject")}</a><span class="ed-cell-secondary">${item.MessageCount} ${item.MessageCount===1?"message":"messages"}</span><span class="ed-cell-secondary ed-mobile-meta">${escape(item.Sender)} · ${escape(date(item.ReceivedUtc,true))}</span></td><td class="ed-time-cell" title="${escape(date(item.ReceivedUtc))}">${escape(date(item.ReceivedUtc,true))}</td><td class="ed-state-cell">${conversationStatus(item).outerHTML}</td></tr>`).join("")}</tbody></table>`,"No conversations match. Change the search or filter.");
- const selection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,conversationGrid,document.getElementById("conversation-commands"),item=>item.ThreadId,()=>location.hash==="#conversations",async()=>{},()=>document.dispatchEvent(new Event("email-archive")));
+ // This projection has no AccountKey field; the account is fixed by GetConversations above.
+ const selection=EmailDispatchUi.archiveSelection(EmailDispatchAccounts.key,conversationGrid,document.getElementById("conversation-commands"),item=>item.ThreadId,()=>location.hash==="#conversations",async()=>{},()=>document.dispatchEvent(new Event("email-archive")),()=>EmailDispatchAccounts.key);
+ const completeConversations=conversationGrid.OnComplete;
+ conversationGrid.OnComplete=()=>{completeConversations();selection.bindArchiveRows();selection.reportArchiveErrors();};
  conversationGrid.extraKey=()=>filter.value;
  filter.addEventListener("change",()=>run(null,async()=>{preferences.set(filterKey,filter.value);conversationGrid.reset();}));
  const messagesGrid=new PagedGrid("thread-messages","thread-pager","conversation-search",async args=>{

@@ -57,7 +57,12 @@ window.EmailDispatchAccounts=(()=>{
   if(origin==="all-ifmail"&&(folder==="Sent"||folder==="Drafts"))return folder;
   return ({"#all-ifmail":"Inbox","#all-ifmail/Sent":"Sent","#all-ifmail/Drafts":"Drafts"})[location.hash]??null;
  }
- function openMailbox(account){location.assign(mailboxUrl(account));}
+ function openMailbox(account){
+  const url=mailboxUrl(account);
+  // Keep the selector on the actual mailbox while its last read choice saves.
+  if(EmailMail.deferMailboxNavigation(url)){showScope(!!combinedFolder());return;}
+  location.assign(url);
+ }
  function fields(){const google=$("account-provider").value==="Gmail";$("account-ifmail").hidden=google;$("account-google").hidden=!google;$("account-email").disabled=google;$("account-password").disabled=google;$("google-account").disabled=!google||!!reconnect;}
  async function open(control,account=null){
   const options=await request(EmailSyncAccounts,"GetConnectionOptions",{});reconnect=account;
@@ -163,5 +168,6 @@ window.EmailDispatchAccounts=(()=>{
   await request(EmailSyncAccounts,"DisconnectAccount",{AccountKey:disconnect.AccountKey});disconnectDialog.close();await load();document.dispatchEvent(new Event("email-accounts"));
   if(disconnect.AccountKey===key)location.hash="#accounts";notify("Account disconnected. Stored and remote mail were not deleted.");
  });});
-  return {key,load,render,watchInbox,threadUrl,combinedFolder,showScope,mailboxUrl,get inboxes(){return values.filter(a=>a.Connected&&a.Provider==="IF.Mail");},refreshAwareness:()=>awareness.refresh(true),get current(){return values.find(a=>a.AccountKey===key);},get canOpen(){return values.some(a=>a.AccountKey===key&&a.Connected);}};
+  const inboxCount=(count,pending)=>awareness.projectInbox(key,count,pending);
+  return {key,load,render,watchInbox,inboxCount,threadUrl,combinedFolder,showScope,mailboxUrl,get inboxes(){return values.filter(a=>a.Connected&&a.Provider==="IF.Mail");},refreshAwareness:()=>awareness.refresh(true),get current(){return values.find(a=>a.AccountKey===key);},get canOpen(){return values.some(a=>a.AccountKey===key&&a.Connected);}};
 })();
