@@ -31,42 +31,42 @@ prototype ToListObservedSourceSessionLocalMemories : RecallCompanionAction
 }
 prototype ToSendRecallContext : RecallCompanionAction
 {
-	Description = "Send applicable guidance to the originating active turn only. Cite each saved context or memory in the required feedback format. Send nothing if there is no finding.";
-	function Execute(string feedbackMarkdown) : string { return RestrictedRecall.Send(feedbackMarkdown); }
+	Description = "Send applicable guidance to the originating active turn only. Cite each saved context or memory in the required feedback format. Send nothing if there is no finding. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string feedbackMarkdown, string messageSummary = "") : string { return RestrictedRecall.Send(feedbackMarkdown, messageSummary); }
 }
 
 prototype ToSendMessageToSession : RecallCompanionAction
 {
-	Description = "Within your workspace only: send a message to a session. Deliver now, starting an idle recipient. Acceptance is not completion. Do not use this for automatic Recall findings or memory writes.";
-	function Execute(string sessionKey, string instruction) : string
+	Description = "Within your workspace only: send a message to a session. Deliver now, starting an idle recipient. Acceptance is not completion. Do not use this for automatic Recall findings or memory writes. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string sessionKey, string instruction, string messageSummary = "") : string
 	{
-		return PeerMessages.Send(sessionKey, instruction);
+		return PeerMessages.Send(sessionKey, instruction, messageSummary);
 	}
 }
 
 prototype ToQueueMessageToSession : RecallCompanionAction
 {
-	Description = "Within your workspace only: queue a message to a session. Only for explicit deferral; never retry a rejected send as a queue. Do not use this for automatic Recall findings or memory writes.";
-	function Execute(string sessionKey, string instruction) : string
+	Description = "Within your workspace only: queue a message to a session. Only for explicit deferral; never retry a rejected send as a queue. Do not use this for automatic Recall findings or memory writes. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string sessionKey, string instruction, string messageSummary = "") : string
 	{
-		return PeerMessages.Queue(sessionKey, instruction);
+		return PeerMessages.Queue(sessionKey, instruction, messageSummary);
 	}
 }
 
 prototype ToQueueLatestSessionMessage : RecallCompanionAction
 {
-	Description = "Within your workspace only: replace a pending message in a session. Replace only the same pending queue key; active work is unaffected. Do not use this for automatic Recall findings or memory writes.";
-	function Execute(string sessionKey, string queueKey, string instruction) : string
+	Description = "Within your workspace only: replace a pending message in a session. Replace only the same pending queue key; active work is unaffected. Do not use this for automatic Recall findings or memory writes. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string sessionKey, string queueKey, string instruction, string messageSummary = "") : string
 	{
-		return PeerMessages.Latest(sessionKey, queueKey, instruction);
+		return PeerMessages.Latest(sessionKey, queueKey, instruction, messageSummary);
 	}
 }
 
 prototype ToSendReviewedRecallContext : RecallCompanionAction
 {
-	Description = "Only after ParentFinalReviewRequired: use the identical finding and explain the material change to the completed answer. Never send a reminder already satisfied.";
-	function Execute(string feedbackMarkdown, string materialImpactReason) : string
+	Description = "Only after ParentFinalReviewRequired: use the identical finding and explain the material change to the completed answer. Never send a reminder already satisfied. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string feedbackMarkdown, string materialImpactReason, string messageSummary = "") : string
 	{
-		return RestrictedRecall.SendReviewed(feedbackMarkdown, materialImpactReason);
+		return RestrictedRecall.SendReviewed(feedbackMarkdown, materialImpactReason, messageSummary);
 	}
 }
