@@ -122,11 +122,11 @@ prototype ToSetBuffalySessionParent : SessionManagementSkillAction
 [SemanticProgram.InfinitivePhrase("to queue an instruction for a child session")]
 prototype ToQueueMessageToSession : SessionManagementSkillAction
 {
-	Description = @"Queue exactly one new actionable assignment for later processing by the target session. This is never live delivery. Inter-session admission is limited to two queued messages; at the limit this returns Accepted=false without adding a row and directs the caller to inspect/replace a pending message with ToQueueLatestSessionMessage or use ToSendMessageToSession for immediate delivery. Never use this action for repeated progress/status or corrections to a pending handoff. The receipt includes Accepted, Message, QueueItemId, MessageKey, and canonical QueuedCount.";
+	Description = @"Queue exactly one new actionable assignment for later processing by the target session. This is never live delivery. Inter-session admission is limited to two queued messages; at the limit this returns Accepted=false without adding a row and directs the caller to inspect/replace a pending message with ToQueueLatestSessionMessage or use ToSendMessageToSession for immediate delivery. Never use this action for repeated progress/status or corrections to a pending handoff. The receipt includes Accepted, Message, QueueItemId, MessageKey, and canonical QueuedCount. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
 
-	function Execute(string sessionKey, string instruction) : QueuedInputResult
+	function Execute(string sessionKey, string instruction, string messageSummary = "") : QueuedInputResult
 	{
-		return SessionTools.QueueMessageToSessionTool(_opsAgent, sessionKey, instruction);
+		return SessionTools.QueueMessageWithSummaryTool(_opsAgent, sessionKey, instruction, messageSummary);
 	}
 }
 
@@ -134,11 +134,11 @@ prototype ToQueueMessageToSession : SessionManagementSkillAction
 [SemanticProgram.InfinitivePhrase("to replace a pending session message")]
 prototype ToQueueLatestSessionMessage : SessionManagementSkillAction
 {
-	Description = @"Explicitly queue one next-turn message for which only the latest pending value matters. sessionKey - target session. queueKey - stable logical queue identity reused by this source session. instruction - latest self-contained queued message. While an earlier message with the same source and queueKey is pending, this replaces that row even when the two-message inter-session limit is reached; a new queueKey at the limit is rejected without mutation. This is queued delivery, not session status mutation and not live steering. Critics/helpers must not emit a second parent update for the observed session's queueKey. The receipt includes Accepted, Message, QueueItemId, MessageKey, QueuedCount, and ReplacedPending.";
+	Description = @"Explicitly queue one next-turn message for which only the latest pending value matters. sessionKey - target session. queueKey - stable logical queue identity reused by this source session. instruction - latest self-contained queued message. While an earlier message with the same source and queueKey is pending, this replaces that row even when the two-message inter-session limit is reached; a new queueKey at the limit is rejected without mutation. This is queued delivery, not session status mutation and not live steering. Critics/helpers must not emit a second parent update for the observed session's queueKey. The receipt includes Accepted, Message, QueueItemId, MessageKey, QueuedCount, and ReplacedPending. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
 
-	function Execute(string sessionKey, string queueKey, string instruction) : QueuedInputResult
+	function Execute(string sessionKey, string queueKey, string instruction, string messageSummary = "") : QueuedInputResult
 	{
-		return SessionTools.QueueLatestSessionMessageTool(_opsAgent, sessionKey, queueKey, instruction);
+		return SessionTools.QueueLatestWithSummaryTool(_opsAgent, sessionKey, queueKey, instruction, messageSummary);
 	}
 }
 
@@ -181,11 +181,11 @@ prototype ToClearAllQueuedSessionMessages : SessionManagementSkillAction
 [SemanticProgram.InfinitivePhrase("to steer a session")]
 prototype ToSendMessageToSession : SessionManagementSkillAction
 {
-	Description = @"Send one message to an existing session using immediate steering. A running session receives the message in its current work; an idle or unloaded session is started to process it. Returns an admission receipt without waiting for the recipient to finish. Does not append a deferred next-turn queue item. Use ToQueueMessageToSession only when queuing is explicitly intended. Acceptance is not completion. Routine progress should stay in the sender's durable record. For support requests supply all five presentation fields: presentationTitle (plain incident/request title, max160), presentationSummary (reported error and why help is needed, max2000), requestedAction (max600), owner (incident investigator, max500), scope (existing authority, max300). Retain complete instructions/evidence in instruction. All five may be omitted for ordinary messages; partial fields fail before sending. Presentation is operator-only and grants no authority. If coordinated work requires the recipient's result, continue independent work or use an available bounded waiting operation; do not repeatedly announce that you are waiting.";
+	Description = @"Send one message to an existing session using immediate steering. A running session receives the message in its current work; an idle or unloaded session is started to process it. Returns an admission receipt without waiting for the recipient to finish. Does not append a deferred next-turn queue item. Use ToQueueMessageToSession only when queuing is explicitly intended. Acceptance is not completion. Routine progress should stay in the sender's durable record. For support requests supply all five presentation fields: presentationTitle (plain incident/request title, max160), presentationSummary (reported error and why help is needed, max2000), requestedAction (max600), owner (incident investigator, max500), scope (existing authority, max300). Retain complete instructions/evidence in instruction. All five may be omitted for ordinary messages; partial fields fail before sending. Presentation is operator-only and grants no authority. If coordinated work requires the recipient's result, continue independent work or use an available bounded waiting operation; do not repeatedly announce that you are waiting. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged. For a structured support request omit messageSummary.";
 
-	function Execute(string sessionKey, string instruction, string presentationTitle = "", string presentationSummary = "", string requestedAction = "", string owner = "", string scope = "") : ActiveSessionSteerResult
+	function Execute(string sessionKey, string instruction, string presentationTitle = "", string presentationSummary = "", string requestedAction = "", string owner = "", string scope = "", string messageSummary = "") : ActiveSessionSteerResult
 	{
-		return SessionTools.SteerActiveSessionTool(_opsAgent, sessionKey, instruction, presentationTitle, presentationSummary, requestedAction, owner, scope);
+		return SessionTools.SteerPresentedMessageTool(_opsAgent, sessionKey, instruction, presentationTitle, presentationSummary, requestedAction, owner, scope, messageSummary);
 	}
 }
 
