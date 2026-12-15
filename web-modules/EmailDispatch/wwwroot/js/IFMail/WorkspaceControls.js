@@ -201,16 +201,42 @@ window.IFMailWorkspaceControls = (()=>{
      grid.OnComplete=()=>{complete();this.render();};
       this.update();
      }
-     addAction(label,action,icon="",primary=false){
+     addAction(label,action,icon="",primary=false,compact=this.compact&&!primary){
       if(primary)for(const command of this.actions){command.classList.remove("btn-primary");command.classList.add("btn-outline-secondary");}
-       const command=button(label,()=>this.execute(action),primary,icon,true,this.compact&&!primary);this.actions.push(command);this.handlers.set(command,action);this.commands.append(command);this.update();return command;
+       const command=button(label,()=>this.execute(action),primary,icon,true,compact);this.actions.push(command);this.handlers.set(command,action);this.commands.append(command);this.update();return command;
+     }
+     // A reviewed record has its own guarded dialogs, not a bulk execute() operation.
+     // Replace its opener in the same toolbar without retaining old buttons in actions/handlers.
+     setContextActions(trigger,buttons,isCurrent){
+      this.clearContextActions();
+      if(!buttons.length||this.running||this.loading||this.selected.size!==1||!isCurrent())return;
+      const primary=buttons.find(b=>b.classList.contains("btn-primary"));
+      const previous=primary&&this.actions.find(b=>b.classList.contains("btn-primary"));
+      previous?.classList.replace("btn-primary","btn-outline-secondary");
+      const context=this.context={trigger,buttons,previous,isCurrent};
+      for(const control of buttons){
+       control.dataset.contextAction="";
+       if(control!==primary)control.classList.replace("btn-primary","btn-outline-secondary");
+       control.addEventListener("click",event=>{
+        if(this.context!==context||this.running||this.loading||!isCurrent())event.stopImmediatePropagation();
+       },true);
+      }
+      trigger.hidden=true;trigger.before(...buttons);
+     }
+     clearContextActions(){
+      if(!this.context)return;
+      const {trigger,buttons,previous}=this.context;this.context=null;
+      for(const control of buttons)control.remove();
+      previous?.classList.replace("btn-outline-secondary","btn-primary");
+      trigger.hidden=!this.selected.size||!!this.isAvailable&&!this.isAvailable(trigger);
      }
       // Query controls stay visible without a selection but share the owning grid/action busy lock.
       addBusyControl(control){this.busyControls.push(control);this.update();return control;}
       clear(){this.selected.clear();this.retained.clear();find(this.grid.ContentControlID).querySelectorAll("input[data-grid-select]").forEach(input=>input.checked=false);this.update();}
      update(){
       this.count.textContent=this.selected.size?`${this.selected.size} selected`:"";
-       for(const command of this.actions){command.hidden=!this.selected.size||!!this.isAvailable&&!this.isAvailable(command);command.disabled=this.running||this.loading;}
+       if(this.context&&(this.running||this.loading||this.selected.size!==1||!this.context.isCurrent()))this.clearContextActions();
+       for(const command of this.actions){command.hidden=command===this.context?.trigger||!this.selected.size||!!this.isAvailable&&!this.isAvailable(command);command.disabled=this.running||this.loading;}
        for(const control of this.busyControls)control.disabled=this.running||this.loading;
        if(this.clearCommand){this.clearCommand.hidden=!this.selected.size;this.clearCommand.disabled=this.running||this.loading;}
      const host=find(this.grid.ContentControlID);

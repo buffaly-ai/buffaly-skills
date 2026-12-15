@@ -196,7 +196,7 @@
   const combinedKey=item=>JSON.stringify([item.AccountKey,item.Conversation.MailboxID,item.Conversation.ConversationID]);
   const combinedName=item=>`${item.Email} · ${item.Conversation.Subject||"No subject"}`;
   const combinedSelection=EmailMail.bindBulk(combined,document.getElementById("combined-commands"),{
-   key:combinedKey,label:combinedName,currentFolder:()=>"Inbox",compact:false,
+   key:combinedKey,label:combinedName,currentFolder:()=>"Inbox",compact:true,
    resolve:combinedSource,afterChange:()=>{inboxGrid.invalidate();EmailConversations.invalidate();}
   });
   for(const id of ["combined-unread","combined-refresh","combined-search"])combinedSelection.addBusyControl(document.getElementById(id));
@@ -246,7 +246,7 @@
    $("combined-review-title").textContent=combinedName(item);
    $("combined-review").hidden=false;$("combined-messages").hidden=false;
    reviewMessages.reset();$("combined-review-title").focus();
-  },"fa-share-square");
+  },"fa-share-square",false,false);
   combinedSelection.command.before(dispatchSelection);
   const bulkAvailable=combinedSelection.isAvailable,updateSelection=combinedSelection.update.bind(combinedSelection);
   combinedSelection.isAvailable=command=>command===dispatchSelection?combinedSelection.selected.size===1&&combined.page.Items.some(item=>combinedSelection.selected.has(combinedKey(item))):bulkAvailable(command);
@@ -358,9 +358,14 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   // Only current decisions. A decision the requeue replaced (Superseded) is history: the evidence view shows it with what
   // it held, never as a second "Send to" beside the new decision (UI-STD-01 Principle 13).
    const current=selectedEmail.Works.filter(work=>work.State!=="Superseded");
+   const reviewActions=[];
     if(!selectedEmail.Frame||selectedEmail.Email.ReviewState==="Spam"||(mailReview?.Combined&&selectedEmail.Email.ReviewState==="Trash")||!current.length) host.append(status(selectedEmail.Email.ReviewState));
-    else for(const work of current) host.append(decision(work));
+    else for(const work of current) host.append(decision(work,reviewActions));
     if(mailReview?.Combined){
+     const review=mailReview,source=selectedEmail;
+     combinedSelection.setContextActions(dispatchSelection,reviewActions,()=>
+      mailReview===review&&selectedEmail===source&&isCurrentEmail(source.Email.ObservationKey)&&
+      combinedSelection.selected.get(combinedKey(reviewItem))===reviewItem);
      // Account settings stay in the owning reader. Evidence also opens under that account, not the header account.
      const url=new URL(location.href);url.searchParams.set("account",mailReview.AccountKey);
      url.hash="evidence/"+encodeURIComponent(selectedEmail.Email.ObservationKey);
@@ -392,7 +397,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   if(isCurrentEmail(key))await reload(false);
  }
  // Show the saved session and human decision rationale before the email; technical evidence stays separate.
- function decision(work) {
+ function decision(work,reviewActions) {
   // An ignored sender withdraws unsent decisions. Sent, uncertain and locally reviewed work keep their own state.
   const withdrawn=selectedEmail.SenderIgnored&&isOpen(work);
   const state=withdrawn?"SenderIgnored":work.LocalDisposition||work.State, section=document.createElement("section");
@@ -419,15 +424,16 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
    }
    if(work.LocalDisposition) actions.append(button("Restore to review",()=>setDisposition(work,null),true,"fa-undo"));
    if(work.LearningState) section.append(text("p",describe("learningState",work.LearningState),"ed-meta"));
-    if(mailReview?.Combined)section.append(actions);
+    if(mailReview?.Combined)reviewActions.push(...actions.children);
     else if(mailReview){
      // Mail keeps Reply as primary and its native Archive. Dispatch uses the same guarded handlers.
      for(const command of [...actions.children]){command.classList.replace("btn-primary","btn-light");command.classList.replace("btn-outline-secondary","btn-light");mailReview.Menu.items.append(command);}
     }else for(const command of [...actions.children]){$("email-buffaly-menu").append(command);}
    return section;
   }
-  function clearMailReview(){
-   if(mailReview){clearTimeout(pollTimer);selectedEmail=null;emailHash=null;mailReview.Commands?.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());mailReview.Host.replaceChildren();mailReview=null;for(const control of [confirmDialog,noteDialog,pickDialog,createDialog])control.close();}
+ function clearMailReview(){
+  if(mailReview?.Combined)combinedSelection.clearContextActions();
+  if(mailReview){clearTimeout(pollTimer);selectedEmail=null;emailHash=null;mailReview.Commands?.querySelectorAll(".ed-dispatch-command").forEach(command=>command.remove());mailReview.Host.replaceChildren();mailReview=null;for(const control of [confirmDialog,noteDialog,pickDialog,createDialog])control.close();}
    document.getElementById("mail-message-dispatch").replaceChildren();
   }
   function validateMailEmail(email,message,accountKey){
