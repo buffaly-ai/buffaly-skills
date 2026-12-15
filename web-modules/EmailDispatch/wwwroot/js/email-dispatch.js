@@ -136,12 +136,13 @@
     syncControls();
    if(!EmailDispatchAccounts.canOpen&&location.hash!=="#accounts"&&!combinedRoute())location.hash="#accounts";
   }
-  function combinedRoute(){return location.hash==="#all-ifmail"&&!window.EmailFF;}
+  function combinedRoute(){return location.hash.startsWith("#all-ifmail")&&!!EmailDispatchAccounts.combinedFolder();}
+  let combinedFolder="Inbox";
   // Keep the same mailbox color across pages and filters, independent of row order.
   function inboxLabel(accountKey,email){
    let hash=0;
    for(let i=0;i<accountKey.length;i++)hash=(Math.imul(hash,31)+accountKey.charCodeAt(i))>>>0;
-   return `<span class="ed-recipient-chip ed-inbox-label" data-tone="${hash%10}"><span><span class="ed-inbox-prefix">Inbox: </span>${escape(email)}</span></span>`;
+   return `<span class="ed-recipient-chip ed-inbox-label" data-tone="${hash%10}"><span><span class="ed-inbox-prefix">${combinedFolder==="Inbox"?"Inbox":"Mailbox"}: </span>${escape(email)}</span></span>`;
   }
   // Each reader owns one account for its entire document lifetime, including drafts and reply credentials.
   const combinedView=document.getElementById("view-all-ifmail");
@@ -153,15 +154,21 @@
   });
   combinedUnread.id="combined-unread";
   function combinedRows(items){
-   return EmailMail.mailRows(items,false,({AccountKey,Email,Conversation})=>({
-    href:EmailDispatchAccounts.threadUrl(AccountKey,Conversation.ConversationID),
-    mailbox:{Address:Email,Addresses:[]},label:inboxLabel(AccountKey,Email)
-   }));
+   const drafts=combinedFolder==="Drafts";
+   return EmailMail.mailRows(items,drafts,row=>({
+    href:EmailDispatchAccounts.threadUrl(row.AccountKey,drafts?row.DraftID:row.Conversation.ConversationID,combinedFolder,drafts?row.MailboxID:row.Conversation.MailboxID),
+    mailbox:{Address:row.Email,Addresses:[]},label:inboxLabel(row.AccountKey,row.Email)
+   }),combinedFolder==="Inbox"?"Inbox":"Mailbox");
   }
   let combinedSearch="";
+  function loadCombined({PageToken,NumRows}){
+   const page={PageToken,NumRows};
+   if(combinedFolder==="Drafts")return request(EmailObservations,"GetCombinedDrafts",page);
+   if(combinedFolder==="Sent")return request(EmailObservations,"GetCombinedSent",{...page,Search:combinedSearch});
+   return request(EmailObservations,"GetCombinedInbox",{...page,Search:combinedSearch,UnreadOnly:combinedUnread.getAttribute("aria-pressed")==="true"});
+  }
   const combined=new EmailDispatchUi.CursorGrid("combined-list","combined-pager","combined-search",
-   args=>request(EmailObservations,"GetCombinedInbox",{...args,Search:combinedSearch,UnreadOnly:combinedUnread.getAttribute("aria-pressed")==="true"}),
-   combinedRows,"No conversations match. Change the search or check mail again.");
+   loadCombined,combinedRows,"No conversations match. Change the search or check mail again.");
   // The account is immutable per document. Hand only the server query and cursor to the
   // matching reader in this tab. Browser Back also works without a cached document.
   const returnKey="EmailDispatch.AllIFMail."+location.pathname;
@@ -169,19 +176,32 @@
   $("combined-list").addEventListener("click",event=>{
    const anchor=event.target.closest("a[href]");
    if(!anchor||!anchor.closest("tr[data-row-href]")||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-   const position={search:combinedSearch,unread:combinedUnread.getAttribute("aria-pressed")==="true",page:combined.position(),top:scrollY};
+   const position={folder:combinedFolder,search:combinedSearch,unread:combinedUnread.getAttribute("aria-pressed")==="true",page:combined.position(),top:scrollY};
    history.replaceState({...history.state,combinedInbox:position},"");
    if(anchor.search===location.search)returnPosition=position;
    else sessionStorage.setItem(returnKey,JSON.stringify({reader:anchor.href,position}));
   });
-  if(!window.EmailFF&&location.hash.endsWith("/all-ifmail")){
+  if(!window.EmailFF&&location.hash.includes("/all-ifmail")){
    const saved=JSON.parse(sessionStorage.getItem(returnKey));
    sessionStorage.removeItem(returnKey);
    if(saved?.reader===location.href)returnPosition=saved.position;
   }
   function openCombined(){
-   const position=history.state?.combinedInbox??returnPosition;
+   const saved=history.state?.combinedInbox??returnPosition;
    returnPosition=null;
+   const folder=EmailDispatchAccounts.combinedFolder(),drafts=folder==="Drafts";
+   const position=saved?.folder===folder?saved:null;
+   if(folder!==combinedFolder){
+    combined.cancelSearch();combinedSelection.clear();$("combined-list").replaceChildren();
+    $("combined-search").value=combinedSearch="";combinedUnread.setPressed(false);
+   }
+   combinedFolder=folder;combined.itemLabel=drafts?"drafts":"conversations";
+   $("combined-title").textContent=folder;
+   $("combined-form").hidden=drafts;
+   $("combined-commands").hidden=folder!=="Inbox";
+   combinedUnread.hidden=folder!=="Inbox";
+   const actions=combinedView.querySelector(drafts?"#combined-filter-commands":"#combined-form .ed-search");
+   actions.appendChild(document.getElementById("combined-refresh"));
    if(!position){checkCombined();return;}
    $("combined-search").value=combinedSearch=position.search;
    combinedUnread.setPressed(position.unread);
@@ -200,11 +220,12 @@
   combined.OnComplete=()=>{
    combinedComplete();
    const {AccountCount,Unavailable,Items}=combined.page,issues=$("combined-issues");
-   $("combined-count").textContent=AccountCount?`${AccountCount-Unavailable.length} of ${AccountCount} inboxes checked`:"";
+   $("combined-count").textContent=AccountCount?`${AccountCount-Unavailable.length} of ${AccountCount} ${combinedFolder==="Inbox"?"inboxes":"mailboxes"} checked`:"";
    issues.hidden=!Unavailable.length;
    issues.textContent=Unavailable.length?`Could not check ${Unavailable.join(", ")}. Choose Check mail to retry or reconnect in Accounts.`:"";
    if(!AccountCount)$("combined-list").replaceChildren(link("Connect an IF.Mail mailbox in Accounts","#accounts"));
    else if(!Items.length&&Unavailable.length===AccountCount)$("combined-list").replaceChildren();
+   else if(!Items.length&&combinedFolder==="Drafts")$("combined-list").querySelector(".ed-empty").textContent="No drafts here. Check mail again.";
    if(restoreTop!==null&&combinedRoute()){
     window.scrollTo({top:restoreTop,behavior:"instant"});restoreTop=null;
    }
@@ -230,6 +251,7 @@
    key:combinedKey,label:combinedName,currentFolder:()=>"Inbox",compact:true,
    resolve:combinedSource,afterChange:()=>{inboxGrid.invalidate();EmailConversations.invalidate();}
   });
+  combinedSelection.canSelect=()=>combinedFolder==="Inbox";
   for(const id of ["combined-unread","combined-refresh","combined-search"])combinedSelection.addBusyControl(document.getElementById(id));
   const reviewHost=document.getElementById("combined-decisions");
   let reviewItem=null,reviewSource=null,reviewVersion=0;
@@ -749,8 +771,9 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
      emailHash=null;conversationThread=null;EmailConversations.cancel();EmailMail.cancel();EmailGmailReply.cancel();++bodyRequest;
   for(const open of document.querySelectorAll("dialog[open]")) open.close();
    const [name,id,part]=location.hash.slice(1).split("/");
-    EmailDispatchAccounts.showScope(combinedRoute());
-    EmailMail.showInboxes(combinedRoute()?EmailDispatchAccounts.inboxes:null,EmailDispatchAccounts.mailboxUrl);
+    const aggregate=EmailDispatchAccounts.combinedFolder();
+    EmailDispatchAccounts.showScope(!!aggregate);
+    EmailMail.showInboxes(aggregate?EmailDispatchAccounts.inboxes:null,EmailDispatchAccounts.mailboxUrl,aggregate);
     if(combinedRoute()){show("all-ifmail");openCombined();}
     else if(["mail","mail-thread","mail-message","mail-draft","mail-reply","mail-file"].includes(name)) await EmailMail.route(show);
      else if(name==="conversations"){history.replaceState(history.state,"","#inbox");await route();return;}

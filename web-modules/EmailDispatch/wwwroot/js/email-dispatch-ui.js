@@ -156,7 +156,7 @@ window.EmailDispatchUi = (() => {
      this.skip=position.skip;
      this.Refresh(true);
     }
-    BindCount(){super.BindCount();const count=document.getElementById(this.PagingControlID).querySelector(".ed-page-range");if(count)count.textContent=`${this.page.Items.length} conversations on this page`;}
+    BindCount(){super.BindCount();const count=document.getElementById(this.PagingControlID).querySelector(".ed-page-range");if(count)count.textContent=`${this.page.Items.length} ${this.itemLabel??"conversations"} on this page`;}
   }
    // Opt-in page selection, owned beside paging so no view copies checkbox or lifecycle handling.
      // Single-record command selection shares the same grid targets and refresh ownership.

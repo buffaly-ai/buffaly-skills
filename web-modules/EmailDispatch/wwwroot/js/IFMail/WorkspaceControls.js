@@ -247,6 +247,8 @@ window.IFMailWorkspaceControls = (()=>{
      if(all){const count=this.grid.page.Items.filter(item=>this.selected.has(this.key(item))).length;all.checked=count>0&&count===this.grid.page.Items.length;all.indeterminate=count>0&&!all.checked;all.disabled=this.running||this.loading;}
     }
     render(){
+     // Read-only folders share the list renderer, not the selection or its write commands.
+     if(this.canSelect&&!this.canSelect()){this.clear();return;}
      // A failed owning command may move a row outside this page. Only explicitly retained failures survive.
      const ids=new Set(this.grid.page.Items.map(item=>this.key(item)));for(const id of this.selected.keys())if(!ids.has(id)&&!this.retained.has(id))this.selected.delete(id);
      for(const item of this.grid.page.Items)if(this.selected.has(this.key(item)))this.selected.set(this.key(item),item);

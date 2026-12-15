@@ -130,6 +130,30 @@
 		},
 		{
 			"Parameters":[{
+					"Name":"PageToken",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetCombinedDrafts",
+			"UrlName":"",
+			"KebabName":"get-combined-drafts",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"Task`1"
+		},
+		{
+			"Parameters":[{
 					"Name":"Search",
 					"IsNullable":"true",
 					"Type":"String",
@@ -160,6 +184,37 @@
 			"Name":"GetCombinedInbox",
 			"UrlName":"",
 			"KebabName":"get-combined-inbox",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"Task`1"
+		},
+		{
+			"Parameters":[{
+					"Name":"Search",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"PageToken",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetCombinedSent",
+			"UrlName":"",
+			"KebabName":"get-combined-sent",
 			"DataObject":{
 			},
 			"IsReturnTypeArray":"false",

@@ -224,6 +224,39 @@ class EmailObservationsService {
         );
     }
 
+    GetCombinedDrafts(PageToken, NumRows, Callback) {
+        return this.GetCombinedDraftsObject({ PageToken:PageToken,NumRows:NumRows }, Callback);
+    }
+
+    GetCombinedDraftsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetCombinedDrafts, this.GetCombinedDrafts.onValidationError);
+
+        var pageUrl = this.Url + "/get-combined-drafts";
+        return this._invoke(
+            pageUrl,
+            "GetCombinedDrafts",
+            { PageToken: oObject.PageToken,NumRows: oObject.NumRows },
+            this.GetCombinedDrafts,
+            Callback
+        );
+    }
+
+    async GetCombinedDraftsAsync(PageToken,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetCombinedDrafts,
+            [ PageToken,NumRows ]
+        );
+    }
+
+    async GetCombinedDraftsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetCombinedDraftsObject,
+            [ oObject ]
+        );
+    }
+
     GetCombinedInbox(Search, UnreadOnly, PageToken, NumRows, Callback) {
         return this.GetCombinedInboxObject({ Search:Search,UnreadOnly:UnreadOnly,PageToken:PageToken,NumRows:NumRows }, Callback);
     }
@@ -253,6 +286,39 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.GetCombinedInboxObject,
+            [ oObject ]
+        );
+    }
+
+    GetCombinedSent(Search, PageToken, NumRows, Callback) {
+        return this.GetCombinedSentObject({ Search:Search,PageToken:PageToken,NumRows:NumRows }, Callback);
+    }
+
+    GetCombinedSentObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetCombinedSent, this.GetCombinedSent.onValidationError);
+
+        var pageUrl = this.Url + "/get-combined-sent";
+        return this._invoke(
+            pageUrl,
+            "GetCombinedSent",
+            { Search: oObject.Search,PageToken: oObject.PageToken,NumRows: oObject.NumRows },
+            this.GetCombinedSent,
+            Callback
+        );
+    }
+
+    async GetCombinedSentAsync(Search,PageToken,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetCombinedSent,
+            [ Search,PageToken,NumRows ]
+        );
+    }
+
+    async GetCombinedSentObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetCombinedSentObject,
             [ oObject ]
         );
     }
@@ -1497,9 +1563,20 @@ var EmailObservationsValidators = {
             DraftVersion : {Validators: [Validators.Text], InvalidMessage: "Invalid DraftVersion"} 
     },
 
+    GetCombinedDrafts : {
+            PageToken : {Validators: [Validators.Text], InvalidMessage: "Invalid PageToken"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
     GetCombinedInbox : {
             Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
             UnreadOnly : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid UnreadOnly"} ,
+            PageToken : {Validators: [Validators.Text], InvalidMessage: "Invalid PageToken"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
+    GetCombinedSent : {
+            Search : {Validators: [Validators.Text], InvalidMessage: "Invalid Search"} ,
             PageToken : {Validators: [Validators.Text], InvalidMessage: "Invalid PageToken"} ,
             NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
     },

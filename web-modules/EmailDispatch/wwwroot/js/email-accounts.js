@@ -45,10 +45,17 @@ window.EmailDispatchAccounts=(()=>{
   $("mailbox-select").addEventListener("focus",()=>awareness.visibility());
   $("mailbox-select").addEventListener("pointerdown",()=>awareness.visibility());
  function mailboxUrl(account){const url=new URL(location.href);url.searchParams.set("account",account.AccountKey);url.hash=account.Provider==="IF.Mail"?"mail/Inbox":"inbox";return url;}
- function threadUrl(accountKey,conversationID){
+ function threadUrl(accountKey,id,folder="Inbox",mailboxID){
   const url=mailboxUrl({AccountKey:accountKey,Provider:"IF.Mail"});
-  url.hash="mail-thread/"+encodeURIComponent(conversationID)+"/all-ifmail";
+  const kind=folder==="Drafts"?"mail-draft":"mail-thread";
+  url.hash=kind+"/"+encodeURIComponent(id)+"/all-ifmail"+(folder==="Inbox"?"":"/"+folder+"/"+mailboxID);
   return url.pathname+url.search+url.hash;
+ }
+ function combinedFolder(){
+  if(window.EmailFF)return null;
+  const [, ,origin,folder]=location.hash.split("/");
+  if(origin==="all-ifmail"&&(folder==="Sent"||folder==="Drafts"))return folder;
+  return ({"#all-ifmail":"Inbox","#all-ifmail/Sent":"Sent","#all-ifmail/Drafts":"Drafts"})[location.hash]??null;
  }
  function openMailbox(account){location.assign(mailboxUrl(account));}
  function fields(){const google=$("account-provider").value==="Gmail";$("account-ifmail").hidden=google;$("account-google").hidden=!google;$("account-email").disabled=google;$("account-password").disabled=google;$("google-account").disabled=!google||!!reconnect;}
@@ -92,7 +99,7 @@ window.EmailDispatchAccounts=(()=>{
   if(changed&&awareness.flight)await awareness.flight;
   const refresh=awareness.refresh(changed);
   // Inbox snapshots need an arrival boundary. Accounts can show the rows before counts arrive.
-  if(location.hash!=="#accounts"&&location.hash!=="#all-ifmail")await refresh;
+  if(location.hash!=="#accounts"&&!combinedFolder())await refresh;
   return values;
  }
  function render(){
@@ -103,7 +110,7 @@ window.EmailDispatchAccounts=(()=>{
    for(const account of connected){const option=text("option",account.Email);option.value=account.AccountKey;select.append(option);}
    if(aggregate)select.append(combinedOption);
   }
-  showScope(location.hash==="#all-ifmail");
+  showScope(!!combinedFolder());
   renderIndicators();
   if(!$("view-accounts").hidden&&location.hash==="#accounts")grid.Refresh(true);
   }
@@ -126,7 +133,7 @@ window.EmailDispatchAccounts=(()=>{
   if(combined&&combinedOption.isConnected)combinedOption.selected=true;
   else select.value=current?key:"";
   nav.hidden=!current&&!combinedOption.isConnected;
-  nav.href=combined||!current||location.hash.endsWith("/all-ifmail")?"#all-ifmail":current.Provider==="IF.Mail"?"#mail/Inbox":"#inbox";
+  nav.href=combined||!current||location.hash.includes("/all-ifmail")?"#all-ifmail":current.Provider==="IF.Mail"?"#mail/Inbox":"#inbox";
  }
  $("mailbox-select").addEventListener("change",()=>{
   const select=$("mailbox-select");
@@ -156,5 +163,5 @@ window.EmailDispatchAccounts=(()=>{
   await request(EmailSyncAccounts,"DisconnectAccount",{AccountKey:disconnect.AccountKey});disconnectDialog.close();await load();document.dispatchEvent(new Event("email-accounts"));
   if(disconnect.AccountKey===key)location.hash="#accounts";notify("Account disconnected. Stored and remote mail were not deleted.");
  });});
-  return {key,load,render,watchInbox,threadUrl,showScope,mailboxUrl,get inboxes(){return values.filter(a=>a.Connected&&a.Provider==="IF.Mail");},refreshAwareness:()=>awareness.refresh(true),get current(){return values.find(a=>a.AccountKey===key);},get canOpen(){return values.some(a=>a.AccountKey===key&&a.Connected);}};
+  return {key,load,render,watchInbox,threadUrl,combinedFolder,showScope,mailboxUrl,get inboxes(){return values.filter(a=>a.Connected&&a.Provider==="IF.Mail");},refreshAwareness:()=>awareness.refresh(true),get current(){return values.find(a=>a.AccountKey===key);},get canOpen(){return values.some(a=>a.AccountKey===key&&a.Connected);}};
 })();
