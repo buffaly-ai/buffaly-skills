@@ -1,13 +1,18 @@
 "use strict";
-window.IFMailWorkspaceMarkup={mount(root){
+window.IFMailWorkspaceMarkup={
+ listHeader(scope){
+  const combined=scope==="combined";
+  return `<form id="${combined?'combined-form':'mail-search-form'}" class="ed-mail-search"><div class="ed-search"><button type="submit" class="btn btn-outline-secondary ed-icon-button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button><label for="${scope}-search">Search mail</label><input id="${scope}-search" type="search" class="form-control" maxlength="200">${combined ? `<button type="button" class="btn btn-outline-secondary ed-icon-button" id="combined-refresh" title="Check mail" aria-label="Check mail"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>` : `<button id="mail-options" type="button" class="btn btn-outline-secondary ed-icon-button" title="Search options" aria-label="Search options"><i class="fas fa-sliders-h" aria-hidden="true"></i></button>`}</div></form>
+<div class="ed-heading ed-mail-heading"><h1 id="${scope}-title" tabindex="-1">Inbox</h1><div id="${scope}-filter-commands" class="ed-actions"></div></div>`;
+ },
+ mount(root){
  if(!root||root.childElementCount)throw new Error("An empty mail mount is required.");
  root.classList.add("ifmail-workspace");
  root.innerHTML=`<div id="mail-workspace" class="ed-workspace" hidden>
 <aside class="ed-workspace-nav" aria-label="Mailbox"><div id="mail-navigation-controls" class="ed-actions ed-navigation-controls"></div><div id="mail-commands" class="ed-actions"></div><nav id="mail-folders" class="ed-folder-nav nav nav-tabs" aria-label="Mail folders"></nav></aside>
 <div class="ed-workspace-content">
 <section id="view-mail" class="ed-view" hidden aria-labelledby="mail-title">
-<form id="mail-search-form" class="ed-mail-search"><div class="ed-search"><button type="submit" class="btn btn-outline-secondary ed-icon-button" title="Search" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button><label for="mail-search">Search mail</label><input id="mail-search" type="search" class="form-control" maxlength="200"><button id="mail-options" type="button" class="btn btn-outline-secondary ed-icon-button" title="Search options" aria-label="Search options"><i class="fas fa-sliders-h" aria-hidden="true"></i></button></div></form>
-<div class="ed-heading ed-mail-heading"><h1 id="mail-title" tabindex="-1">Inbox</h1><div id="mail-filter-commands" class="ed-actions"></div></div>
+${this.listHeader("mail")}
 <div id="mail-filter-summary" class="ed-mail-filter-summary" hidden></div>
 <div id="mail-bulk-commands" class="ed-actions ed-selection-commands" role="group" aria-label="Selected conversations"></div>
 <div id="mail-list" class="ed-grid-host"></div><div id="mail-pager" class="ed-pager" aria-label="Mail pages"></div>

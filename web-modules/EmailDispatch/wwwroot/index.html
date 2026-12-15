@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Email Dispatch</title>
-<link rel="stylesheet" href="css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="css/email-dispatch.css?v=0.12.1">
+<link rel="stylesheet" href="css/bootstrap.min.css?v=0.2.0"><link rel="stylesheet" href="css/icons.min.css?v=0.2.0"><link rel="stylesheet" href="css/email-dispatch.css?v=0.13.0">
 <script src="js/kcs/buffaly-standalone-foundation.js?v=0.2.0"></script><script src="js/kcs/grid4.js?v=0.2.0"></script>
 <script src="JsonWs/Buffaly.EmailDispatch.EmailObservations.ashx.js?v=0.5.2"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailWorks.ashx.js?v=0.4.0"></script><script src="JsonWs/Buffaly.EmailDispatch.EmailSyncAccounts.ashx.js?v=0.6.1"></script>
-  <script defer src="js/IFMail/WorkspaceControls.js?v=shared-mail-v1.3"></script><script defer src="js/IFMail/ComposeControls.js?v=compose-v2"></script><script defer src="js/IFMail/WorkspaceMarkup.js?v=navigation-v1"></script><script defer src="js/IFMail/Workspace.js?v=commands-v4"></script>
-<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.6"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.7.2"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v2"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.9.8"></script>
+  <script defer src="js/IFMail/WorkspaceControls.js?v=shared-mail-v1.3"></script><script defer src="js/IFMail/ComposeControls.js?v=compose-v2"></script><script defer src="js/IFMail/WorkspaceMarkup.js?v=inbox-v2"></script><script defer src="js/IFMail/Workspace.js?v=inbox-v5"></script>
+<script defer src="js/email-dispatch-ui.js?v=shared-mail-v1.7"></script><script defer src="js/email-compose-controls.js?v=shared-mail-v1"></script><script defer src="js/email-mail-awareness.js?v=0.2.1"></script><script defer src="js/email-accounts.js?v=0.8.0"></script><script defer src="js/email-sender-exclusions.js?v=0.1.1"></script><script defer src="js/email-conversations.js?v=0.4.2"></script><script defer src="js/email-mail.js?v=shared-mail-v3"></script><script defer src="js/email-gmail-reply.js?v=0.3.0"></script><script defer src="js/email-dispatch.js?v=0.10.0"></script>
 <script defer src="js/email-dispatch-scribe.js?v=1"></script>
 </head>
 <body>
@@ -17,13 +17,9 @@
 <div id="mail-workspace-host"></div>
 <div id="status" class="ed-message" role="status" aria-live="polite" hidden></div>
 <section id="view-all-ifmail" class="ed-view" aria-labelledby="combined-title" hidden>
-<div class="ed-heading"><h1 id="combined-title" tabindex="-1">All IF.Mail inboxes</h1><span class="ed-meta" id="combined-count" role="status"></span></div>
-<form id="combined-form" class="ed-toolbar">
-<div class="ed-search"><label for="combined-search">Search</label><input id="combined-search" class="form-control" type="search" maxlength="200"><button class="btn btn-primary" type="submit"><i class="fas fa-search" aria-hidden="true"></i>Search</button></div>
-<div class="ed-filter"><input type="checkbox" id="combined-unread"><label for="combined-unread">Unread only</label></div>
-<button type="button" class="btn btn-outline-secondary" id="combined-refresh"><i class="fas fa-sync-alt" aria-hidden="true"></i>Check mail</button>
-</form>
+<div class="ed-mail-filter-summary"><div id="combined-count" role="status"></div>
 <div id="combined-issues" class="ed-message" role="status" hidden></div>
+</div>
 <div id="combined-commands" class="ed-actions ed-selection-commands" role="group" aria-label="Selected conversations"></div>
 <section id="combined-review" hidden aria-labelledby="combined-review-title">
 <h2 id="combined-review-title" class="ed-subject-line" tabindex="-1"></h2>

@@ -174,7 +174,11 @@ main>.ed-view{background:#fff;border-radius:var(--ed-radius-lg);padding:1.25rem 
 .ed-grid a[aria-current=true]{color:var(--ed-accent-ink);font-weight:700}
 .ed-grid tbody tr:has(a[aria-current=true]){background:var(--ed-accent-soft)}
 .ed-grid .ed-sender-cell{width:23%}.ed-grid .ed-state-cell{width:22%}.ed-grid .ed-rule-name{width:34%}.ed-grid .ed-rule-state{width:16%}
-.ed-grid .ed-inbox-cell{width:26%}
+.ed-mail-list .ed-inbox-cell{width:auto;min-width:0}
+.ed-mail-list .ed-inbox-label{max-width:100%;white-space:normal}
+.ed-mail-list .ed-inbox-label>span{min-width:0;overflow-wrap:anywhere}
+.ed-folder-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#combined-review{grid-area:review;padding:1rem;min-width:0}
 .ed-grid .ed-inbox-address{overflow-wrap:anywhere}
 .ed-inbox-label{gap:.375rem;padding:.2rem .625rem;font-size:var(--ed-text-sm);font-weight:500;vertical-align:middle}
 .ed-inbox-label::before{content:"";flex:0 0 .5rem;height:.5rem;border-radius:50%;background:var(--ed-dot)}
@@ -298,7 +302,16 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-workspace-nav .btn-primary{min-height:3.5rem;padding:0 1.5rem 0 1.25rem;border:0;border-radius:var(--ed-radius-lg);background-color:var(--ed-compose);color:var(--ed-compose-ink);font-weight:600;box-shadow:none}
 .ed-workspace-nav .btn-primary:hover,.ed-workspace-nav .btn-primary:focus{background-color:var(--ed-compose);color:var(--ed-compose-ink);box-shadow:var(--ed-shadow-1)}
 .ed-workspace-nav .btn-primary .fas{margin-right:.875rem}
-.ed-folder-nav{display:flex;flex-direction:column}
+.ed-folder-nav{display:flex;flex-direction:column;min-width:0;flex-wrap:nowrap}
+@container(min-width:701px){
+ .ed-folder-nav a{min-width:0;max-width:100%}
+ .ed-workspace-nav:has(#mail-commands[hidden]) .ed-folder-nav{max-height:calc(100vh - 8rem);overflow-y:auto;overflow-x:hidden}
+ .ed-workspace-nav:has(#mail-commands[hidden]) .ed-folder-nav a{flex-shrink:0}
+ .ed-workspace-nav:has(#mail-commands[hidden]) .ed-folder-label:not(.visually-hidden){white-space:normal;overflow-wrap:anywhere}
+}
+@container(min-width:1180px){
+ .ed-workspace:not(.ed-navigation-compact):has(#mail-commands[hidden]){grid-template-columns:16rem minmax(0,1fr)}
+}
 .ed-folder-nav a{position:relative;display:flex;align-items:center;gap:1rem;min-height:2.5rem;padding:0 1rem 0 1.25rem;color:var(--ed-text);font-size:var(--ed-text-sm);text-decoration:none}
 .ed-folder-nav a:hover{background:#e8eaed;text-decoration:none}
 .ed-folder-nav .fas{width:1.25rem;text-align:center;color:var(--ed-text-2)}
@@ -311,7 +324,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-navigation-compact .ed-workspace-nav .btn-primary .fas{margin:0}
 .ed-navigation-compact .ed-unread-count:not(:empty){position:absolute;top:0;right:0;min-width:1rem;padding:0 .125rem;border-radius:var(--ed-pill);background:var(--ed-accent-soft);color:var(--ed-accent-ink);font-size:var(--ed-text-xs);line-height:1.25}
 .ed-workspace-content{min-width:0;background:#fff;border-radius:var(--ed-radius-lg);padding:1rem 1.5rem 1.25rem}
-.ed-workspace-content:has(>#view-mail:not([hidden])){padding:0}
+.ed-workspace-content:has(>:is(#view-mail,#view-all-ifmail):not([hidden])){padding:0}
 .ed-mail-search{margin:1rem 1rem .375rem}
 .ed-mail-search>.ed-search{max-width:50rem;padding:.25rem .5rem;min-height:3rem;background:var(--ed-hover);border:1px solid var(--ed-line)}
 .ed-mail-search>.ed-search:focus-within{background:white;border-color:var(--ed-accent-soft)}
@@ -323,7 +336,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .btn.ed-mail-toggle.active{background:var(--ed-accent-soft);color:var(--ed-accent-ink)}
 .ed-mail-filter-summary{padding:.25rem 1rem .5rem;color:var(--ed-muted);font-size:var(--ed-text-sm);overflow-wrap:anywhere}
 .ed-selection-commands{margin:0;gap:.25rem;min-height:3.25rem;padding:.125rem 1rem;background:var(--ed-tonal)}
-#mail-pager{padding-inline:1rem}
+:is(#mail-pager,#combined-pager){padding-inline:1rem}
 .ed-selection-commands:not(:has(>button:not([hidden]))){display:none}
 .ed-selection-commands .ed-page-range{margin-right:.5rem}
 .ed-selection-commands>.btn-primary{margin-right:.25rem}
@@ -331,6 +344,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-mail-list tr{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem;min-width:0;border-bottom:1px solid var(--ed-line)}
 .ed-mail-list tr:has(>[data-selection-cell]){grid-template-columns:3.5rem minmax(0,1fr) 7.5rem}
 .ed-mail-list thead tr{border-bottom:1px solid var(--ed-border)}
+.ed-mail-list tr:has(>.ed-inbox-cell){grid-template-columns:var(--pick-width) minmax(0,1fr) minmax(0,27%) 6rem}
 .ed-mail-list th,.ed-mail-list td{display:block;width:auto;padding:.75rem .75rem;border:0;min-width:0}
 .ed-mail-list th{padding:0;min-height:0}
 .ed-mail-list tbody tr{background:var(--ed-hover)}
@@ -357,15 +371,15 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 .ed-mail-unread-dot{display:inline-block;width:.5rem;height:.5rem;margin-left:.5rem;border-radius:50%;background:var(--ed-accent);vertical-align:middle}
 /* The grid keeps ownership of Select all. Use the empty part of its header for the
    folder controls, reserving exactly the same space for the checkbox as on each row. */
-#view-mail{--pick-width:3.5rem;--tools-height:3.25rem;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "filters" "heading" "actions" "list" "pager"}
+:is(#view-mail,#view-all-ifmail){--pick-width:3.5rem;--tools-height:3.25rem;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "filters" "heading" "actions" "review" "list" "pager"}
 .ed-mail-search{grid-area:search}
 .ed-mail-filter-summary{grid-area:filters}
 .ed-mail-heading{grid-area:heading}
-#mail-list{grid-area:list}
-#mail-pager{grid-area:pager}
-#mail-bulk-commands{grid-area:actions;flex-wrap:nowrap;overflow-x:auto}
-#mail-bulk-commands>*{flex-shrink:0}
-#view-mail:has([data-grid-select-all]) .ed-mail-heading{grid-area:list;align-self:start;z-index:1;margin-left:var(--pick-width);padding-left:.75rem;min-height:var(--tools-height)}
+:is(#mail-list,#combined-list){grid-area:list}
+:is(#mail-pager,#combined-pager){grid-area:pager}
+:is(#mail-bulk-commands,#combined-commands){grid-area:actions;flex-wrap:nowrap;overflow-x:auto}
+:is(#mail-bulk-commands,#combined-commands)>*{flex-shrink:0}
+:is(#view-mail,#view-all-ifmail):has([data-grid-select-all]) .ed-mail-heading{grid-area:list;align-self:start;z-index:1;margin-left:var(--pick-width);padding-left:.75rem;min-height:var(--tools-height)}
 .ed-mail-list thead tr:has([data-grid-select-all]){min-height:calc(var(--tools-height) + 1px)}
 @container(min-width:701px){
  .ed-mail-list td.ed-mail-time{padding-right:1.5rem}
@@ -374,7 +388,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 /* Wide inbox: one scan line with a stable participant column, flexible subject and preview.
    At smaller widths keep the original reading order instead of squeezing out the subject. */
 @container(min-width:1001px){
- .ed-workspace:not(.ed-navigation-compact) .ed-workspace-nav{display:grid;grid-template-columns:auto 1fr;align-items:center;row-gap:1rem;padding-top:1rem}
+ .ed-workspace:not(.ed-navigation-compact) .ed-workspace-nav{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;row-gap:1rem;padding-top:1rem}
  .ed-workspace:not(.ed-navigation-compact) .ed-workspace-nav>.ed-actions{margin:0 0 0 .5rem}
  .ed-workspace-nav .btn-primary{min-height:3.125rem;padding:0 1.125rem;border-radius:var(--ed-radius-lg)}
  .ed-workspace-nav .btn-primary .fas{margin-right:.625rem}
@@ -393,9 +407,11 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
 }
 /* With room for all seven actions, keep the checkboxes stationary during selection. */
 @container(min-width:1180px){
- #view-mail:has([data-grid-select-all]):has(#mail-bulk-commands>button:not([hidden])){grid-template-columns:var(--pick-width) auto minmax(0,1fr);grid-template-areas:"search search search" "filters filters filters" "list list list" "pager pager pager"}
- #view-mail:has([data-grid-select-all]) #mail-bulk-commands{grid-area:list;grid-column:2;align-self:start;z-index:1;padding-inline:.75rem;min-height:var(--tools-height);background:transparent}
- #view-mail:has([data-grid-select-all]):has(#mail-bulk-commands>button:not([hidden])) .ed-mail-heading{grid-column:3;margin:0;justify-content:flex-end}
+ /* Dispatch review adds named actions. Keep that toolbar immediately above the review,
+    rather than squeezing it between the select-all checkbox and the unread toggle. */
+ :is(#view-mail,#view-all-ifmail:has(#combined-review[hidden])):has([data-grid-select-all]):has(.ed-selection-commands>button:not([hidden])){grid-template-columns:var(--pick-width) minmax(0,1fr) max-content;grid-template-areas:"search search search" "filters filters filters" "review review review" "list list list" "pager pager pager"}
+ :is(#view-mail,#view-all-ifmail:has(#combined-review[hidden])):has([data-grid-select-all]) .ed-selection-commands{grid-area:list;grid-column:2;align-self:start;z-index:1;padding-inline:.75rem;min-height:var(--tools-height);background:transparent}
+ :is(#view-mail,#view-all-ifmail:has(#combined-review[hidden])):has([data-grid-select-all]):has(.ed-selection-commands>button:not([hidden])) .ed-mail-heading{grid-column:3;margin:0;justify-content:flex-end}
  .ed-mail-list:has([data-grid-select]:checked) thead tr{background:var(--ed-tonal)}
  .ed-mail-list:has([data-grid-select]:checked) th{background:transparent}
 }
@@ -488,6 +504,8 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-message-tools{gap:.25rem .5rem}.ed-message-secondary{width:100%;justify-content:flex-start}
  .ed-reading-surface{padding:.75rem 0 0}.ed-message-meta{gap:.125rem}.ed-email-body{padding-top:.75rem}
  .ed-workspace{display:block;margin:0}
+ .ed-workspace-nav:has(#mail-commands[hidden]) .ed-folder-nav{grid-column:2/-1}
+ .ed-mail-conversation>.ed-inbox-address{grid-column:1/-1}
   .ed-workspace-nav{position:static;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:.5rem;padding:0 0 .75rem}
  .ed-workspace-nav>.ed-actions{margin:0}
  .ed-navigation-compact .ed-folder-nav{padding:0}
@@ -495,16 +513,16 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
   .ed-folder-nav{flex-direction:row;flex-wrap:nowrap;gap:.25rem;overflow-x:auto;scrollbar-width:thin;min-width:0}
   .ed-folder-nav a{flex:0 0 auto;gap:.375rem;padding:0 .75rem;border-radius:var(--ed-pill);background:transparent;border:0}
  .ed-workspace-content{padding:.75rem;border-radius:var(--ed-radius)}
-  #view-mail{--pick-width:3rem}
+  :is(#view-mail,#view-all-ifmail){--pick-width:3rem}
   .ed-mail-search{margin:.625rem .625rem .125rem}
   .ed-mail-heading .btn.ed-mail-toggle{padding-inline:.5rem}
-  #view-mail:has([data-grid-select-all]) .ed-mail-heading{padding-left:.25rem}
+  :is(#view-mail,#view-all-ifmail):has([data-grid-select-all]) .ed-mail-heading{padding-left:.25rem}
   .ed-mail-heading{padding:0 .75rem;gap:.25rem;margin:0}
   .ed-selection-commands{padding:.25rem .5rem}
   .ed-mail-list td.ed-mail-main{padding-right:.75rem}
   .ed-mail-heading .ed-actions{margin:0}
   .ed-mail-list tr{grid-template-columns:minmax(0,1fr) 4.5rem;position:relative}
-  .ed-mail-list tr:has(>[data-selection-cell]){grid-template-columns:3rem minmax(0,1fr) 4.5rem}
+  .ed-mail-list tr:has(>[data-selection-cell]),.ed-mail-list tr:has(>.ed-inbox-cell){grid-template-columns:3rem minmax(0,1fr) 6.25rem}
   .ed-mail-list .ed-mail-main{grid-column:1/-1;grid-row:1;padding:.625rem .25rem}
   .ed-mail-list tr:has(>[data-selection-cell])>.ed-mail-main{grid-column:2/-1}
   .ed-mail-list .ed-pick-cell[data-selection-cell]{grid-row:1;align-self:center;padding:0}
@@ -513,7 +531,8 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
   .ed-mail-conversation{grid-template-columns:minmax(0,1fr);gap:.125rem}
   .ed-mail-avatar{display:none}
   .ed-mail-people,.ed-mail-conversation>.ed-mail-subject,.ed-mail-conversation>.ed-mail-snippet{grid-column:1}
-  .ed-mail-people{padding-right:4.5rem}
+  .ed-mail-people{padding-right:6rem}
+  #combined-pager .ed-page-range{flex-basis:100%;text-align:right}
   /* Conversation messages stack like mail rows: sender and time over the subject link. */
   #mail-thread-messages table,#mail-thread-messages tbody{display:block}
   #mail-thread-messages thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -556,7 +575,7 @@ html[data-keyboard=false] [id^=instruction-]:focus{outline:none}
  .ed-nav a{padding-inline:.375rem}
  .ed-mail-heading .btn.ed-mail-toggle .fas{margin-right:.25rem}
  .ed-mail-heading .ed-actions{flex-wrap:nowrap}
- #view-mail:has(#mail-filter-commands>button:not([hidden])~button:not([hidden])) .ed-mail-heading{grid-area:heading;margin-left:0;padding-left:.75rem}
+ :is(#view-mail,#view-all-ifmail):has(#mail-filter-commands>button:not([hidden])~button:not([hidden])) .ed-mail-heading{grid-area:heading;margin-left:0;padding-left:.75rem}
 }
 /* 15. After every base rule so touch devices also get usable filter, search, pager, folder, section and refresh controls. */
 @media(any-pointer:coarse){.btn,.form-control,.form-select,.ed-message-tools .btn,.ed-envelope-row>.form-control,.ed-recipient-chips>.form-control,.ed-recipient-chips>.form-control:focus,.ed-envelope-actions .btn,.ed-folder-nav a,.ed-nav a,.ed-command-menu>.btn,.ed-command-menu>form>.btn,.ed-command-menu>a{min-height:48px}.btn.ed-icon-button,.ed-message-tools .btn.ed-icon-button,.ed-recipient-chip .btn.ed-icon-button{min-width:48px;width:48px;height:48px;min-height:48px}}

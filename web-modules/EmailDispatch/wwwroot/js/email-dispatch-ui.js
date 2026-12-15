@@ -11,8 +11,8 @@ window.EmailDispatchUi = (() => {
   const row = event.target.closest("tr[data-row-href]");
   if (!row || event.target.closest("a,button,input,select,textarea,label,[contenteditable]")) return;
   if (window.getSelection()?.toString()) return;
-  const external=row.querySelector('a[target="_blank"]');
-  if(external && external.getAttribute("href")===row.dataset.rowHref){external.click();return;}
+  const destination=row.querySelector('a[href]');
+  if(destination && destination.getAttribute("href")===row.dataset.rowHref){destination.click();return;}
   location.hash = row.dataset.rowHref;
  });
   const notify = (message, kind = "Success") => { UserMessages._CurrentMessageCount = 0; UserMessages.DisplayNow(message, kind, false); };
@@ -149,6 +149,13 @@ window.EmailDispatchUi = (() => {
     this.cursorState=state;
    }
     reset(){this.cursorState.version++;this.cursorState.tokens.clear();this.cursorState.tokens.set(0,"");super.reset();}
+    position(){return {skip:this.skip,tokens:[...this.cursorState.tokens]};}
+    restore(position){
+     ++this.cursorState.version;
+     this.cursorState.tokens=new Map(position.tokens);
+     this.skip=position.skip;
+     this.Refresh(true);
+    }
     BindCount(){super.BindCount();const count=document.getElementById(this.PagingControlID).querySelector(".ed-page-range");if(count)count.textContent=`${this.page.Items.length} conversations on this page`;}
   }
    // Opt-in page selection, owned beside paging so no view copies checkbox or lifecycle handling.
