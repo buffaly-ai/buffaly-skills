@@ -510,6 +510,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
     // Resolve the exact account/message/conversation through the existing server owner. Reading never captures or dispatches it.
     const body=await request(EmailObservations,"GetConversationBody",{AccountKey:accountKey,ThreadId:String(message.ConversationID),MessageId:String(message.MessageID)});
     if(!isCurrent())return;
+    if(EmailConversations.showPendingIntake(body,String(message.MessageID),host))return;
     if(body.Message.MessageId!==String(message.MessageID)||body.Message.Direction!=="Received")throw new EmailDispatchUi.UserError("The dispatch source does not match this email. Reopen it before acting.");
     if(!body.ObservationKey){host.textContent="Dispatch status is waiting for the mailbox check.";return;}
     const updated=await readEmail(body.ObservationKey,accountKey);

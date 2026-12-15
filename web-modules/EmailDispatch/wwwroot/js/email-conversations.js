@@ -43,11 +43,18 @@ window.EmailConversations = (() => {
  messagesGrid.OnComplete=()=>{loadedThread=threadId;messagesGrid.busy(false);markSelected();if(!selectedMessage&&messagesGrid.page.Items.length){selectedMessage=messagesGrid.page.Items.at(-1).MessageId;pendingOpen=true;markSelected();}if(pendingOpen&&selectedMessage){pendingOpen=false;const current=version;run(null,()=>openMessage(threadId,selectedMessage,current));}};
   let show,openReview;
   const messageBody=EmailDispatchUi.bindEmailFrame($("message-html"),$("message-text"));
+ function showPendingIntake(result,messageId,host){
+  if(result.PendingIntake!==true)return false;
+  if(result.Message.MessageId!==messageId||result.ObservationKey||result.CanPrepare)throw new EmailDispatchUi.UserError("The dispatch source changed. Reopen this email.");
+  host.textContent="Dispatch status is waiting for the mailbox check.";
+  return true;
+ }
  async function openMessage(id,messageId,current){
     show("message");$("back-thread").href="#inbox";$("back-thread").textContent="Back to inbox";$("message-subject").textContent="Message";$("message-facts").replaceChildren();$("message-commands").replaceChildren();
    $("message-loading").textContent="Loading email…";messageBody.reset();$("message-text").textContent="";
   const result=await request(EmailObservations,"GetConversationBody",{AccountKey:EmailDispatchAccounts.key,ThreadId:id,MessageId:messageId});
   if(current!==version)return;
+  if(showPendingIntake(result,messageId,$("message-loading")))return;
    if(result.ObservationKey){await openReview(result.ObservationKey,id,current,result);return;}
   const metadata=result.Message;$("message-subject").textContent=metadata.Subject||"No subject";$("message-facts").append(EmailDispatchUi.details([["From",metadata.Sender],["To",metadata.To],["When",date(metadata.ReceivedUtc)],["Message",metadata.Direction==="Sent"?"Sent":metadata.Direction==="Draft"?"Draft":"Received"]]));
   if(result.CanPrepare){
@@ -73,5 +80,5 @@ window.EmailConversations = (() => {
  }
  $("conversation-search-form").addEventListener("submit",event=>{event.preventDefault();conversationGrid.reset();});
   document.addEventListener("email-archive",()=>conversationGrid.invalidate());
-  return {route,appendArchive,invalidate:()=>conversationGrid.invalidate(),cancel:()=>{++version;if(!location.hash.startsWith("#message/"+encodeURIComponent(threadId)+"/"))loadedThread="";conversationGrid.cancelSearch();messagesGrid.cancelSearch();restoreReaders();},isCurrent:current=>current===version};
+  return {route,appendArchive,showPendingIntake,invalidate:()=>conversationGrid.invalidate(),cancel:()=>{++version;if(!location.hash.startsWith("#message/"+encodeURIComponent(threadId)+"/"))loadedThread="";conversationGrid.cancelSearch();messagesGrid.cancelSearch();restoreReaders();},isCurrent:current=>current===version};
 })();
