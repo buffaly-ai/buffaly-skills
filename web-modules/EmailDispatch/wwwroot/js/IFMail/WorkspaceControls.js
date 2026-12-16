@@ -246,7 +246,7 @@ window.IFMailWorkspaceControls = (()=>{
       const all=host.querySelector("input[data-grid-select-all]");
       if(all){const items=this.availableItems(),count=items.filter(item=>this.selected.has(this.key(item))).length;all.checked=count>0&&count===items.length;all.indeterminate=count>0&&!all.checked;all.disabled=this.running||this.loading||!items.length;}
      }
-     availableItems(){return this.grid.page.Items.filter(item=>!this.pendingItem?.(item));}
+      availableItems(){return this.grid.page.Items.filter(item=>!this.pendingItem?.(item)&&(!this.canSelectItem||this.canSelectItem(item)));}
     render(){
      // Read-only folders share the list renderer, not the selection or its write commands.
      if(this.canSelect&&!this.canSelect()){this.clear();return;}
@@ -260,7 +260,13 @@ window.IFMailWorkspaceControls = (()=>{
       const target=input=>{const label=text("label","","ed-select-target");label.append(input);return label;};
        const head=document.createElement("th"),all=checkbox("Select all on this page");all.dataset.gridSelectAll="";head.dataset.selectionCell="";head.className="ed-pick-cell";head.append(target(all));table.tHead.rows[0].prepend(head);
       all.addEventListener("change",()=>{for(const item of this.availableItems()){const id=this.key(item);if(all.checked)this.selected.set(id,item);else this.selected.delete(id);}host.querySelectorAll("input[data-grid-select]").forEach(input=>input.checked=!input.disabled&&all.checked);this.update();});
-       [...table.tBodies[0].rows].forEach((row,index)=>{const item=this.grid.page.Items[index],id=this.key(item),cell=document.createElement("td"),input=checkbox("Select "+this.label(item));cell.className="ed-pick-cell";cell.dataset.selectionCell="";input.dataset.gridSelect=id;input.checked=this.selected.has(id);input.addEventListener("change",()=>{if(input.checked)this.selected.set(id,item);else this.selected.delete(id);this.update();});cell.append(target(input));row.prepend(cell);});
+       [...table.tBodies[0].rows].forEach((row,index)=>{
+        const item=this.grid.page.Items[index],id=this.key(item),cell=document.createElement("td");
+        cell.className="ed-pick-cell";cell.dataset.selectionCell="";row.prepend(cell);
+        if(this.canSelectItem&&!this.canSelectItem(item)){this.selected.delete(id);return;}
+        const input=checkbox("Select "+this.label(item));input.dataset.gridSelect=id;input.checked=this.selected.has(id);
+        input.addEventListener("change",()=>{if(input.checked)this.selected.set(id,item);else this.selected.delete(id);this.update();});cell.append(target(input));
+       });
      this.update();
     }
      // Inline commands reuse the registered operation and busy lock without selecting the row first.

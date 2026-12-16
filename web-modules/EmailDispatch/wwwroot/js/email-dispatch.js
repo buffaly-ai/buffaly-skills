@@ -658,10 +658,12 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   $("arrival-match").value=shared?"Prefix":"Exact";
   $("arrival-subject").value=shared?"Document shared with you:":Subject;
   $("arrival-action").value=shared?"AutoDispatch":play?"Archive":"";
+  setOptions("new-dispatch-settings",null);
   arrivalEffect();arrivalDialog.open(control);
  }
  function arrivalEffect(){
   const action=$("arrival-action").value;
+  $("new-dispatch-settings").hidden=action!=="AutoDispatch";
   const targets=[...new Set(arrivalSource.Works.filter(work=>["Accepted","Suggested","AutomaticReady"].includes(work.State)&&work.Destination).map(work=>work.Destination))];
   const example=targets.length===1?`Session shown for this email: ${targets[0]}. `:"";
   $("arrival-effect").textContent=action==="Archive"?"When a new email matches, the conversation goes straight to the Email Dispatch archive.":
@@ -676,21 +678,147 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   const Match=$("arrival-match").value,Subject=$("arrival-subject").value,Outcome=$("arrival-action").value;
   if(!Subject.trim()||!(Match==="Exact"?Frame.Subject===Subject:Frame.Subject.startsWith(Subject)))
    throw new EmailDispatchUi.UserError("Use the subject of this email or the beginning of that subject.");
-  const saved=await request(EmailObservations,"InstallArrivalRule",{AccountKey:Email.AccountKey,ObservationKey:Email.ObservationKey,ExpectedSourceRevision:SourceRevision,Match,Subject,Outcome});
+  const saved=await request(EmailObservations,"InstallArrivalRule",{AccountKey:Email.AccountKey,ObservationKey:Email.ObservationKey,ExpectedSourceRevision:SourceRevision,Match,Subject,Outcome,...options("new-dispatch-settings")});
   rulesGrid.invalidate();arrivalDialog.close();notify(`Rule installed: ${behavior(saved)}. Manage it in Rules.`,"Success");
  });
+ function setOptions(id,rule){
+  const host=document.getElementById(id);
+  host.replaceChildren(document.getElementById("dispatch-options").content.cloneNode(true));
+  host.querySelector("textarea").value=rule?.DispatchMessage??"";
+  host.querySelector("input").checked=rule?.ArchiveAfterDispatch===true;
+ }
+ function options(id){
+  const host=document.getElementById(id);
+  return {DispatchMessage:host.hidden?"":host.querySelector("textarea").value,ArchiveAfterDispatch:!host.hidden&&host.querySelector("input").checked};
+ }
+ const ruleArgs=rule=>({PrototypeName:rule.PrototypeName,ExpectedRulesRevision:rule.RulesRevision});
+ const confirmRun=EmailDispatchUi.confirmation("run-rule-dialog");
+ const archivePending="Dispatched — archive pending";
+ const matchGrid=new EmailDispatchUi.CursorGrid("match-grid","match-pager",null,
+  ({PageToken,NumRows})=>request(EmailObservations,"GetArrivalMatches",{...ruleArgs(selectedRule),PageToken,NumRows}),
+  items=>`<table class="ed-grid Grid"><thead><tr><th>Subject</th><th class="ed-time-cell">Received</th><th>Status</th></tr></thead><tbody>${items.map(({Email,CanRun})=>{
+   const [label,kind]=Email.ReviewState==="ArchivePending"?[archivePending,"warning"]:CanRun?["Ready to run","info"]:EmailDispatchUi.state(Email.ReviewState);
+   const url=EmailDispatchAccounts.mailboxUrl(Email);url.hash="email/"+encodeURIComponent(Email.ObservationKey);
+   return `<tr><td><a class="text-wrap text-break" href="${escape(url.pathname+url.search+url.hash)}">${escape(Email.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(date(Email.ReceivedUtc,true))}</span></td><td class="ed-time-cell" title="${escape(date(Email.ReceivedUtc))}">${escape(date(Email.ReceivedUtc,true))}</td><td><span class="ed-status ed-status-${kind}">${escape(label)}</span></td></tr>`;
+  }).join("")}</tbody></table>`,"No matches on this page. Check the filter or refresh after new mail arrives.");
+ matchGrid.itemLabel="matches";
+  const matches=new EmailDispatchUi.GridSelection(matchGrid,document.getElementById("rule-commands"),item=>item.Email.ObservationKey,item=>item.Email.Subject,"Run rule on selected",runSelected,"fa-play",true);
+ matches.canSelectItem=item=>item.CanRun;
+ matches.isAvailable=()=>$("dispatch-settings").hidden;
+ const updateMatches=matches.update.bind(matches);
+ matches.update=()=>{
+  updateMatches();
+  if(!$("matching-mail").hidden){
+   const selected=matches.selected.size>0;
+   $("refresh-matches").hidden=$("rule-danger").hidden=selected;
+   // The matches response supplies the account identity shown in the editor.
+   $("edit-options").hidden=selected||matches.loading||!matchGrid.loadedAt||selectedRule.Outcome!=="AutoDispatch";
+   const count=matches.loading||!matchGrid.loadedAt||matchGrid.skip||matchGrid.page.HasMore?null:matchGrid.page.Items.length;
+   $("match-title").textContent=count===null?"Matching messages":`${count} matching ${count===1?"message":"messages"}`;
+  }
+ };
+ const completeMatches=matchGrid.OnComplete;
+ matchGrid.OnComplete=()=>{
+  completeMatches();
+  renderSummary();
+ };
+ function renderSummary(){
+  const rule=selectedRule,account=matchGrid.page.AccountEmail;
+  const summary=$("arrival-summary");
+  summary.replaceChildren(text("span",rule.SubjectMatch==="Prefix"?"Subject prefix":"Exact subject"),
+   text("span",`From ${rule.Sender}`),text("span",`In ${account}`));
+  if(rule.ArchiveAfterDispatch)summary.append(text("span","Archive in Email Dispatch after acceptance"));
+  if(rule.DispatchMessage)summary.append(text("p",`Message: ${rule.DispatchMessage}`,"ed-rule-note"));
+  $("rule-details").replaceChildren(details([["Account",account],["From",rule.Sender],
+   [rule.SubjectMatch==="Prefix"?"Subject starts with":"Subject is",rule.Subject],["Action",behavior(rule)]]));
+ }
+ function editDispatch(editing){
+  $("dispatch-settings").hidden=$("rule-details").hidden=$("cancel-rule").hidden=!editing;
+  $("matching-mail").hidden=$("match-title").hidden=$("arrival-summary").hidden=editing;
+  $("edit-options").hidden=$("refresh-matches").hidden=$("rule-danger").hidden=editing;
+  $("save-options").hidden=true;
+  setOptions("dispatch-settings",selectedRule);
+  matches.update();
+  if(editing)$("dispatch-settings").querySelector("textarea").focus();
+  else $("edit-options").focus();
+ }
+ click("edit-options",()=>{if(!matches.running&&!matches.loading&&!matches.selected.size)editDispatch(true);});
+ function editedOptions(){
+  const current=options("dispatch-settings");
+  const dirty=selectedRule.Outcome==="AutoDispatch"&&(current.DispatchMessage!==selectedRule.DispatchMessage||current.ArchiveAfterDispatch!==selectedRule.ArchiveAfterDispatch);
+  $("save-options").hidden=!dirty;
+  matches.update();
+ }
+ $("dispatch-settings").addEventListener("input",editedOptions);
+ submit("dispatch-settings","save-options",async()=>{
+  const rule=selectedRule;
+  if($("save-options").hidden||matches.running)return;
+  $("dispatch-settings").inert=$("cancel-rule").inert=true;
+  try{
+   const saved=await request(EmailObservations,"SaveDispatchOptions",{...ruleArgs(rule),...options("dispatch-settings")});
+   rulesGrid.invalidate();
+   if(selectedRule!==rule)return;
+   selectedRule=saved;renderSummary();editDispatch(false);matchGrid.reset();notify("Rule saved.","Success");
+  }finally{$("dispatch-settings").inert=$("cancel-rule").inert=false;}
+ });
+ click("refresh-matches",()=>{if(!matches.running){$("run-results").hidden=true;matchGrid.reset();}});
+ async function runSelected(items,selection){
+  const rule=selectedRule,hash=location.hash;
+  if(!$("dispatch-settings").hidden||items.some(item=>!item.CanRun))return;
+  const subject=items.length===1?items[0].Email.Subject:`${items.length} selected messages`;
+   const pending=items.filter(item=>item.Email.ReviewState==="ArchivePending").length;
+   const archiveOnly=pending===items.length;
+   const effect=archiveOnly?"The selected messages were already dispatched. Finish archiving them in Email Dispatch.":
+    pending?`Dispatch only the remaining ${items.length-pending} of ${items.length} messages. Archive each conversation in Email Dispatch once accepted.`:
+    rule.Outcome==="Archive"?"Archive the selected conversations in Email Dispatch.":
+    `Dispatch each message to its verified session${rule.ArchiveAfterDispatch?" and archive the conversation in Email Dispatch after acceptance":""}.`;
+   const current=()=>selectedRule===rule&&location.hash===hash;
+   if(!await confirmRun(archiveOnly?"Finish archiving?":"Run this rule now?",subject,effect,archiveOnly?"Finish archive":"Run rule",selection.command)||!current())return;
+   const labels={Accepted:"Dispatched",DispatchedAndArchived:"Dispatched and archived",ArchivePending:archivePending,AwaitingDecision:"Waiting for a decision",Superseded:"Changed — review again"};
+  const counts=new Map(),failed=[];
+  $("dispatch-settings").inert=$("rule-danger").inert=true;
+  try{
+   for(const item of items){
+    try{
+     const {State}=await request(EmailObservations,"RunArrivalRule",{...ruleArgs(rule),ObservationKey:item.Email.ObservationKey,ExpectedSourceRevision:item.SourceRevision,ExpectedDecisionRevision:item.DecisionRevision});
+     const label=labels[State]??EmailDispatchUi.state(State)[0];
+     counts.set(label,(counts.get(label)??0)+1);
+     selection.selected.delete(item.Email.ObservationKey);
+    }catch(error){console.error("Rule run failed",error);failed.push(item.Email.Subject);}
+   }
+   inboxGrid.invalidate();EmailConversations.invalidate();
+   if(!current())return;
+   const result=[...counts].map(([label,n])=>`${label}: ${n}`);
+   if(failed.length)result.push(`Check these messages before trying again: ${failed.join(", ")}`);
+   $("run-results").textContent=result.join(" · ");$("run-results").hidden=false;
+   if(failed.length)selection.refresh();else matchGrid.reset();
+  }finally{$("dispatch-settings").inert=$("rule-danger").inert=false;}
+ }
  async function openRule(name) {
+  const hash=location.hash;
   const page=await request(EmailObservations,"GetRuleNodes",{Search:name,SkipRows:0,NumRows:25});
-  selectedRule=page.Items.find(rule=>rule.PrototypeName===name)??await request(EmailObservations,"GetRuleNode",{PrototypeName:name});
+  const rule=page.Items.find(rule=>rule.PrototypeName===name)??await request(EmailObservations,"GetRuleNode",{PrototypeName:name});
+  if(hash!==location.hash)return;
+  selectedRule=rule;
   show("rule"); renderRule();
  }
  function renderRule() {
   $("editor-title").textContent=selectedRule.IsRule?selectedRule.EntityName:"Make "+selectedRule.EntityName+" a rule";
   $("rule-context").textContent=selectedRule.ContextSummary; $("rule-matches").value=selectedRule.Rule;
   const installed=["Archive","AutoDispatch"].includes(selectedRule.Outcome);
-  $("save-rule").hidden=$("rule-outcome").disabled=$("rule-matches").hidden=$("rule-form").querySelector("label[for=rule-matches]").hidden=installed;
-  $("arrival-summary").hidden=!installed;
-  $("arrival-summary").textContent=installed?behavior(selectedRule)+" for new messages. To change this rule, stop it and create a new one from an email.":"";
+  matchGrid.cancelSearch();matches.clear();
+  $("save-rule").hidden=$("rule-form").hidden=$("rule-test").hidden=$("cancel-rule").hidden=$("rule-context").hidden=installed;
+  $("save-options").hidden=$("run-results").hidden=true;
+  $("arrival-summary").hidden=$("refresh-matches").hidden=$("matching-mail").hidden=$("match-title").hidden=$("rule-kind").hidden=!installed;
+  $("dispatch-settings").hidden=$("rule-details").hidden=$("edit-options").hidden=true;
+  if(installed){
+   $("editor-title").textContent=selectedRule.Subject;
+   $("rule-kind").textContent=selectedRule.Outcome==="Archive"?"Archive in Email Dispatch":"Auto-dispatch to a verified session";
+   $("arrival-summary").textContent=selectedRule.ContextSummary;
+   $("rule-details").replaceChildren();
+   $("match-grid").replaceChildren(text("p","Finding matches…","ed-empty"));$("match-pager").replaceChildren();
+   matchGrid.reset();
+  }
   // Processors are registered owners: the editor keeps a node's existing processor but cannot invent one (ValidateBinding).
   const processor=$("rule-outcome").querySelector("option[value=Processor]"); processor.hidden=processor.disabled=!selectedRule.Processor;
   $("rule-outcome").value=selectedRule.IsRule?selectedRule.Outcome:(selectedRule.WorkSession?"Route":"Agent");
@@ -836,7 +964,7 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   selectedRule=await request(EmailObservations,"SaveRuleNode",{PrototypeName:selectedRule.PrototypeName,ExpectedRulesRevision:selectedRule.RulesRevision,Rule:$("rule-matches").value,Outcome:outcome,Processor:["Processor","Disabled"].includes(outcome)?selectedRule.Processor:"",WorkSession:["Agent","Notice"].includes(outcome)?"":ruleSession,Anchor:outcome==="Agent"?selectedRule.Anchor:""});
    rulesGrid.invalidate();renderRule(); notify("Rule saved.");
  });
- click("cancel-rule",()=>{location.hash="#rules";});
+ click("cancel-rule",()=>{if(selectedRule.Outcome==="AutoDispatch"){editDispatch(false);return;}location.hash="#rules";});
  click("rule-clear",control=>{$("clear-subject").textContent=selectedRule.EntityName;clearDialog.open(control);});
   submit("clear-form","clear-confirm",async()=>{selectedRule=await request(EmailObservations,"ClearRule",{PrototypeName:selectedRule.PrototypeName,ExpectedRulesRevision:selectedRule.RulesRevision});rulesGrid.invalidate();clearDialog.close();renderRule();notify("This node is no longer a rule. It stays in the dispatch tree.");});
  click("test",()=>testRules(selectedEmail.Email.ObservationKey,"test-result"));click("rule-test",()=>{$("rule-test-form").hidden=false;$("rule-email-search").focus();});

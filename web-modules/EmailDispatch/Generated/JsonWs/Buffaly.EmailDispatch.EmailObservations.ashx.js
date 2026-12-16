@@ -6,6 +6,7 @@ var EmailObservationsValidatorsFields = {
 		UnreadOnly : {Validators : [Validators.Boolean], InvalidMessage: "Invalid UnreadOnly. " + ValidatorDescriptions.Boolean() },
 		DraftVersion : {Validators : [Validators.String], InvalidMessage: "Invalid DraftVersion. " + ValidatorDescriptions.Length(1, 255) },
 		ThreadId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
+		ExpectedDecisionRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedDecisionRevision. " + ValidatorDescriptions.Length(1, 255) },
 		Outcome : {Validators : [Validators.String], InvalidMessage: "Invalid Outcome. " + ValidatorDescriptions.Length(1, 255) },
 		ExpectedSourceRevision : {Validators : [Validators.String], InvalidMessage: "Invalid ExpectedSourceRevision. " + ValidatorDescriptions.Length(1, 255) },
 		Subject : {Validators : [Validators.String], InvalidMessage: "Invalid Subject. " + ValidatorDescriptions.Length(1, 255) },
@@ -18,10 +19,12 @@ var EmailObservationsValidatorsFields = {
 		Folder : {Validators : [Validators.String], InvalidMessage: "Invalid Folder. " + ValidatorDescriptions.Length(1, 255) },
 		Rule : {Validators : [Validators.String], InvalidMessage: "Invalid Rule. " + ValidatorDescriptions.Length(1, 255) },
 		Match : {Validators : [Validators.String], InvalidMessage: "Invalid Match. " + ValidatorDescriptions.Length(1, 255) },
+		DispatchMessage : {Validators : [Validators.String], InvalidMessage: "Invalid DispatchMessage. " + ValidatorDescriptions.Length(1, 255) },
 		SkipRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid SkipRows. " + ValidatorDescriptions.Integer() },
 		Label : {Validators : [Validators.String], InvalidMessage: "Invalid Label. " + ValidatorDescriptions.Length(1, 255) },
 		WorkSession : {Validators : [Validators.String], InvalidMessage: "Invalid WorkSession. " + ValidatorDescriptions.Length(1, 255) },
 		PreparedReplyReference : {Validators : [Validators.String], InvalidMessage: "Invalid PreparedReplyReference. " + ValidatorDescriptions.Length(1, 255) },
+		ArchiveAfterDispatch : {Validators : [Validators.Boolean], InvalidMessage: "Invalid ArchiveAfterDispatch. " + ValidatorDescriptions.Boolean() },
 		Request : {Validators : [Validators.Object], InvalidMessage: "Invalid Request. " + ValidatorDescriptions.Object() },
 		AttachmentID : {Validators : [Validators.Integer], InvalidMessage: "Invalid AttachmentID. " + ValidatorDescriptions.Integer() },
 		DraftID : {Validators : [Validators.Integer], InvalidMessage: "Invalid DraftID. " + ValidatorDescriptions.Integer() },
@@ -220,6 +223,39 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.DiscardMailDraftObject,
+            [ oObject ]
+        );
+    }
+
+    GetArrivalMatches(PrototypeName, ExpectedRulesRevision, PageToken, NumRows, Callback) {
+        return this.GetArrivalMatchesObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,PageToken:PageToken,NumRows:NumRows }, Callback);
+    }
+
+    GetArrivalMatchesObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.GetArrivalMatches, this.GetArrivalMatches.onValidationError);
+
+        var pageUrl = this.Url + "/get-arrival-matches";
+        return this._invoke(
+            pageUrl,
+            "GetArrivalMatches",
+            { PrototypeName: oObject.PrototypeName,ExpectedRulesRevision: oObject.ExpectedRulesRevision,PageToken: oObject.PageToken,NumRows: oObject.NumRows },
+            this.GetArrivalMatches,
+            Callback
+        );
+    }
+
+    async GetArrivalMatchesAsync(PrototypeName,ExpectedRulesRevision,PageToken,NumRows) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetArrivalMatches,
+            [ PrototypeName,ExpectedRulesRevision,PageToken,NumRows ]
+        );
+    }
+
+    async GetArrivalMatchesObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.GetArrivalMatchesObject,
             [ oObject ]
         );
     }
@@ -1181,8 +1217,8 @@ class EmailObservationsService {
         );
     }
 
-    InstallArrivalRule(AccountKey, ObservationKey, ExpectedSourceRevision, Match, Subject, Outcome, Callback) {
-        return this.InstallArrivalRuleObject({ AccountKey:AccountKey,ObservationKey:ObservationKey,ExpectedSourceRevision:ExpectedSourceRevision,Match:Match,Subject:Subject,Outcome:Outcome }, Callback);
+    InstallArrivalRule(AccountKey, ObservationKey, ExpectedSourceRevision, Match, Subject, Outcome, DispatchMessage, ArchiveAfterDispatch, Callback) {
+        return this.InstallArrivalRuleObject({ AccountKey:AccountKey,ObservationKey:ObservationKey,ExpectedSourceRevision:ExpectedSourceRevision,Match:Match,Subject:Subject,Outcome:Outcome,DispatchMessage:DispatchMessage,ArchiveAfterDispatch:ArchiveAfterDispatch }, Callback);
     }
 
     InstallArrivalRuleObject(oObject, Callback) {
@@ -1192,17 +1228,17 @@ class EmailObservationsService {
         return this._invoke(
             pageUrl,
             "InstallArrivalRule",
-            { AccountKey: oObject.AccountKey,ObservationKey: oObject.ObservationKey,ExpectedSourceRevision: oObject.ExpectedSourceRevision,Match: oObject.Match,Subject: oObject.Subject,Outcome: oObject.Outcome },
+            { AccountKey: oObject.AccountKey,ObservationKey: oObject.ObservationKey,ExpectedSourceRevision: oObject.ExpectedSourceRevision,Match: oObject.Match,Subject: oObject.Subject,Outcome: oObject.Outcome,DispatchMessage: oObject.DispatchMessage,ArchiveAfterDispatch: oObject.ArchiveAfterDispatch },
             this.InstallArrivalRule,
             Callback
         );
     }
 
-    async InstallArrivalRuleAsync(AccountKey,ObservationKey,ExpectedSourceRevision,Match,Subject,Outcome) {
+    async InstallArrivalRuleAsync(AccountKey,ObservationKey,ExpectedSourceRevision,Match,Subject,Outcome,DispatchMessage,ArchiveAfterDispatch) {
         return await ObjectUtil.Promisify(
             this,
             this.InstallArrivalRule,
-            [ AccountKey,ObservationKey,ExpectedSourceRevision,Match,Subject,Outcome ]
+            [ AccountKey,ObservationKey,ExpectedSourceRevision,Match,Subject,Outcome,DispatchMessage,ArchiveAfterDispatch ]
         );
     }
 
@@ -1276,6 +1312,72 @@ class EmailObservationsService {
         return await ObjectUtil.Promisify(
             this,
             this.PrepareEmailReplyObject,
+            [ oObject ]
+        );
+    }
+
+    RunArrivalRule(PrototypeName, ExpectedRulesRevision, ObservationKey, ExpectedSourceRevision, ExpectedDecisionRevision, Callback) {
+        return this.RunArrivalRuleObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,ObservationKey:ObservationKey,ExpectedSourceRevision:ExpectedSourceRevision,ExpectedDecisionRevision:ExpectedDecisionRevision }, Callback);
+    }
+
+    RunArrivalRuleObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.RunArrivalRule, this.RunArrivalRule.onValidationError);
+
+        var pageUrl = this.Url + "/run-arrival-rule";
+        return this._invoke(
+            pageUrl,
+            "RunArrivalRule",
+            { PrototypeName: oObject.PrototypeName,ExpectedRulesRevision: oObject.ExpectedRulesRevision,ObservationKey: oObject.ObservationKey,ExpectedSourceRevision: oObject.ExpectedSourceRevision,ExpectedDecisionRevision: oObject.ExpectedDecisionRevision },
+            this.RunArrivalRule,
+            Callback
+        );
+    }
+
+    async RunArrivalRuleAsync(PrototypeName,ExpectedRulesRevision,ObservationKey,ExpectedSourceRevision,ExpectedDecisionRevision) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.RunArrivalRule,
+            [ PrototypeName,ExpectedRulesRevision,ObservationKey,ExpectedSourceRevision,ExpectedDecisionRevision ]
+        );
+    }
+
+    async RunArrivalRuleObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.RunArrivalRuleObject,
+            [ oObject ]
+        );
+    }
+
+    SaveDispatchOptions(PrototypeName, ExpectedRulesRevision, DispatchMessage, ArchiveAfterDispatch, Callback) {
+        return this.SaveDispatchOptionsObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,DispatchMessage:DispatchMessage,ArchiveAfterDispatch:ArchiveAfterDispatch }, Callback);
+    }
+
+    SaveDispatchOptionsObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.SaveDispatchOptions, this.SaveDispatchOptions.onValidationError);
+
+        var pageUrl = this.Url + "/save-dispatch-options";
+        return this._invoke(
+            pageUrl,
+            "SaveDispatchOptions",
+            { PrototypeName: oObject.PrototypeName,ExpectedRulesRevision: oObject.ExpectedRulesRevision,DispatchMessage: oObject.DispatchMessage,ArchiveAfterDispatch: oObject.ArchiveAfterDispatch },
+            this.SaveDispatchOptions,
+            Callback
+        );
+    }
+
+    async SaveDispatchOptionsAsync(PrototypeName,ExpectedRulesRevision,DispatchMessage,ArchiveAfterDispatch) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveDispatchOptions,
+            [ PrototypeName,ExpectedRulesRevision,DispatchMessage,ArchiveAfterDispatch ]
+        );
+    }
+
+    async SaveDispatchOptionsObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveDispatchOptionsObject,
             [ oObject ]
         );
     }
@@ -1563,6 +1665,13 @@ var EmailObservationsValidators = {
             DraftVersion : {Validators: [Validators.Text], InvalidMessage: "Invalid DraftVersion"} 
     },
 
+    GetArrivalMatches : {
+            PrototypeName : {Validators: [Validators.Text], InvalidMessage: "Invalid PrototypeName"} ,
+            ExpectedRulesRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedRulesRevision"} ,
+            PageToken : {Validators: [Validators.Text], InvalidMessage: "Invalid PageToken"} ,
+            NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
+    },
+
     GetCombinedDrafts : {
             PageToken : {Validators: [Validators.Text], InvalidMessage: "Invalid PageToken"} ,
             NumRows : {Validators: [Validators.MakeRequired(Validators.Integer)], InvalidMessage: "Invalid NumRows"} 
@@ -1745,7 +1854,9 @@ var EmailObservationsValidators = {
             ExpectedSourceRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedSourceRevision"} ,
             Match : {Validators: [Validators.Text], InvalidMessage: "Invalid Match"} ,
             Subject : {Validators: [Validators.Text], InvalidMessage: "Invalid Subject"} ,
-            Outcome : {Validators: [Validators.Text], InvalidMessage: "Invalid Outcome"} 
+            Outcome : {Validators: [Validators.Text], InvalidMessage: "Invalid Outcome"} ,
+            DispatchMessage : {Validators: [Validators.Text], InvalidMessage: "Invalid DispatchMessage"} ,
+            ArchiveAfterDispatch : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid ArchiveAfterDispatch"} 
     },
 
     PrepareConversationMessage : {
@@ -1757,6 +1868,21 @@ var EmailObservationsValidators = {
     PrepareEmailReply : {
             ReplySourceReference : {Validators: [Validators.Text], InvalidMessage: "Invalid ReplySourceReference"} ,
             ReplyText : {Validators: [Validators.Text], InvalidMessage: "Invalid ReplyText"} 
+    },
+
+    RunArrivalRule : {
+            PrototypeName : {Validators: [Validators.Text], InvalidMessage: "Invalid PrototypeName"} ,
+            ExpectedRulesRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedRulesRevision"} ,
+            ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} ,
+            ExpectedSourceRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedSourceRevision"} ,
+            ExpectedDecisionRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedDecisionRevision"} 
+    },
+
+    SaveDispatchOptions : {
+            PrototypeName : {Validators: [Validators.Text], InvalidMessage: "Invalid PrototypeName"} ,
+            ExpectedRulesRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedRulesRevision"} ,
+            DispatchMessage : {Validators: [Validators.Text], InvalidMessage: "Invalid DispatchMessage"} ,
+            ArchiveAfterDispatch : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid ArchiveAfterDispatch"} 
     },
 
     SaveMailDraft : {

@@ -130,6 +130,44 @@
 		},
 		{
 			"Parameters":[{
+					"Name":"PrototypeName",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ExpectedRulesRevision",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"PageToken",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"NumRows",
+					"IsNullable":"false",
+					"Type":"Int32",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"GetArrivalMatches",
+			"UrlName":"",
+			"KebabName":"get-arrival-matches",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"ArrivalMatchPage"
+		},
+		{
+			"Parameters":[{
 					"Name":"PageToken",
 					"IsNullable":"true",
 					"Type":"String",
@@ -1083,6 +1121,20 @@
 					"Type":"String",
 					"IsArray":"false",
 					"IsEnum":"false"
+				},
+				{
+					"Name":"DispatchMessage",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ArchiveAfterDispatch",
+					"IsNullable":"false",
+					"Type":"Boolean",
+					"IsArray":"false",
+					"IsEnum":"false"
 				}],
 			"Name":"InstallArrivalRule",
 			"UrlName":"",
@@ -1147,6 +1199,89 @@
 			"IsReturnTypeArray":"false",
 			"IsStatic":"true",
 			"ReturnType":"Task`1"
+		},
+		{
+			"Parameters":[{
+					"Name":"PrototypeName",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ExpectedRulesRevision",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ObservationKey",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ExpectedSourceRevision",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ExpectedDecisionRevision",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"RunArrivalRule",
+			"UrlName":"",
+			"KebabName":"run-arrival-rule",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"ArrivalRunResult"
+		},
+		{
+			"Parameters":[{
+					"Name":"PrototypeName",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ExpectedRulesRevision",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"DispatchMessage",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ArchiveAfterDispatch",
+					"IsNullable":"false",
+					"Type":"Boolean",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"SaveDispatchOptions",
+			"UrlName":"",
+			"KebabName":"save-dispatch-options",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailRuleNodeView"
 		},
 		{
 			"Parameters":[{
