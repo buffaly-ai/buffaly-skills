@@ -1,3 +1,5 @@
+reference Buffaly.Agent.Tools.Sessions MessageAssembly;
+import MessageAssembly Buffaly.Agent.Tools.Sessions.UserMessageFacade PeerMessages;
 [SemanticProgram.InfinitivePhrase("to find candidate actions")]
 prototype ToSearchCandidateActions : CoreAction
 {
@@ -152,4 +154,34 @@ prototype ToListRecentSessions : CoreAction
 {
 	Description = "Read this user's persisted session metadata ordered by activity. The owner-indexed SQL query selects ownership before paging; foreign parent metadata is excluded. maxCount is 1..200; skip is 0..1000 in this POC. Deep cursor paging is deferred; this is not an all-users metadata scan.";
 	function Execute(int maxCount = 50, int skip = 0) : string { return UserSessions.ListRecentSessions(maxCount, skip, ""); }
+}
+
+[SemanticProgram.InfinitivePhrase("to send a message to a session")]
+prototype ToSendMessageToSession : CoreAction
+{
+	Description = "Within your workspace only: send a message to a session. Deliver now, starting an idle recipient. Acceptance is not completion. Do not use this for automatic Recall findings or memory writes. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string sessionKey, string instruction, string messageSummary = "") : string
+	{
+		return PeerMessages.Send(sessionKey, instruction, messageSummary);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to queue a message to a session")]
+prototype ToQueueMessageToSession : CoreAction
+{
+	Description = "Within your workspace only: queue a message to a session. Only for explicit deferral; never retry a rejected send as a queue. Do not use this for automatic Recall findings or memory writes. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string sessionKey, string instruction, string messageSummary = "") : string
+	{
+		return PeerMessages.Queue(sessionKey, instruction, messageSummary);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to replace a pending message in a session")]
+prototype ToQueueLatestSessionMessage : CoreAction
+{
+	Description = "Within your workspace only: replace a pending message in a session. Replace only the same pending queue key; active work is unaffected. Do not use this for automatic Recall findings or memory writes. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	function Execute(string sessionKey, string queueKey, string instruction, string messageSummary = "") : string
+	{
+		return PeerMessages.Latest(sessionKey, queueKey, instruction, messageSummary);
+	}
 }

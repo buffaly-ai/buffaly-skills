@@ -1,6 +1,7 @@
 // Optional normal User actions. Import only the workspace adapter, never the CRM route service.
 reference FeedingFrenzy.Agent.Tools FeedingFrenzy.Agent.Tools;
 import FeedingFrenzy.Agent.Tools FeedingFrenzy.Agent.Tools.WorkspaceMailbox PersonalMailbox;
+include "GoogleDocs.pts";
 
 prototype WorkspaceScheduleAction : OpsAction {}
 
