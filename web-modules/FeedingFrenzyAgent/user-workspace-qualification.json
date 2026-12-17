@@ -2,8 +2,8 @@
   {
     "Role": "Administrator",
     "Environment": "User",
-    "CoreCommit": "8c38590fa9f3a8b2727272143e460363f576e975",
-    "HostSha256": "D29F977ED16581BE250606AFD3897B78135D360B378A80B82ACDDB19542EF094",
+    "CoreCommit": "8c64ea82f93d81b353aac35db29d796fda7da609",
+    "HostSha256": "9C92D8E7EF80B43DCB5F59D559FB1C6BF936A8A58E863BB57DF3A8CC4733728F",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -28,7 +28,8 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "4D6C32659980F9759FE1A0A49E5F1775DD5FDD4A9B09F0897B8860C52AA8DAA6",
+    "BrowserActions": [],
+    "ModuleSha256": "A2D94B5956B24A0291548850656699272DC235754C7333129EE6C3EED78EE7FB",
     "SharedSourceHashes": {
       "Calendar.Actions.pts": "0B18438D717939E7F3CEF21665ACDD6EC74410B6D4D6461B02A2236F1B0BD0B9",
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
@@ -76,7 +77,7 @@
       "User.Workspace.Shared.pts": "403534C3A77DAA1570E654D558FC4228050784369C13507D9A6A555AF3A5A9E7"
     },
     "DependencyHashes": {
-      "Recall": "1349A0247FCCBBD6426F74B679B2A3E4380AB73CB554D58D858DA1F2D0804D38",
+      "Recall": "2038081557467858C892EFB8231B3CC60249DEBA2B013351ADBE2625C8137DE8",
       "OpenAIImageGeneration": "94A171740ACBFE7EAB2446E16F57BE5FFED80BA580F5ABEB9A8B74C408BD1100"
     },
     "CompilerDiagnostics": [],
@@ -85,7 +86,24 @@
       "ToExecutePowerShellOperation",
       "ToGetUserSecret",
       "ToSendGoogleWorkspaceEmail",
-      "ToOpenBrowserSession"
+      "ToOpenBrowserSession",
+      "ToOpenManagedCdpBrowserSession",
+      "ToListBrowserSessions",
+      "ToCloseBrowserSession",
+      "ToRetainBrowserForNextTurn",
+      "ToOpenBrowserUrl",
+      "ToInsertFocusedBrowserText",
+      "ToPasteFocusedBrowserText",
+      "ToPressFocusedBrowserKey",
+      "ToClickBrowserSelector",
+      "ToTypeBrowserSelector",
+      "ToPressBrowserSelector",
+      "ToWaitForBrowserSelectorState",
+      "ToGetBrowserSelectorText",
+      "ToGetBrowserSelectorAttribute",
+      "ToRunBrowserScript",
+      "ToCaptureBrowserScreenshot",
+      "ToGetBrowserConsoleEvents"
     ],
     "ActionExecutions": 0,
     "MailTransportProof": null,
@@ -102,13 +120,13 @@
     ],
     "DocsTransportProof": null,
     "Statements": 499,
-    "CompletedUtc": "2026-12-16T20:28:16.5915834Z"
+    "CompletedUtc": "2026-12-17T19:13:06.8322031Z"
   },
   {
     "Role": "SalesRepresentative",
     "Environment": "User",
-    "CoreCommit": "8c38590fa9f3a8b2727272143e460363f576e975",
-    "HostSha256": "D29F977ED16581BE250606AFD3897B78135D360B378A80B82ACDDB19542EF094",
+    "CoreCommit": "8c64ea82f93d81b353aac35db29d796fda7da609",
+    "HostSha256": "9C92D8E7EF80B43DCB5F59D559FB1C6BF936A8A58E863BB57DF3A8CC4733728F",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -133,7 +151,27 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "4D6C32659980F9759FE1A0A49E5F1775DD5FDD4A9B09F0897B8860C52AA8DAA6",
+    "BrowserActions": [
+      "ToOpenBrowserSession",
+      "ToOpenManagedCdpBrowserSession",
+      "ToListBrowserSessions",
+      "ToCloseBrowserSession",
+      "ToRetainBrowserForNextTurn",
+      "ToOpenBrowserUrl",
+      "ToInsertFocusedBrowserText",
+      "ToPasteFocusedBrowserText",
+      "ToPressFocusedBrowserKey",
+      "ToClickBrowserSelector",
+      "ToTypeBrowserSelector",
+      "ToPressBrowserSelector",
+      "ToWaitForBrowserSelectorState",
+      "ToGetBrowserSelectorText",
+      "ToGetBrowserSelectorAttribute",
+      "ToRunBrowserScript",
+      "ToCaptureBrowserScreenshot",
+      "ToGetBrowserConsoleEvents"
+    ],
+    "ModuleSha256": "A2D94B5956B24A0291548850656699272DC235754C7333129EE6C3EED78EE7FB",
     "SharedSourceHashes": {
       "Calendar.Actions.pts": "0B18438D717939E7F3CEF21665ACDD6EC74410B6D4D6461B02A2236F1B0BD0B9",
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
@@ -154,14 +192,16 @@
       "Skills/FeedingFrenzyJsonWs/User/WikiHelp.pts": "08FB6005F84FFBC5F4676B5D8700E9687DB089C656B5F157D78281CF5161643E",
       "User.Actions.pts": "A3AF9E09933E328A2C465A778CF200FB0742B4547E3766C2C00655EE88E555DA",
       "User.Annotations.pts": "276BAD370BDF040A191ABB25D3C810833518AB24174715F862C713930FB99FDC",
+      "User.Browser.Actions.pts": "25A67382A4DFCF93A1312B4CA4E251CCE92AFECABD3DB6769023303D4660D4B1",
       "User.GoogleDocs.pts": "25056C9438387B357104BB4D72290F7B96069F996B62346EBCFAB10A44CBAE04",
       "User.Imports.pts": "1BCE2ABE616F1D3F034E6D227A83893CC6FF8B76ADC7F46EC248192113FB4D71",
-      "User.SalesRepresentative.pts": "0EA34388D2849C7CDF2191FDEAE1A8F315947487C057BBFD2C363785C926A36C",
+      "User.SalesRepresentative.pts": "73B52A735BB2055096A40B6AB52BF410FFC31517FED9A6F0C21C31DCFC0826D8",
       "User.Workspace.Actions.pts": "25C1C9536F8725E81344F328D678C5BE2D7948872AA55EF0D00E5E32F78E6B26",
+      "User.Workspace.BrowserBase.pts": "5D4FB9DDD57A13927A063CD155466CEADEB7DADFE709DDC6FFF76097FF271DA7",
       "User.Workspace.Shared.pts": "403534C3A77DAA1570E654D558FC4228050784369C13507D9A6A555AF3A5A9E7"
     },
     "DependencyHashes": {
-      "Recall": "1349A0247FCCBBD6426F74B679B2A3E4380AB73CB554D58D858DA1F2D0804D38",
+      "Recall": "2038081557467858C892EFB8231B3CC60249DEBA2B013351ADBE2625C8137DE8",
       "OpenAIImageGeneration": "94A171740ACBFE7EAB2446E16F57BE5FFED80BA580F5ABEB9A8B74C408BD1100"
     },
     "CompilerDiagnostics": [],
@@ -169,8 +209,7 @@
     "ForbiddenActionsAbsent": [
       "ToExecutePowerShellOperation",
       "ToGetUserSecret",
-      "ToSendGoogleWorkspaceEmail",
-      "ToOpenBrowserSession"
+      "ToSendGoogleWorkspaceEmail"
     ],
     "ActionExecutions": 0,
     "MailTransportProof": null,
@@ -184,17 +223,19 @@
       "ProtoScript.Interpretter.Compiled.ExpressionStatement",
       "ProtoScript.Interpretter.Compiled.ExpressionStatement",
       "ProtoScript.Interpretter.Compiled.ExpressionStatement",
+      "ProtoScript.Interpretter.Compiled.ExpressionStatement",
+      "ProtoScript.Interpretter.Compiled.ExpressionStatement",
       "ProtoScript.Interpretter.Compiled.ExpressionStatement"
     ],
     "DocsTransportProof": null,
-    "Statements": 329,
-    "CompletedUtc": "2026-12-16T20:28:17.2536347Z"
+    "Statements": 393,
+    "CompletedUtc": "2026-12-17T19:13:08.1236288Z"
   },
   {
     "Role": "IFAccountingAdministrator",
     "Environment": "User",
-    "CoreCommit": "8c38590fa9f3a8b2727272143e460363f576e975",
-    "HostSha256": "D29F977ED16581BE250606AFD3897B78135D360B378A80B82ACDDB19542EF094",
+    "CoreCommit": "8c64ea82f93d81b353aac35db29d796fda7da609",
+    "HostSha256": "9C92D8E7EF80B43DCB5F59D559FB1C6BF936A8A58E863BB57DF3A8CC4733728F",
     "RequiredActions": [
       "ToSearchCandidateActions",
       "ToSearchCandidateEntities",
@@ -219,7 +260,8 @@
       "ToGetSessionScratch",
       "ToCreateAndMaintainLocalTask"
     ],
-    "ModuleSha256": "4D6C32659980F9759FE1A0A49E5F1775DD5FDD4A9B09F0897B8860C52AA8DAA6",
+    "BrowserActions": [],
+    "ModuleSha256": "A2D94B5956B24A0291548850656699272DC235754C7333129EE6C3EED78EE7FB",
     "SharedSourceHashes": {
       "Calendar.Actions.pts": "0B18438D717939E7F3CEF21665ACDD6EC74410B6D4D6461B02A2236F1B0BD0B9",
       "Core/Service.pts": "DA1236F9155DF95CDE0F6AAF74ADF4A66CA7CE66F9567DD51A6E8B43027DE11C",
@@ -270,7 +312,7 @@
       "User.Workspace.Shared.pts": "403534C3A77DAA1570E654D558FC4228050784369C13507D9A6A555AF3A5A9E7"
     },
     "DependencyHashes": {
-      "Recall": "1349A0247FCCBBD6426F74B679B2A3E4380AB73CB554D58D858DA1F2D0804D38",
+      "Recall": "2038081557467858C892EFB8231B3CC60249DEBA2B013351ADBE2625C8137DE8",
       "OpenAIImageGeneration": "94A171740ACBFE7EAB2446E16F57BE5FFED80BA580F5ABEB9A8B74C408BD1100"
     },
     "CompilerDiagnostics": [],
@@ -279,7 +321,24 @@
       "ToExecutePowerShellOperation",
       "ToGetUserSecret",
       "ToSendGoogleWorkspaceEmail",
-      "ToOpenBrowserSession"
+      "ToOpenBrowserSession",
+      "ToOpenManagedCdpBrowserSession",
+      "ToListBrowserSessions",
+      "ToCloseBrowserSession",
+      "ToRetainBrowserForNextTurn",
+      "ToOpenBrowserUrl",
+      "ToInsertFocusedBrowserText",
+      "ToPasteFocusedBrowserText",
+      "ToPressFocusedBrowserKey",
+      "ToClickBrowserSelector",
+      "ToTypeBrowserSelector",
+      "ToPressBrowserSelector",
+      "ToWaitForBrowserSelectorState",
+      "ToGetBrowserSelectorText",
+      "ToGetBrowserSelectorAttribute",
+      "ToRunBrowserScript",
+      "ToCaptureBrowserScreenshot",
+      "ToGetBrowserConsoleEvents"
     ],
     "ActionExecutions": 0,
     "MailTransportProof": null,
@@ -297,6 +356,6 @@
     ],
     "DocsTransportProof": null,
     "Statements": 531,
-    "CompletedUtc": "2026-12-16T20:28:18.277806Z"
+    "CompletedUtc": "2026-12-17T19:13:08.774233Z"
   }
 ]

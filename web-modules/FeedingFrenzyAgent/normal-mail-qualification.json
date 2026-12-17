@@ -1,8 +1,8 @@
 {
   "Role": "Workspace",
   "Environment": "User",
-  "CoreCommit": "8c38590fa9f3a8b2727272143e460363f576e975",
-  "HostSha256": "D29F977ED16581BE250606AFD3897B78135D360B378A80B82ACDDB19542EF094",
+  "CoreCommit": "8c64ea82f93d81b353aac35db29d796fda7da609",
+  "HostSha256": "9C92D8E7EF80B43DCB5F59D559FB1C6BF936A8A58E863BB57DF3A8CC4733728F",
   "RequiredActions": [
     "ToSearchCandidateActions",
     "ToSearchCandidateEntities",
@@ -27,7 +27,27 @@
     "ToGetSessionScratch",
     "ToCreateAndMaintainLocalTask"
   ],
-  "ModuleSha256": "4D6C32659980F9759FE1A0A49E5F1775DD5FDD4A9B09F0897B8860C52AA8DAA6",
+  "BrowserActions": [
+    "ToOpenBrowserSession",
+    "ToOpenManagedCdpBrowserSession",
+    "ToListBrowserSessions",
+    "ToCloseBrowserSession",
+    "ToRetainBrowserForNextTurn",
+    "ToOpenBrowserUrl",
+    "ToInsertFocusedBrowserText",
+    "ToPasteFocusedBrowserText",
+    "ToPressFocusedBrowserKey",
+    "ToClickBrowserSelector",
+    "ToTypeBrowserSelector",
+    "ToPressBrowserSelector",
+    "ToWaitForBrowserSelectorState",
+    "ToGetBrowserSelectorText",
+    "ToGetBrowserSelectorAttribute",
+    "ToRunBrowserScript",
+    "ToCaptureBrowserScreenshot",
+    "ToGetBrowserConsoleEvents"
+  ],
+  "ModuleSha256": "A2D94B5956B24A0291548850656699272DC235754C7333129EE6C3EED78EE7FB",
   "SharedSourceHashes": {
     "Calendar.Actions.pts": "0B18438D717939E7F3CEF21665ACDD6EC74410B6D4D6461B02A2236F1B0BD0B9",
     "Core/SharedAuthoringActions.pts": "0EC0010C79AA3A61EB42CB94588EC6B60F15FB105EEDD5F4BB2444A0424C02A4",
@@ -46,7 +66,7 @@
     "User.Workspace.Shared.pts": "403534C3A77DAA1570E654D558FC4228050784369C13507D9A6A555AF3A5A9E7"
   },
   "DependencyHashes": {
-    "Recall": "1349A0247FCCBBD6426F74B679B2A3E4380AB73CB554D58D858DA1F2D0804D38",
+    "Recall": "2038081557467858C892EFB8231B3CC60249DEBA2B013351ADBE2625C8137DE8",
     "OpenAIImageGeneration": "94A171740ACBFE7EAB2446E16F57BE5FFED80BA580F5ABEB9A8B74C408BD1100"
   },
   "CompilerDiagnostics": [],
@@ -98,5 +118,5 @@
   ],
   "DocsTransportProof": null,
   "Statements": 375,
-  "CompletedUtc": "2026-12-16T20:28:21.7613052Z"
+  "CompletedUtc": "2026-12-17T19:13:09.6433013Z"
 }

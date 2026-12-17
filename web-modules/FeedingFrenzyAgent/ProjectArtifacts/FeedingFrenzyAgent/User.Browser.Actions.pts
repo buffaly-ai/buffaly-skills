@@ -1,0 +1,247 @@
+reference Buffaly.Agent.Tools.Browser Buffaly.Agent.Tools.Browser;
+import Buffaly.Agent.Tools.Browser Buffaly.Agent.Tools.Browser.UserBrowserFacade UserBrowser;
+
+// Existing BrowserSkill contracts forwarded through the trusted User boundary; no browser implementation fork.
+prototype BrowserSessionSkillAction : OpsAction
+{
+	Description = @"Base action type for the canonical default Browser Skill deterministic browser tools. Discover and load browser actions when needed; not a default coding-context tool root.";
+}
+
+
+[SemanticEntity("browser skill")]
+[SemanticEntity("default browser skill")]
+prototype BrowserSkill : SkillEntity
+{
+	EntityName = "browser skill, default browser skill";
+	Description = @"Canonical default Browser Skill backed by the C# CDP browser runtime. Use for generic browser requests, selector actions, DOM inspection, trusted input, screenshots, console events, and browser session control.";
+	ActionRoot = BrowserSessionSkillAction;
+}
+
+[SemanticEntity("browser session skill")]
+prototype BrowserSessionSkill : BrowserSkill
+{
+	EntityName = "browser session skill";
+	Description = @"Compatibility alias for the canonical BrowserSkill action surface.";
+	ActionRoot = BrowserSessionSkillAction;
+}
+
+[SemanticProgram.InfinitivePhrase("to open a browser session")]
+[SemanticProgram.InfinitivePhrase("to start a browser session")]
+prototype ToOpenBrowserSession : BrowserSessionSkillAction
+{
+	Description = @"Canonical generic browser opener backed by C# CDP. For ordinary research and the installation default, pass an empty profileName so the configured managed persistent browser is resolved; do not invent a disposable profile. Returns a selection receipt containing backend, non-secret profile/session identity, created/reused state, and fallback fields. Explicit Playwright/UI testing must use ToOpenPlaywrightBrowserSession instead.";
+
+	function Execute(string profileName) : string
+	{
+		return UserBrowser.OpenSession(profileName);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to open a managed browser session")]
+[SemanticProgram.InfinitivePhrase("to open a url in the default browser")]
+[SemanticProgram.InfinitivePhrase("to use the managed browser")]
+[SemanticProgram.InfinitivePhrase("to recover the persistent browser")]
+[SemanticProgram.InfinitivePhrase("to open the browser with the existing login")]
+[SemanticProgram.InfinitivePhrase("to open a persistent CDP browser")]
+[SemanticProgram.InfinitivePhrase("to research the web in the persistent browser")]
+[SemanticProgram.InfinitivePhrase("to search Google in the persistent browser")]
+[SemanticProgram.InfinitivePhrase("to search Bing in the persistent browser")]
+prototype ToOpenManagedCdpBrowserSession : BrowserSessionSkillAction
+{
+	Description = @"Authoritative route for ordinary web research, search-engine access, and registered persistent/default or existing-login browsers. Atomically resolves the configured managed CDP browser, invokes its pre-approved launcher when unavailable, waits for bounded health recovery, and opens an agent-owned tab. An empty browserKey resolves the current User's single owned enabled managed browser, never the operator default; never guess a key, launcher, profile, executable, or port. Managed failure is terminal and never silently falls back to Playwright. Returns backend/profile/session, created/reused, recovery, launcher, and fallback receipts.";
+
+	function Execute(string browserKey, string url) : string
+	{
+		return UserBrowser.Open(browserKey, url);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to list browser sessions")]
+[SemanticProgram.InfinitivePhrase("to list active browser subagents")]
+prototype ToListBrowserSessions : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.List(). Returns active browser subagents for the current session.";
+
+	function Execute() : string
+	{
+		return UserBrowser.List();
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to close a browser session")]
+[SemanticProgram.InfinitivePhrase("to close a browser subagent")]
+prototype ToCloseBrowserSession : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Close(subAgentId).";
+
+	function Execute(string subAgentId) : string
+	{
+		return UserBrowser.Close(subAgentId);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to retain a browser for the next turn")]
+prototype ToRetainBrowserForNextTurn : BrowserSessionSkillAction
+{
+	Description = @"Explicitly retain this session's owned browser for a real next-turn continuation. Requires a reason and a positive duration of at most 1440 minutes. Completion otherwise closes owned tabs and isolated browsers. Failure/cancellation overrides retention; the next turn consumes the lease and must retain again if needed. Never retain finished QA or adopt user/other-session tabs.";
+
+	function Execute(string subAgentId, int minutes, string reason) : Prototype
+	{
+		return UserBrowser.Retain(subAgentId, minutes, reason);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to open a browser url")]
+[SemanticProgram.InfinitivePhrase("to navigate a browser session")]
+[SemanticProgram.InfinitivePhrase("to navigate a browser page")]
+prototype ToOpenBrowserUrl : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Navigate(subAgentId, url).";
+
+	function Execute(string subAgentId, string url) : string
+	{
+		return UserBrowser.Navigate(subAgentId, url);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to insert text into a focused browser editor")]
+prototype ToInsertFocusedBrowserText : BrowserSessionSkillAction
+{
+	Description = @"Insert text through trusted browser input into the already-focused editor in this managed browser session. Requires document focus and an active element matching expectedFocusedSelector; does not focus an element or mutate DOM. Use the managed subAgentId, not a legacy CdpBrowser helper session ID. This inserts text, not clipboard paste or guaranteed multi-cell TSV. Focus validation and input dispatch are separate operations.";
+
+	function Execute(string subAgentId, string expectedFocusedSelector, string text) : string
+	{
+		return UserBrowser.InsertFocusedText(subAgentId, expectedFocusedSelector, text);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to paste text into a focused browser editor")]
+prototype ToPasteFocusedBrowserText : BrowserSessionSkillAction
+{
+	Description = @"Paste text through the Browser runtime into the already-focused editor in this managed browser session. Requires document focus and an active element matching expectedFocusedSelector. Use the managed subAgentId, not a legacy CdpBrowser helper session ID. Does not select or focus a target. Application-specific cell, formula and clipboard behavior must be verified independently; dispatch alone does not prove the paste succeeded.";
+
+	function Execute(string subAgentId, string expectedFocusedSelector, string text) : string
+	{
+		return UserBrowser.PasteFocusedText(subAgentId, expectedFocusedSelector, text);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to press a key in a focused browser editor")]
+prototype ToPressFocusedBrowserKey : BrowserSessionSkillAction
+{
+	Description = @"Dispatch a trusted key or key chord to the already-focused editor in this managed browser session. Requires document focus and an active element matching expectedFocusedSelector; does not change focus or use DOM mutation. Use the managed subAgentId, not a legacy CdpBrowser helper session ID. Focus validation and key dispatch are separate operations; verify the application result independently.";
+
+	function Execute(string subAgentId, string expectedFocusedSelector, string key) : string
+	{
+		return UserBrowser.PressFocusedKey(subAgentId, expectedFocusedSelector, key);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to click a browser selector")]
+prototype ToClickBrowserSelector : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Click(subAgentId, selector, timeoutMs).";
+
+	function Execute(string subAgentId, string selector, int timeoutMs = 15000) : string
+	{
+		return UserBrowser.Click(subAgentId, selector, timeoutMs);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to type into a browser selector")]
+[SemanticProgram.InfinitivePhrase("to fill a browser selector")]
+prototype ToTypeBrowserSelector : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Type(subAgentId, selector, text, clearFirst, timeoutMs).";
+
+	function Execute(string subAgentId, string selector, string text, bool clearFirst = true, int timeoutMs = 15000) : string
+	{
+		return UserBrowser.Type(subAgentId, selector, text, clearFirst, timeoutMs);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to press a browser selector key")]
+prototype ToPressBrowserSelector : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Press(subAgentId, selector, key, timeoutMs).";
+
+	function Execute(string subAgentId, string selector, string key, int timeoutMs = 15000) : string
+	{
+		return UserBrowser.Press(subAgentId, selector, key, timeoutMs);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to wait for a browser selector state")]
+prototype ToWaitForBrowserSelectorState : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Wait(subAgentId, selector, state, timeoutMs).";
+
+	function Execute(string subAgentId, string selector, string state, int timeoutMs = 15000) : string
+	{
+		return UserBrowser.Wait(subAgentId, selector, state, timeoutMs);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to get browser selector text")]
+prototype ToGetBrowserSelectorText : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Text(subAgentId, selector, timeoutMs).";
+
+	function Execute(string subAgentId, string selector, int timeoutMs = 15000) : string
+	{
+		return UserBrowser.Text(subAgentId, selector, timeoutMs);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to get browser selector attribute")]
+prototype ToGetBrowserSelectorAttribute : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Attribute(subAgentId, selector, attributeName, timeoutMs).";
+
+	function Execute(string subAgentId, string selector, string attributeName, int timeoutMs = 15000) : string
+	{
+		return UserBrowser.Attribute(subAgentId, selector, attributeName, timeoutMs);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to run browser script")]
+[SemanticProgram.InfinitivePhrase("to run JavaScript in the browser")]
+[SemanticProgram.InfinitivePhrase("to evaluate JavaScript in a browser session")]
+[SemanticProgram.InfinitivePhrase("to inspect a browser page")]
+prototype ToRunBrowserScript : BrowserSessionSkillAction
+{
+	Description = @"Runs inline JavaScript in the active browser page using UserBrowser.Script. script - JavaScript function/source. argsJson - JSON argument payload. mutationPolicy - audit label: readOnly or allowMutation.";
+
+	function Execute(string subAgentId, string script, string argsJson = "{}", int timeoutMs = 15000, string mutationPolicy = "readOnly") : string
+	{
+		return UserBrowser.Script(subAgentId, script, argsJson, timeoutMs, mutationPolicy);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to capture browser screenshot")]
+[SemanticProgram.InfinitivePhrase("to take browser screenshot")]
+[SemanticProgram.InfinitivePhrase("to take a browser page screenshot")]
+prototype ToCaptureBrowserScreenshot : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Screenshot(subAgentId, relativePath).";
+
+	function Execute(string subAgentId, string relativePath) : Prototype
+	{
+		return UserBrowser.Screenshot(subAgentId, relativePath);
+	}
+}
+
+[SemanticProgram.InfinitivePhrase("to get browser console events")]
+[SemanticProgram.InfinitivePhrase("to read browser console diagnostics")]
+prototype ToGetBrowserConsoleEvents : BrowserSessionSkillAction
+{
+	Description = @"Thin wrapper over UserBrowser.Console(subAgentId, maxCount, clearAfterRead).";
+
+	function Execute(string subAgentId, int maxCount = 100, bool clearAfterRead = false) : string
+	{
+		return UserBrowser.Console(subAgentId, maxCount, clearAfterRead);
+	}
+}
+
+// Secret-fill actions remain on the operator surface: StringRef resolution is not an admitted User value contract.
+// Do not change their signatures, expose global secret resolution or weaken the closed compiler for this pilot.

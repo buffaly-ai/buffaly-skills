@@ -29,3 +29,6 @@ Validation: actual owning C# adapters compile; fixed-route and business surface/
 
 ### 2026-12-16 — Fresh consumer qualification
 Parent repaired the canonical shared exporter. Final ordinary BuildOnly with sixteen clean pinned inputs and complete selected staging worker SDK passes this actual rep entry, administrator/accounting exclusion and the separate normal workspace. Optional fixture invokes all four reads through the actual shared User ToRunAction wrapper/deferred-result owner (8calls per applicable entry, synthetic host callback/binding/transport,0provider calls). Full Host semantic discovery/policy and live Google/persisted identity acceptance remain unproved because the real test environment is unavailable; fixture and live outcomes are distinguished in the session proof. No role or prior mail/calendar declaration removed.
+
+## 2026-12-17 - Sales representative browser inheritance
+Inherit BrowserBase instead of the narrower shared set. Keep CRM and Google Docs includes and the private index last: nesting a whole project failed the Root Personal boundary. BuildOnly against staging resolved all 18 restricted actions and passed eight controlled Docs calls. No live user actions in qualification.
