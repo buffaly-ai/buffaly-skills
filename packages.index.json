@@ -8919,7 +8919,7 @@
       "PackageType": "WebModule",
       "Title": "Feeding Frenzy Agent",
       "Description": "Buffaly Web Module package for Feeding Frenzy Agent.",
-      "Version": "0.1.191",
+      "Version": "0.1.192",
       "PackageKind": "BuffalyWebModule",
       "SourcePath": "web-modules/FeedingFrenzyAgent",
       "SourceUrl": "https://github.com/buffaly-ai/buffaly-skills/tree/main/web-modules/FeedingFrenzyAgent",
@@ -8938,15 +8938,15 @@
         },
         {
           "Path": "BasicUtilities.dll",
-          "Sha256": "c80d4f197b0c53610a8be518c89bce6101a0380b863720907c2f9cfb9a0a9a4a"
+          "Sha256": "db7696f35a3f2c0a67f393f0b95669e5e22396d5dd2cf088bd8e9f1903880a86"
         },
         {
           "Path": "Buffaly.Chat.Contracts.dll",
-          "Sha256": "a1801e368fa2c69ee194dcaeb9cd2c56864b57352d7536608f619fd22be9fa5b"
+          "Sha256": "ea63dc00efeb19aa46b6b1d0c26e5926846f94912ce0d481b52a2ebb57fd2543"
         },
         {
           "Path": "Buffaly.Chat.Server.dll",
-          "Sha256": "cfb208017fa98ddbb80030c691eeb03be6cca41b1b067a9d00cca04a98b5f7c1"
+          "Sha256": "9ef3efbdc9c556c872caf2be73fde09711546da30fdcb4efa54d8e80b24adf9a"
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.deps.json",
@@ -8954,11 +8954,11 @@
         },
         {
           "Path": "FeedingFrenzy.Agent.Tools.dll",
-          "Sha256": "a2d94b5956b24a0291548850656699272dc235754c7333129ee6c3eed78ee7fb"
+          "Sha256": "71840cba23878b83c72d8636bc4bd7c9e624001c68369c7af6c02befc3334dee"
         },
         {
           "Path": "FeedingFrenzy.Common.dll",
-          "Sha256": "c9ead5c403dea814ecde43b6fe84db15a11f96548ba97666d2c202d9774a675c"
+          "Sha256": "5fed2b8eccfa20517f475ff558f236b5497ed2d184441217e27cbbeb9832b8bd"
         },
         {
           "Path": "HtmlAgilityPack.dll",
@@ -9046,7 +9046,7 @@
         },
         {
           "Path": "normal-mail-qualification.json",
-          "Sha256": "3639b4d1038191f342bf83f61016f3e865f56d000de3d912a57a1c231273ce16"
+          "Sha256": "a64d8c288d15318877a8859ea40ae026258845d932868e9782fe82d68cc32195"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Administrator.pts",
@@ -9542,7 +9542,7 @@
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/FeedingFrenzyJsonWs/lib/FeedingFrenzy.UserSigning.Client.dll",
-          "Sha256": "92deec23ca9b5614846417319e0d2f9491eb58d82fea47ef0d8d599a77f19617"
+          "Sha256": "781d4d16e968b07cb9c0b65cb6ad95c1d593c67801a91692875d8774caf490db"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/FeedingFrenzyJsonWs/Prompts/WriteAutomationDrafts.prompt.md",
@@ -9913,6 +9913,10 @@
           "Sha256": "796996fdea32483af91263ec4b0311a6692dd56cecc49ea6ea07e241953279a0"
         },
         {
+          "Path": "ProjectArtifacts/FeedingFrenzyAgent/Skills/WorkspaceMail/Common.pts",
+          "Sha256": "9c24695c3c96cf355e91f35e16c74983a237b6e8b48cc8e0f72b0d9964d75265"
+        },
+        {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/Sms.pts",
           "Sha256": "977cdb2b1ec4fe0af7dbb5af5fe5a9067fbf8dd4b9bbe600f5359cafca04da02"
         },
@@ -9977,6 +9981,10 @@
           "Sha256": "ff192e58feefe1acbbe944b74422b091b3eebda209f11164e72fa25c6116539e"
         },
         {
+          "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.Mail.Actions.pts",
+          "Sha256": "d001a9c9a22c6b5c2ab1ba09195129e9b4354fec14650af4fc0c0fae6c1d94d0"
+        },
+        {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.SalesRepresentative.pts",
           "Sha256": "6fc4aea09caf306d4b49331049bf4fccb5ed4476eadeb494e811de10adff8691"
         },
@@ -9990,11 +9998,11 @@
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.Workspace.BrowserBase.pts",
-          "Sha256": "5d4fb9ddd57a13927a063cd155466ceadeb7dadfe709ddc6fff76097ff271da7"
+          "Sha256": "eb90710a856d23be8fa460cb6fbd03f8b714430014687f1453baac343f5dc979"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.Workspace.BrowserBase.pts.md",
-          "Sha256": "8a60684b7466295f4a11204b58369a979622ef3e5643132fe66f49cc5b3b362c"
+          "Sha256": "4572ee031ee7695f488ecf58e34a505a9a20f775d7312fa0930129b0c427cee1"
         },
         {
           "Path": "ProjectArtifacts/FeedingFrenzyAgent/User.Workspace.Shared.pts",
@@ -10013,6 +10021,14 @@
           "Sha256": "6097c87755671e4578064d1739bb6caa3772afcaf0e31229d8aea48a0e5faf76"
         },
         {
+          "Path": "ProjectArtifacts/WorkspaceMail/Common.pts",
+          "Sha256": "9c24695c3c96cf355e91f35e16c74983a237b6e8b48cc8e0f72b0d9964d75265"
+        },
+        {
+          "Path": "ProjectArtifacts/WorkspaceMail/Common.pts.md",
+          "Sha256": "56a05cd5fc684baca8360292d948bfa59fa8a640784363a1633c7fe0abf9a50b"
+        },
+        {
           "Path": "ProjectArtifacts/WorkspaceMail/GoogleDocs.pts",
           "Sha256": "06454c9a97d60a92eb37893fef7665ef7a99f006a7116e21826a7ee2f8beab53"
         },
@@ -10022,11 +10038,11 @@
         },
         {
           "Path": "ProjectArtifacts/WorkspaceMail/index.pts",
-          "Sha256": "a2fe7ca4895c18cad96d6a2b9dc5c2cc79953bcf0401cd2a56787c9d0963d015"
+          "Sha256": "c7977e392edd1cf865f95b8d25fdb09c96ab2ecef1775275c6601bb49386a06f"
         },
         {
           "Path": "ProjectArtifacts/WorkspaceMail/index.pts.md",
-          "Sha256": "d64047692b10e24fd7eb6cdcbc208c814f1a5ff25cb1410216eb7c2dd710339a"
+          "Sha256": "fd55c4b3a4e262d3414e2330965094462ffd2d3445e8196c75e9468ef4c166af"
         },
         {
           "Path": "ReverseMarkdown.dll",
@@ -10070,7 +10086,7 @@
         },
         {
           "Path": "user-workspace-qualification.json",
-          "Sha256": "a3a05bfdb1d3ede4e19beeaaec63b9416f12d79fa4c148b16e1062798002ad2a"
+          "Sha256": "5561a2f447e06e77971ef0f353e67866143406e4f6ea1553def34ec49a37b3d6"
         },
         {
           "Path": "web-module.json",
@@ -10078,7 +10094,7 @@
         },
         {
           "Path": "WebAppUtilities.dll",
-          "Sha256": "e2c10156e84ac0307a7da42a8b40d4144ff05f2c09c7854f30ece5708a283833"
+          "Sha256": "fc8266fe1322bcabebdfd330e5c65c3ac1d196d3c8be852a72490d656e8cbacf"
         },
         {
           "Path": "WorkspaceMailSelection/User.Workspace.Project.pts",

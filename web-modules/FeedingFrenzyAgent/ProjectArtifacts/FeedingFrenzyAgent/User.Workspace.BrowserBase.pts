@@ -1,3 +1,6 @@
 // Restricted workspace base. Only the top-level role includes the private User index.
 include "User.Workspace.Shared.pts";
 include "User.Browser.Actions.pts";
+include "User.Mail.Actions.pts";
+import FeedingFrenzy.Agent.Tools FeedingFrenzy.Agent.Tools.WorkspaceMailbox PersonalMailbox;
+include "Skills/WorkspaceMail/Common.pts";

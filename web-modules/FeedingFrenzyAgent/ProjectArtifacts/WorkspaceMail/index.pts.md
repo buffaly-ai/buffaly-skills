@@ -29,3 +29,7 @@ Actual validation: C# adapter build and 2/2 fixed-read/parser fixtures pass. Ful
 
 ### 2026-12-16 — Final fresh ordinary package
 Repaired canonical exporter and explicitly complete staging worker SDK now qualify the normal workspace and all three CRM profiles with zero diagnostics. The existing 26 mail action declarations and 20 controlled mail/calendar calls remain. The four Docs reads execute eight success/refusal calls through the actual User ToRunAction wrapper and deferred-result owner with fixture host callback, binding and transport. This is not full Host policy/semantic search or live persisted identity/Google proof. No installed skill files, connection enrollment or protected processes changed; staging remains stopped.
+
+## 2026-12-17 — Restricted sales base v1
+
+Keep personal Docs and linked submission in the standard workspace wrapper. Share the remaining definitions to prevent sales drift. Release BuildOnly with the staging worker SDK resolved 129/130 standard contracts plus 48 sales additions; only linked submission excluded. Four negative parity fixtures rejected. Isolated sales proof passed 32 CRM, 18 inherited and 8 Docs calls. 191/192 module tests passed; known unrelated Razor literal assertion failed. No live provider calls in these checks.
