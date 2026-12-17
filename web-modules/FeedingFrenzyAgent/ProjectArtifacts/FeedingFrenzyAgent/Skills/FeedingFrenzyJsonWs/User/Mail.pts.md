@@ -11,3 +11,7 @@ Actual validation: fourteen mail unit cases and exact role action parity pass. L
 ListArrivalSources, GetNewMessages, SearchMessages and ReadMessage reuse personal CallMailRoute with distinct continuation semantics. No new native surface. Three isolated staging-copy role graphs each passed 16 successes and 16 refusals; not persisted staging sessions.
 
 Release validation using the local staging SDK: IF.Mail and RuntimeFacade built; 44 focused Google lifecycle tests, 174 agent tool tests, 2 opt-in SQL/HTTP cases passed. No deployment or live Gmail proof.
+
+## 2026-12-17 - Sales workspace startup
+
+Give FeedingFrenzyMail_GetNewMessages its own CRM phrase. The existing generic phrase now belongs to ToCheckNewEmail in sales. Keep both action names, contracts and transport; no new grants. Staging 0.1.192 failed before worker launch (HTTP 503). New gate reproduced that collision on 192. Corrected BuildOnly passed four roles and 58 controlled sales calls. Full suite 191/192; unrelated existing Razor assertion failed. Live retest pending activation.
