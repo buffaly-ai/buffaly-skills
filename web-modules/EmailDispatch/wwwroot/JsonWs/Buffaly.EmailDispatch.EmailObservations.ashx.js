@@ -33,6 +33,7 @@ var EmailObservationsValidatorsFields = {
 		ReplySourceReference : {Validators : [Validators.String], InvalidMessage: "Invalid ReplySourceReference. " + ValidatorDescriptions.Length(1, 255) },
 		BeforeUtc : {Validators : [Validators.Date], InvalidMessage: "Invalid BeforeUtc. " + ValidatorDescriptions.Date() },
 		Anchor : {Validators : [Validators.String], InvalidMessage: "Invalid Anchor. " + ValidatorDescriptions.Length(1, 255) },
+		Sender : {Validators : [Validators.String], InvalidMessage: "Invalid Sender. " + ValidatorDescriptions.Length(1, 255) },
 		AccountKey : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
 		PageToken : {Validators : [Validators.String], InvalidMessage: "Invalid PageToken. " + ValidatorDescriptions.Length(1, 255) },
 		MessageID : {Validators : [Validators.Integer], InvalidMessage: "Invalid MessageID. " + ValidatorDescriptions.Integer() },
@@ -1349,6 +1350,39 @@ class EmailObservationsService {
         );
     }
 
+    SaveArrivalRule(PrototypeName, ExpectedRulesRevision, Sender, Match, Subject, DispatchMessage, ArchiveAfterDispatch, Callback) {
+        return this.SaveArrivalRuleObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,Sender:Sender,Match:Match,Subject:Subject,DispatchMessage:DispatchMessage,ArchiveAfterDispatch:ArchiveAfterDispatch }, Callback);
+    }
+
+    SaveArrivalRuleObject(oObject, Callback) {
+        this._validate(oObject, EmailObservationsValidators.SaveArrivalRule, this.SaveArrivalRule.onValidationError);
+
+        var pageUrl = this.Url + "/save-arrival-rule";
+        return this._invoke(
+            pageUrl,
+            "SaveArrivalRule",
+            { PrototypeName: oObject.PrototypeName,ExpectedRulesRevision: oObject.ExpectedRulesRevision,Sender: oObject.Sender,Match: oObject.Match,Subject: oObject.Subject,DispatchMessage: oObject.DispatchMessage,ArchiveAfterDispatch: oObject.ArchiveAfterDispatch },
+            this.SaveArrivalRule,
+            Callback
+        );
+    }
+
+    async SaveArrivalRuleAsync(PrototypeName,ExpectedRulesRevision,Sender,Match,Subject,DispatchMessage,ArchiveAfterDispatch) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveArrivalRule,
+            [ PrototypeName,ExpectedRulesRevision,Sender,Match,Subject,DispatchMessage,ArchiveAfterDispatch ]
+        );
+    }
+
+    async SaveArrivalRuleObjectAsync(oObject) {
+        return await ObjectUtil.Promisify(
+            this,
+            this.SaveArrivalRuleObject,
+            [ oObject ]
+        );
+    }
+
     SaveDispatchOptions(PrototypeName, ExpectedRulesRevision, DispatchMessage, ArchiveAfterDispatch, Callback) {
         return this.SaveDispatchOptionsObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,DispatchMessage:DispatchMessage,ArchiveAfterDispatch:ArchiveAfterDispatch }, Callback);
     }
@@ -1876,6 +1910,16 @@ var EmailObservationsValidators = {
             ObservationKey : {Validators: [Validators.Text], InvalidMessage: "Invalid ObservationKey"} ,
             ExpectedSourceRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedSourceRevision"} ,
             ExpectedDecisionRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedDecisionRevision"} 
+    },
+
+    SaveArrivalRule : {
+            PrototypeName : {Validators: [Validators.Text], InvalidMessage: "Invalid PrototypeName"} ,
+            ExpectedRulesRevision : {Validators: [Validators.Text], InvalidMessage: "Invalid ExpectedRulesRevision"} ,
+            Sender : {Validators: [Validators.Text], InvalidMessage: "Invalid Sender"} ,
+            Match : {Validators: [Validators.Text], InvalidMessage: "Invalid Match"} ,
+            Subject : {Validators: [Validators.Text], InvalidMessage: "Invalid Subject"} ,
+            DispatchMessage : {Validators: [Validators.Text], InvalidMessage: "Invalid DispatchMessage"} ,
+            ArchiveAfterDispatch : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid ArchiveAfterDispatch"} 
     },
 
     SaveDispatchOptions : {

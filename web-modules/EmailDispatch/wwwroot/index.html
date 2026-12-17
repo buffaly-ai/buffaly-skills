@@ -68,10 +68,20 @@
 <div id="rule-session-field"><label for="rule-session-pick">Session</label><p id="rule-session" class="ed-fact"></p><button id="rule-session-pick" type="button" class="btn btn-outline-secondary">Choose session</button></div>
 </form>
 <template id="dispatch-options"><label>Message to the receiving session (optional)<textarea class="form-control" rows="3" maxlength="2000" name="DispatchMessage"></textarea></label><label class="ed-check-label"><input type="checkbox" name="ArchiveAfterDispatch"> Archive in Email Dispatch after the session accepts the message</label></template>
-<form id="dispatch-settings" class="ed-form" hidden></form>
+<template id="subject-condition">
+<label for="arrival-match">Subject match</label>
+<select class="form-select" id="arrival-match"><option value="Exact">Is exactly</option><option value="Prefix">Starts with</option></select>
+<label for="arrival-subject">Subject text</label>
+<input id="arrival-subject" class="form-control" maxlength="512" required>
+</template>
+<form id="dispatch-settings" class="ed-form" hidden>
+<label for="edit-sender">From</label>
+<input id="edit-sender" class="form-control" inputmode="email" autocomplete="off" maxlength="512" required>
+<div id="edit-dispatch-options" class="ed-form" hidden></div>
+</form>
 <h2 id="match-title" hidden>Matching messages</h2>
 <div class="ed-actions" id="rule-commands">
-<button id="edit-options" class="btn btn-outline-secondary" type="button" hidden><i class="fas fa-cogs" aria-hidden="true"></i>Edit dispatch</button>
+<button id="edit-options" class="btn btn-outline-secondary" type="button" hidden><i class="fas fa-cogs" aria-hidden="true"></i>Edit rule</button>
 <button id="save-rule" form="rule-form" class="btn btn-primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i>Save rule</button>
 <button id="save-options" form="dispatch-settings" class="btn btn-primary" type="submit" hidden><i class="fas fa-check" aria-hidden="true"></i>Save changes</button>
 <button id="cancel-rule" class="btn btn-outline-secondary" type="button"><i class="fas fa-times" aria-hidden="true"></i>Cancel</button>
@@ -113,10 +123,6 @@
 <form id="arrival-form" class="ed-dialog-frame"><div class="ed-dialog-body">
 <h2 id="arrival-title" class="ed-dialog-title">Create rule</h2><p class="ed-message ed-dialog-message" role="alert" hidden></p>
 <div id="arrival-source"></div>
-<label for="arrival-match">Subject match</label>
-<select class="form-select" id="arrival-match"><option value="Exact">Is exactly</option><option value="Prefix">Starts with</option></select>
-<label for="arrival-subject">Subject text</label>
-<input id="arrival-subject" class="form-control" maxlength="512" required>
 <label for="arrival-action">For new messages that match</label>
 <select class="form-select" id="arrival-action" required autofocus><option value="">Choose an action</option><option value="Archive">Skip Inbox and archive in Email Dispatch</option><option value="AutoDispatch">Auto-dispatch to a verified session</option></select>
 <p class="ed-fact" id="arrival-effect" aria-live="polite"></p>

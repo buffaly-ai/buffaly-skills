@@ -1261,6 +1261,65 @@
 					"IsEnum":"false"
 				},
 				{
+					"Name":"Sender",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Match",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"Subject",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"DispatchMessage",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ArchiveAfterDispatch",
+					"IsNullable":"false",
+					"Type":"Boolean",
+					"IsArray":"false",
+					"IsEnum":"false"
+				}],
+			"Name":"SaveArrivalRule",
+			"UrlName":"",
+			"KebabName":"save-arrival-rule",
+			"DataObject":{
+			},
+			"IsReturnTypeArray":"false",
+			"IsStatic":"true",
+			"ReturnType":"EmailRuleNodeView"
+		},
+		{
+			"Parameters":[{
+					"Name":"PrototypeName",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
+					"Name":"ExpectedRulesRevision",
+					"IsNullable":"true",
+					"Type":"String",
+					"IsArray":"false",
+					"IsEnum":"false"
+				},
+				{
 					"Name":"DispatchMessage",
 					"IsNullable":"true",
 					"Type":"String",
