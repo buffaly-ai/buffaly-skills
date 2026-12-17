@@ -64,7 +64,7 @@ prototype ToQueueLatestSessionMessage : RecallCompanionAction
 
 prototype ToSendReviewedRecallContext : RecallCompanionAction
 {
-	Description = "Only after ParentFinalReviewRequired: use the identical finding and explain the material change to the completed answer. Never send a reminder already satisfied. Supply messageSummary: one short plain sentence (max 160 characters) stating the useful finding, change or request for the reader. Omit internal identifiers and boilerplate. Keep full instructions unchanged.";
+	Description = "Retired. Do not call. Use ToSendRecallContext once for a new finding; it cannot restart the parent.";
 	function Execute(string feedbackMarkdown, string materialImpactReason, string messageSummary = "") : string
 	{
 		return RestrictedRecall.SendReviewed(feedbackMarkdown, materialImpactReason, messageSummary);
