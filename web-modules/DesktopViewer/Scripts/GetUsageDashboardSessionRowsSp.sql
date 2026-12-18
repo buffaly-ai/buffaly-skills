@@ -4,9 +4,9 @@ BEGIN
 END
 GO
 
-SET ANSI_NULLS OFF
+SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
 CREATE PROCEDURE [dbo].[GetUsageDashboardSessionRowsSp]
 	@StartUtc [datetime],
@@ -16,27 +16,40 @@ CREATE PROCEDURE [dbo].[GetUsageDashboardSessionRowsSp]
 	@SessionID [int]
 AS
 
-	SET NOCOUNT ON
+	SET NOCOUNT ON;
 
 	-- Rank ten sessions across the selected providers/models, not ten session/model combinations.
-	SELECT TOP 10
+	-- Aggregate by SessionID first so dbo.Sessions is only joined for the final 10 sessions.
+	WITH TopSessions AS
+	(
+		SELECT TOP 10
+			ue.SessionID,
+			Provider = CASE WHEN MIN(ISNULL(ue.Provider, '')) = MAX(ISNULL(ue.Provider, '')) THEN MIN(ISNULL(ue.Provider, '')) ELSE '(multiple)' END,
+			ModelName = CASE WHEN MIN(ISNULL(ue.ModelName, '')) = MAX(ISNULL(ue.ModelName, '')) THEN MIN(ISNULL(ue.ModelName, '')) ELSE '(multiple)' END,
+			Requests = CONVERT(bigint, COUNT_BIG(*)),
+			TotalTokens = CONVERT(bigint, ISNULL(SUM(CONVERT(bigint, ue.TotalTokens)), 0)),
+			LastUsedUtc = MAX(ue.DateCreated)
+		FROM dbo.UsageEvents ue WITH (NOLOCK)
+		WHERE ue.UsageOperation = 'completion'
+			AND (@StartUtc IS NULL OR ue.DateCreated >= @StartUtc)
+			AND (ISNULL(@Provider, '') = '' OR ue.Provider = @Provider)
+			AND (ISNULL(@ModelName, '') = '' OR ue.ModelName = @ModelName)
+			AND (ISNULL(@Transport, '') = '' OR ue.Transport = @Transport)
+			AND (@SessionID IS NULL OR ue.SessionID = @SessionID)
+		GROUP BY ue.SessionID
+		ORDER BY TotalTokens DESC, Requests DESC, LastUsedUtc DESC, ue.SessionID ASC
+	)
+	SELECT
 		s.SessionID,
 		s.SessionKey,
 		SessionName = ISNULL(NULLIF(s.SessionName, ''), s.SessionKey),
-		Provider = CASE WHEN COUNT(DISTINCT ISNULL(ue.Provider, '')) = 1 THEN MIN(ISNULL(ue.Provider, '')) ELSE '(multiple)' END,
-		ModelName = CASE WHEN COUNT(DISTINCT ISNULL(ue.ModelName, '')) = 1 THEN MIN(ISNULL(ue.ModelName, '')) ELSE '(multiple)' END,
-		Requests = CONVERT(bigint, COUNT_BIG(*)),
-		TotalTokens = CONVERT(bigint, ISNULL(SUM(CONVERT(bigint, ue.TotalTokens)), 0)),
-		LastUsedUtc = MAX(ue.DateCreated)
-	FROM dbo.UsageEvents ue WITH (NOLOCK)
-	INNER JOIN dbo.Sessions s WITH (NOLOCK) ON s.SessionID = ue.SessionID
-	WHERE ue.UsageOperation = 'completion'
-		AND (@StartUtc IS NULL OR ue.DateCreated >= @StartUtc)
-		AND (ISNULL(@Provider, '') = '' OR ue.Provider = @Provider)
-		AND (ISNULL(@ModelName, '') = '' OR ue.ModelName = @ModelName)
-		AND (ISNULL(@Transport, '') = '' OR ue.Transport = @Transport)
-		AND (@SessionID IS NULL OR ue.SessionID = @SessionID)
-	GROUP BY s.SessionID, s.SessionKey, ISNULL(NULLIF(s.SessionName, ''), s.SessionKey)
-	ORDER BY TotalTokens DESC, Requests DESC, LastUsedUtc DESC, s.SessionID ASC
+		t.Provider,
+		t.ModelName,
+		t.Requests,
+		t.TotalTokens,
+		t.LastUsedUtc
+	FROM TopSessions t
+	INNER JOIN dbo.Sessions s WITH (NOLOCK) ON s.SessionID = t.SessionID
+	ORDER BY t.TotalTokens DESC, t.Requests DESC, t.LastUsedUtc DESC, s.SessionID ASC
 
 GO
