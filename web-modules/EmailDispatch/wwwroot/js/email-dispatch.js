@@ -687,8 +687,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   if(!isCurrentEmail(Email.ObservationKey)||SourceRevision!==selectedEmail.SourceRevision||Email.AccountKey!==EmailDispatchAccounts.key)
    throw new EmailDispatchUi.UserError("Reopen this email before installing a rule.");
   const Match=$("arrival-match").value,Subject=$("arrival-subject").value,Outcome=$("arrival-action").value;
-  if(!Subject.trim()||!(Match==="Exact"?Frame.Subject===Subject:Frame.Subject.startsWith(Subject)))
-   throw new EmailDispatchUi.UserError("Use the subject of this email or the beginning of that subject.");
+  if(!Subject.trim()||!(Match==="Exact"?Frame.Subject===Subject:Match==="Contains"?Frame.Subject.includes(Subject):Frame.Subject.startsWith(Subject)))
+   throw new EmailDispatchUi.UserError("Enter text that matches the subject of this email.");
   const saved=await request(EmailObservations,"InstallArrivalRule",{AccountKey:Email.AccountKey,ObservationKey:Email.ObservationKey,ExpectedSourceRevision:SourceRevision,Match,Subject,Outcome,...options("new-dispatch-settings")});
   rulesGrid.invalidate();arrivalDialog.close();notify(`Rule installed: ${behavior(saved)}. Manage it in Rules.`,"Success");
  });
@@ -707,10 +707,10 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  const archivePending="Dispatched — archive pending";
  const matchGrid=new EmailDispatchUi.CursorGrid("match-grid","match-pager",null,
   ({PageToken,NumRows})=>request(EmailObservations,"GetArrivalMatches",{...ruleArgs(selectedRule),PageToken,NumRows}),
-  items=>`<table class="ed-grid Grid"><thead><tr><th>Subject</th><th class="ed-time-cell">Received</th><th>Status</th></tr></thead><tbody>${items.map(({Email,CanRun})=>{
+  items=>`<table class="ed-grid Grid"><thead><tr><th>Subject</th><th class="ed-time-cell">Received</th><th>Status</th></tr></thead><tbody>${items.map(({Email,CanRun,AccountEmail})=>{
    const [label,kind]=Email.ReviewState==="ArchivePending"?[archivePending,"warning"]:CanRun?["Ready to run","info"]:EmailDispatchUi.state(Email.ReviewState);
    const url=EmailDispatchAccounts.mailboxUrl(Email);url.hash="email/"+encodeURIComponent(Email.ObservationKey);
-   return `<tr><td><a class="text-wrap text-break" href="${escape(url.pathname+url.search+url.hash)}">${escape(Email.Subject||"No subject")}</a><span class="ed-cell-secondary ed-mobile-meta">${escape(date(Email.ReceivedUtc,true))}</span></td><td class="ed-time-cell" title="${escape(date(Email.ReceivedUtc))}">${escape(date(Email.ReceivedUtc,true))}</td><td><span class="ed-status ed-status-${kind}">${escape(label)}</span></td></tr>`;
+   return `<tr><td><a class="text-wrap text-break" href="${escape(url.pathname+url.search+url.hash)}">${escape(Email.Subject||"No subject")}</a>${selectedRule.AllAccounts||selectedRule.AnySender?`<span class="ed-cell-secondary">${escape([Email.Sender,AccountEmail].filter(Boolean).join(" · "))}</span>`:""}<span class="ed-cell-secondary ed-mobile-meta">${escape(date(Email.ReceivedUtc,true))}</span></td><td class="ed-time-cell" title="${escape(date(Email.ReceivedUtc))}">${escape(date(Email.ReceivedUtc,true))}</td><td><span class="ed-status ed-status-${kind}">${escape(label)}</span></td></tr>`;
   }).join("")}</tbody></table>`,"No matches on this page. Check the filter or refresh after new mail arrives.");
  matchGrid.itemLabel="matches";
   const matches=new EmailDispatchUi.GridSelection(matchGrid,document.getElementById("rule-commands"),item=>item.Email.ObservationKey,item=>item.Email.Subject,"Run rule on selected",runSelected,"fa-play",true);
@@ -736,8 +736,8 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
  function renderSummary(){
   const rule=selectedRule,account=matchGrid.page.AccountEmail;
   const summary=$("arrival-summary");
-  summary.replaceChildren(text("span",rule.SubjectMatch==="Prefix"?"Subject prefix":"Exact subject"),
-   text("span",`From ${rule.Sender}`),text("span",`In ${account}`));
+  summary.replaceChildren(text("span",rule.SubjectMatch==="Prefix"?"Subject prefix":rule.SubjectMatch==="Contains"?"Subject contains":"Exact subject"),
+   text("span",rule.AnySender?"Any sender":`From ${rule.Sender}`),text("span",`In ${account}`));
   if(rule.ArchiveAfterDispatch)summary.append(text("span","Archive in Email Dispatch after acceptance"));
   if(rule.DispatchMessage)summary.append(text("p",`Message: ${rule.DispatchMessage}`,"ed-rule-note"));
   $("rule-details").replaceChildren(details([["Account",account]]));
@@ -748,18 +748,27 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   $("matching-mail").hidden=$("match-title").hidden=$("arrival-summary").hidden=editing;
   $("edit-options").hidden=$("refresh-matches").hidden=$("rule-danger").hidden=editing;
   $("save-options").hidden=true;
+  $("edit-all-accounts").checked=!!selectedRule.AllAccounts;
+  $("edit-any-sender").checked=!!selectedRule.AnySender;
   $("edit-sender").value=selectedRule.Sender;
+  updateScope();
   $("edit-match").value=selectedRule.SubjectMatch;
   $("edit-subject").value=selectedRule.Subject;
   $("edit-dispatch-options").hidden=selectedRule.Outcome!=="AutoDispatch";
   setOptions("edit-dispatch-options",selectedRule);
   matches.update();
-  if(editing)$("edit-sender").focus();
+  if(editing)$("edit-all-accounts").focus();
   else $("edit-options").focus();
  }
  click("edit-options",()=>{if(!matches.running&&!matches.loading&&!matches.selected.size)editArrival(true);});
- const conditionsChanged=rule=>$("edit-sender").value!==rule.Sender||$("edit-match").value!==rule.SubjectMatch||$("edit-subject").value!==rule.Subject;
+ function updateScope(){
+  $("rule-details").hidden=$("dispatch-settings").hidden||$("edit-all-accounts").checked;
+  if(!$("rule-details").hidden)$("rule-details").replaceChildren(details([["Account",selectedRule.OriginalMailbox||matchGrid.page.AccountEmail]]));
+  $("edit-sender").disabled=$("edit-sender").hidden=$("edit-sender").labels[0].hidden=$("edit-any-sender").checked;
+ }
+ const conditionsChanged=rule=>$("edit-all-accounts").checked!==!!rule.AllAccounts||$("edit-any-sender").checked!==!!rule.AnySender||(!$("edit-any-sender").checked&&$("edit-sender").value!==rule.Sender)||$("edit-match").value!==rule.SubjectMatch||$("edit-subject").value!==rule.Subject;
  function editedOptions(){
+  updateScope();
   const current=options("edit-dispatch-options");
   const dirty=conditionsChanged(selectedRule)||current.DispatchMessage!==selectedRule.DispatchMessage||current.ArchiveAfterDispatch!==selectedRule.ArchiveAfterDispatch;
   $("save-options").hidden=!dirty;
@@ -771,12 +780,13 @@ function syncControls() { $("check-now").disabled=syncBusy||!syncAvailable; }
   const rule=selectedRule,hash=location.hash;
   if($("save-options").hidden||$("dispatch-settings").hidden||$("dispatch-settings").inert||matches.running)return;
   const Sender=$("edit-sender").value,Match=$("edit-match").value,Subject=$("edit-subject").value;
-  if(!Sender.trim()||!Subject.trim())throw new EmailDispatchUi.UserError("Enter a sender and subject text. Your edits are still here.");
+  const AllAccounts=$("edit-all-accounts").checked,AnySender=$("edit-any-sender").checked;
+  if((!AnySender&&!Sender.trim())||!Subject.trim())throw new EmailDispatchUi.UserError("Enter a sender and subject text. Your edits are still here.");
   $("dispatch-settings").inert=$("cancel-rule").inert=true;
   try{
    const args={...ruleArgs(rule),...options("edit-dispatch-options")};
    const saved=conditionsChanged(rule)
-    ?await request(EmailObservations,"SaveArrivalRule",{...args,Sender,Match,Subject})
+    ?await request(EmailObservations,"SaveArrivalRule",{...args,Sender,Match,Subject,AllAccounts,AnySender})
     :await request(EmailObservations,"SaveDispatchOptions",args);
    rulesGrid.invalidate();
    if(selectedRule!==rule||location.hash!==hash)return;

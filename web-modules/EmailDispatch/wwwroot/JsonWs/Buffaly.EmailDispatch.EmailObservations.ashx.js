@@ -31,6 +31,7 @@ var EmailObservationsValidatorsFields = {
 		Search : {Validators : [Validators.String], InvalidMessage: "Invalid Search. " + ValidatorDescriptions.Length(1, 255) },
 		State : {Validators : [Validators.String], InvalidMessage: "Invalid State. " + ValidatorDescriptions.Length(1, 255) },
 		ReplySourceReference : {Validators : [Validators.String], InvalidMessage: "Invalid ReplySourceReference. " + ValidatorDescriptions.Length(1, 255) },
+		AnySender : {Validators : [Validators.Boolean], InvalidMessage: "Invalid AnySender. " + ValidatorDescriptions.Boolean() },
 		BeforeUtc : {Validators : [Validators.Date], InvalidMessage: "Invalid BeforeUtc. " + ValidatorDescriptions.Date() },
 		Anchor : {Validators : [Validators.String], InvalidMessage: "Invalid Anchor. " + ValidatorDescriptions.Length(1, 255) },
 		Sender : {Validators : [Validators.String], InvalidMessage: "Invalid Sender. " + ValidatorDescriptions.Length(1, 255) },
@@ -39,6 +40,7 @@ var EmailObservationsValidatorsFields = {
 		MessageID : {Validators : [Validators.Integer], InvalidMessage: "Invalid MessageID. " + ValidatorDescriptions.Integer() },
 		NumRows : {Validators : [Validators.Integer], InvalidMessage: "Invalid NumRows. " + ValidatorDescriptions.Integer() },
 		MessageId : {Validators : [Validators.String], InvalidMessage: "Invalid . " + ValidatorDescriptions.Length(1, 255) },
+		AllAccounts : {Validators : [Validators.Boolean], InvalidMessage: "Invalid AllAccounts. " + ValidatorDescriptions.Boolean() },
 		BeforeUnixMs : {Validators : [Validators.Integer], InvalidMessage: "Invalid BeforeUnixMs. " + ValidatorDescriptions.Integer() },
 		ReplyText : {Validators : [Validators.String], InvalidMessage: "Invalid ReplyText. " + ValidatorDescriptions.Length(1, 255) }	
 }
@@ -1350,8 +1352,8 @@ class EmailObservationsService {
         );
     }
 
-    SaveArrivalRule(PrototypeName, ExpectedRulesRevision, Sender, Match, Subject, DispatchMessage, ArchiveAfterDispatch, Callback) {
-        return this.SaveArrivalRuleObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,Sender:Sender,Match:Match,Subject:Subject,DispatchMessage:DispatchMessage,ArchiveAfterDispatch:ArchiveAfterDispatch }, Callback);
+    SaveArrivalRule(PrototypeName, ExpectedRulesRevision, Sender, Match, Subject, DispatchMessage, ArchiveAfterDispatch, AllAccounts, AnySender, Callback) {
+        return this.SaveArrivalRuleObject({ PrototypeName:PrototypeName,ExpectedRulesRevision:ExpectedRulesRevision,Sender:Sender,Match:Match,Subject:Subject,DispatchMessage:DispatchMessage,ArchiveAfterDispatch:ArchiveAfterDispatch,AllAccounts:AllAccounts,AnySender:AnySender }, Callback);
     }
 
     SaveArrivalRuleObject(oObject, Callback) {
@@ -1361,17 +1363,17 @@ class EmailObservationsService {
         return this._invoke(
             pageUrl,
             "SaveArrivalRule",
-            { PrototypeName: oObject.PrototypeName,ExpectedRulesRevision: oObject.ExpectedRulesRevision,Sender: oObject.Sender,Match: oObject.Match,Subject: oObject.Subject,DispatchMessage: oObject.DispatchMessage,ArchiveAfterDispatch: oObject.ArchiveAfterDispatch },
+            { PrototypeName: oObject.PrototypeName,ExpectedRulesRevision: oObject.ExpectedRulesRevision,Sender: oObject.Sender,Match: oObject.Match,Subject: oObject.Subject,DispatchMessage: oObject.DispatchMessage,ArchiveAfterDispatch: oObject.ArchiveAfterDispatch,AllAccounts: oObject.AllAccounts,AnySender: oObject.AnySender },
             this.SaveArrivalRule,
             Callback
         );
     }
 
-    async SaveArrivalRuleAsync(PrototypeName,ExpectedRulesRevision,Sender,Match,Subject,DispatchMessage,ArchiveAfterDispatch) {
+    async SaveArrivalRuleAsync(PrototypeName,ExpectedRulesRevision,Sender,Match,Subject,DispatchMessage,ArchiveAfterDispatch,AllAccounts,AnySender) {
         return await ObjectUtil.Promisify(
             this,
             this.SaveArrivalRule,
-            [ PrototypeName,ExpectedRulesRevision,Sender,Match,Subject,DispatchMessage,ArchiveAfterDispatch ]
+            [ PrototypeName,ExpectedRulesRevision,Sender,Match,Subject,DispatchMessage,ArchiveAfterDispatch,AllAccounts,AnySender ]
         );
     }
 
@@ -1919,7 +1921,9 @@ var EmailObservationsValidators = {
             Match : {Validators: [Validators.Text], InvalidMessage: "Invalid Match"} ,
             Subject : {Validators: [Validators.Text], InvalidMessage: "Invalid Subject"} ,
             DispatchMessage : {Validators: [Validators.Text], InvalidMessage: "Invalid DispatchMessage"} ,
-            ArchiveAfterDispatch : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid ArchiveAfterDispatch"} 
+            ArchiveAfterDispatch : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid ArchiveAfterDispatch"} ,
+            AllAccounts : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid AllAccounts"} ,
+            AnySender : {Validators: [Validators.MakeRequired(Validators.Boolean)], InvalidMessage: "Invalid AnySender"} 
     },
 
     SaveDispatchOptions : {

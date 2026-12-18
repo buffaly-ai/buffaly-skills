@@ -70,11 +70,13 @@
 <template id="dispatch-options"><label>Message to the receiving session (optional)<textarea class="form-control" rows="3" maxlength="2000" name="DispatchMessage"></textarea></label><label class="ed-check-label"><input type="checkbox" name="ArchiveAfterDispatch"> Archive in Email Dispatch after the session accepts the message</label></template>
 <template id="subject-condition">
 <label for="arrival-match">Subject match</label>
-<select class="form-select" id="arrival-match"><option value="Exact">Is exactly</option><option value="Prefix">Starts with</option></select>
+<select class="form-select" id="arrival-match"><option value="Exact">Is exactly</option><option value="Prefix">Starts with</option><option value="Contains">Contains</option></select>
 <label for="arrival-subject">Subject text</label>
 <input id="arrival-subject" class="form-control" maxlength="512" required>
 </template>
 <form id="dispatch-settings" class="ed-form" hidden>
+<label class="ed-check-label"><input type="checkbox" id="edit-all-accounts"> All accounts</label>
+<label class="ed-check-label"><input type="checkbox" id="edit-any-sender"> Any sender</label>
 <label for="edit-sender">From</label>
 <input id="edit-sender" class="form-control" inputmode="email" autocomplete="off" maxlength="512" required>
 <div id="edit-dispatch-options" class="ed-form" hidden></div>
